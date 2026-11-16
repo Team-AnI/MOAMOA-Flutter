@@ -3,6 +3,8 @@ import 'package:moamoa/core/storage/jwt.dart';
 
 import '../entities/my_account.dart';
 
+import '../entities/my_account.dart';
+
 /// 회원·인증 (API 7)
 ///
 /// 실패하면 AppFailure 를 던집니다.
