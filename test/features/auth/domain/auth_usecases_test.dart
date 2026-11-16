@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/auth/domain/usecases/request_password_reset.dart';
 import 'package:moamoa/features/auth/domain/usecases/reset_password.dart';
+import 'package:moamoa/features/auth/domain/usecases/login_with_email.dart';
 
 import '../fakes/fake_auth_repository.dart';
 
@@ -32,6 +33,23 @@ void main() {
       );
 
       expect(repository.resets, [(token: 'abc', newPassword: 'moamoa123')]);
+    });
+  });
+
+  group(LoginWithEmail, () {
+    test('이메일과 비밀번호를 그대로 로그인을 요청한다', () async {
+      final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
+
+      await loginWithEmail(
+        const LoginWithEmailParams(
+          email: 'moa@example.com',
+          password: ' moamoa123',
+        ),
+      );
+
+      expect(repository.logins, [
+        (email: 'moa@example.com', password: ' moamoa123'),
+      ]);
     });
   });
 }

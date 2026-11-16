@@ -39,6 +39,13 @@ extension AuthInputRulesX on String {
   /// 이메일이 맞지 않을 때 보여줄 안내 문구
   String get invalidEmailMessage => _emailIssue ?? '올바른 이메일 형식이 아니에요.';
 
+  /// 로그인 비밀번호를 입력했는지. 로그인은 가입 때 규칙과 관계없이 입력했는지만 봅니다.
+  /// 맞는지는 서버가 판단합니다.
+  bool get isValidLoginPassword => isNotEmpty;
+
+  /// 로그인 비밀번호가 비었을 때 보여줄 안내 문구
+  String get invalidLoginPasswordMessage => '비밀번호를 입력해주세요.';
+
   /// 비밀번호가 규칙(영문과 숫자 포함 8~72자, 영문·숫자·기호만)에 맞는지
   bool get isValidPassword => _passwordIssue == null;
 
