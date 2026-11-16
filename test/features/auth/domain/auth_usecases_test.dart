@@ -343,4 +343,29 @@ void main() {
       expect(repository.profileUpdates.single.phone, isNull);
     });
   });
+  group(Withdraw, () {
+    test('비밀번호는 그대로 탈퇴를 요청한다', () async {
+      final withdraw = WithdrawImpl(authRepository: repository);
+
+      await withdraw(const WithdrawParams(password: 'moamoa123'));
+
+      expect(repository.withdrawals, ['moamoa123']);
+    });
+
+    test('비밀번호가 비었으면 validation 예외가 발생한다', () async {
+      final withdraw = WithdrawImpl(authRepository: repository);
+
+      await expectLater(
+        withdraw(const WithdrawParams(password: '')),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.code,
+            'code',
+            ApiErrorCode.validation,
+          ),
+        ),
+      );
+      expect(repository.withdrawals, isEmpty);
+    });
+  });
 }
