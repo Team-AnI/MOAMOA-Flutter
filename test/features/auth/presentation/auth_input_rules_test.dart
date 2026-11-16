@@ -24,6 +24,17 @@ void main() {
     });
   });
 
+  group('로그인 비밀번호 규칙', () {
+    test('비밀번호를 입력했으면 가입 규칙과 관계없이 맞다고 판단한다', () {
+      expect('1234'.isValidLoginPassword, isTrue);
+    });
+
+    test('비어 있으면 맞지 않다고 판단하고 비밀번호를 입력하라고 안내한다', () {
+      expect(''.isValidLoginPassword, isFalse);
+      expect(''.invalidLoginPasswordMessage, '비밀번호를 입력해주세요.');
+    });
+  });
+
   group('비밀번호 규칙', () {
     test('영문과 숫자를 포함한 8자면 맞다고 판단한다', () {
       expect('moamoa12'.isValidPassword, isTrue);
