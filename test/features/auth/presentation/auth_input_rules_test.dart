@@ -16,6 +16,13 @@ void main() {
       expect('  '.invalidEmailMessage, '이메일을 입력해주세요.');
     });
 
+    test('256자면 맞지 않다고 판단하고 255자까지 입력할 수 있다고 안내한다', () {
+      final email = '${'a' * 244}@example.com';
+
+      expect(email.isValidEmail, isFalse);
+      expect(email.invalidEmailMessage, '이메일은 255자까지 입력할 수 있어요.');
+    });
+
     test('@ 나 도메인이 없으면 맞지 않다고 판단하고 형식이 다르다고 안내한다', () {
       for (final email in ['moa.example.com', 'moa@example']) {
         expect(email.isValidEmail, isFalse);
@@ -72,6 +79,45 @@ void main() {
         expect(password.isValidPassword, isFalse);
         expect(password.invalidPasswordMessage, '영문, 숫자, 기호만 사용할 수 있어요.');
       }
+    });
+  });
+
+  group('이름 규칙', () {
+    test('이름이 있으면 맞다고 판단한다', () {
+      expect('이서연'.isValidName, isTrue);
+    });
+
+    test('공백만 있으면 맞지 않다고 판단하고 이름을 입력하라고 안내한다', () {
+      expect('   '.isValidName, isFalse);
+      expect('   '.invalidNameMessage, '이름을 입력해주세요.');
+    });
+
+    test('앞뒤 공백을 빼고 20자면 맞다고 판단한다', () {
+      expect(' ${'가' * 20} '.isValidName, isTrue);
+    });
+
+    test('21자면 맞지 않다고 판단하고 20자까지 입력할 수 있다고 안내한다', () {
+      final name = '가' * 21;
+
+      expect(name.isValidName, isFalse);
+      expect(name.invalidNameMessage, '이름은 20자까지 입력할 수 있어요.');
+    });
+  });
+
+  group('휴대폰 번호 규칙', () {
+    test('비어 있으면 선택 입력이라 맞다고 판단한다', () {
+      expect(''.isValidPhone, isTrue);
+    });
+
+    test('20자면 맞다고 판단한다', () {
+      expect(('1' * 20).isValidPhone, isTrue);
+    });
+
+    test('21자면 맞지 않다고 판단하고 20자까지 입력할 수 있다고 안내한다', () {
+      final phone = '1' * 21;
+
+      expect(phone.isValidPhone, isFalse);
+      expect(phone.invalidPhoneMessage, '휴대폰 번호는 20자까지 입력할 수 있어요.');
     });
   });
 }

@@ -252,4 +252,64 @@ void main() {
       await expectLater(logout(const NoParams()), completes);
     });
   });
+  group(SignUpWithEmail, () {
+    SignUpWithEmailParams params({
+      String name = '이서연',
+      String email = 'moa@example.com',
+      String password = 'moamoa123',
+      String phone = '',
+      bool agreedToTerms = true,
+    }) => SignUpWithEmailParams(
+      name: name,
+      email: email,
+      password: password,
+      phone: phone,
+      agreedToTerms: agreedToTerms,
+    );
+
+    test('입력한 값으로 가입을 요청한다', () async {
+      final signUp = SignUpWithEmailImpl(authRepository: repository);
+
+      await signUp(
+        params(
+          name: '이서연',
+          email: 'moa@example.com',
+          password: 'moamoa123',
+          phone: '010-1234-5678',
+        ),
+      );
+
+      expect(repository.signUps, [
+        (
+          name: '이서연',
+          email: 'moa@example.com',
+          password: 'moamoa123',
+          phone: '010-1234-5678',
+          agreedToTerms: true,
+        ),
+      ]);
+    });
+
+    test('휴대폰 번호가 비어 있으면 휴대폰 번호 없이 가입을 요청한다', () async {
+      final signUp = SignUpWithEmailImpl(authRepository: repository);
+
+      await signUp(params(phone: ''));
+
+      expect(repository.signUps.single.phone, isNull);
+    });
+  });
+
+  group(UpdateProfileColor, () {
+    test('고른 프로필 색으로 저장을 요청한다', () async {
+      final updateProfileColor = UpdateProfileColorImpl(
+        authRepository: repository,
+      );
+
+      await updateProfileColor(
+        const UpdateProfileColorParams(color: ProfileColor.blue),
+      );
+
+      expect(repository.profileColors, [ProfileColor.blue]);
+    });
+  });
 }
