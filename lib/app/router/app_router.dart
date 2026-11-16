@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/auth_redirect.dart';
 import '../../features/auth/presentation/auth_routes.dart';
 import '../../features/group/presentation/group_routes.dart';
 import 'meeting_routes.dart';
@@ -26,6 +27,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/',
+    refreshListenable: authStatus,
+    // 로그인하지 않았으면 로그인 화면으로 보냅니다. 규칙은 auth 기능의 AuthRedirectX 에 있습니다.
+    redirect: (context, state) => authStatus.value.redirectFrom(state.uri.path),
     routes: [
       GoRoute(path: '/', builder: (context, state) => const _PlaceholderPage()),
       ..._featureRoutes(rootNavigatorKey: rootNavigatorKey),
