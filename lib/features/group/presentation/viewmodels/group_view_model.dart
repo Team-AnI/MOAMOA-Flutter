@@ -13,12 +13,25 @@ import '../providers/group_providers.dart';
 import 'group_state.dart';
 
 class GroupViewModel extends Notifier<GroupState> {
+  /// 다시 만들어질 때마다 올라가는 번호입니다.
+  ///
+  /// `ref.invalidate` 는 같은 Notifier 에서 [build] 만 다시 실행하므로 `ref.mounted` 는 계속 true 입니다.
+  /// 로그인한 계정이 바뀌어 상태를 비운 뒤에는, 이전 계정에서 시작한 요청의 늦은 응답이
+  /// 새 상태를 덮지 못하게 요청을 시작할 때의 번호와 비교합니다.
+  int _generation = 0;
+
   @override
-  GroupState build() => const GroupState();
+  GroupState build() {
+    _generation++;
+    return const GroupState();
+  }
+
+  bool _isCurrent(int generation) => ref.mounted && generation == _generation;
 
   Future<void> loadGroups() async {
     if (state.isLoading || state.isSubmitting) return;
     final previous = state;
+    final generation = _generation;
     state = GroupState(
       groups: previous.groups,
       currentGroup: previous.currentGroup,
@@ -26,7 +39,7 @@ class GroupViewModel extends Notifier<GroupState> {
     );
     try {
       final groups = await ref.read(getMyGroupsProvider)(const NoParams());
-      if (!ref.mounted) return;
+      if (!_isCurrent(generation)) return;
       CurrentGroup? selected;
       for (final group in groups) {
         if (group.group.id == previous.currentGroup?.group.id) {
@@ -48,7 +61,7 @@ class GroupViewModel extends Notifier<GroupState> {
         currentGroup: selected,
       );
     } on Exception catch (error) {
-      if (!ref.mounted) return;
+      if (!_isCurrent(generation)) return;
       state = GroupState(
         groups: previous.groups,
         currentGroup: previous.currentGroup,
@@ -61,6 +74,7 @@ class GroupViewModel extends Notifier<GroupState> {
   Future<bool> selectGroup(int groupId) async {
     if (state.isSubmitting || state.isLoading) return false;
     final previous = state;
+    final generation = _generation;
     state = GroupState(
       groups: previous.groups,
       currentGroup: previous.currentGroup,
@@ -70,7 +84,7 @@ class GroupViewModel extends Notifier<GroupState> {
       final current = await ref.read(getGroupProvider)(
         GetGroupParams(groupId: groupId),
       );
-      if (!ref.mounted) return false;
+      if (!_isCurrent(generation)) return false;
       final groups = previous.groups
           .map((entry) => entry.group.id == current.group.id ? current : entry)
           .toList();
@@ -80,7 +94,7 @@ class GroupViewModel extends Notifier<GroupState> {
       );
       return true;
     } on Exception catch (error) {
-      if (ref.mounted) {
+      if (_isCurrent(generation)) {
         state = GroupState(
           groups: previous.groups,
           currentGroup: previous.currentGroup,
@@ -123,6 +137,7 @@ class GroupViewModel extends Notifier<GroupState> {
   Future<CurrentGroup?> _submit(Future<CurrentGroup> Function() action) async {
     if (state.isSubmitting || state.isLoading) return null;
     final previous = state;
+    final generation = _generation;
     state = GroupState(
       groups: previous.groups,
       currentGroup: previous.currentGroup,
@@ -130,7 +145,7 @@ class GroupViewModel extends Notifier<GroupState> {
     );
     try {
       final current = await action();
-      if (!ref.mounted) return null;
+      if (!_isCurrent(generation)) return null;
       final exists = previous.groups.any(
         (entry) => entry.group.id == current.group.id,
       );
@@ -148,7 +163,7 @@ class GroupViewModel extends Notifier<GroupState> {
       );
       return current;
     } on Exception catch (error) {
-      if (ref.mounted) {
+      if (_isCurrent(generation)) {
         state = GroupState(
           groups: previous.groups,
           currentGroup: previous.currentGroup,
@@ -194,6 +209,7 @@ class GroupViewModel extends Notifier<GroupState> {
     final current = state.currentGroup;
     if (current == null || state.isSubmitting || state.isLoading) return false;
     final previous = state;
+    final generation = _generation;
     state = previous.copyWith(
       isSubmitting: true,
       errorMessage: null,
@@ -205,7 +221,7 @@ class GroupViewModel extends Notifier<GroupState> {
       );
     } on GroupFailure catch (error) {
       if (error.reason != GroupFailureReason.notFound) {
-        if (ref.mounted) {
+        if (_isCurrent(generation)) {
           state = previous.copyWith(
             isSubmitting: false,
             errorMessage: _message(error),
@@ -215,7 +231,7 @@ class GroupViewModel extends Notifier<GroupState> {
         return false;
       }
     } on Exception catch (error) {
-      if (ref.mounted) {
+      if (_isCurrent(generation)) {
         state = previous.copyWith(
           isSubmitting: false,
           errorMessage: _message(error),
@@ -223,7 +239,7 @@ class GroupViewModel extends Notifier<GroupState> {
       }
       return false;
     }
-    if (!ref.mounted) return false;
+    if (!_isCurrent(generation)) return false;
     state = GroupState(
       groups: previous.groups
           .where((entry) => entry.group.id != current.group.id)
@@ -235,12 +251,13 @@ class GroupViewModel extends Notifier<GroupState> {
   Future<String?> getInviteCode() async {
     final current = state.currentGroup;
     if (current == null) return null;
+    final generation = _generation;
     try {
       return await ref.read(getGroupInviteCodeProvider)(
         GetGroupInviteCodeParams(currentGroup: current),
       );
     } on Exception catch (error) {
-      if (ref.mounted) {
+      if (_isCurrent(generation)) {
         state = GroupState(
           groups: state.groups,
           currentGroup: state.currentGroup,
