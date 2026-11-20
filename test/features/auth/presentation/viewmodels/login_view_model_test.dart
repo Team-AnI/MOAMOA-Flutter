@@ -8,12 +8,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/core/network/dio_provider.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/login_status.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/login_view_model.dart';
 
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 /// 서버 대신 정해 둔 성공 응답을 돌려주는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
@@ -48,7 +51,10 @@ void main() {
     setUp(() {
       repository = FakeAuthRepository();
       container = ProviderContainer.test(
-        overrides: [authRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
+        ],
         retry: (_, _) => null,
       );
       // 화면이 열려 있는 상태
@@ -126,6 +132,59 @@ void main() {
           .login(email: 'moa@example.com', password: 'moamoa123');
 
       expect(container.read(loginProvider).status, LoginStatus.failure);
+    });
+
+    test('로그인 응답이 늦는 사이 다른 로그인이 끝나면 늦은 응답은 토큰을 저장하지 않는다', () async {
+      final storage = InMemoryTokenStorage();
+      final own = ProviderContainer.test(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(storage),
+        ],
+        retry: (_, _) => null,
+      );
+      own.listen(loginProvider, (_, _) {});
+      final session = own.read(authSessionProvider.notifier);
+      repository.gate = Completer<void>();
+      final slow = own
+          .read(loginProvider.notifier)
+          .login(email: 'moa@example.com', password: 'moamoa123');
+      const other = Jwt(
+        accessToken: 'other-access',
+        refreshToken: 'other-refresh',
+      );
+      await session.signIn(other, startedAt: session.generation);
+
+      repository.gate!.complete();
+      await slow;
+
+      expect(storage.tokens, other);
+    });
+
+    test('로그인 응답이 늦는 사이 다른 로그인이 끝나면 늦은 응답은 성공 단계로 바꾸지 않는다', () async {
+      final own = ProviderContainer.test(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
+        ],
+        retry: (_, _) => null,
+      );
+      own.listen(loginProvider, (_, _) {});
+      final session = own.read(authSessionProvider.notifier);
+      repository.gate = Completer<void>();
+      final slow = own
+          .read(loginProvider.notifier)
+          .login(email: 'moa@example.com', password: 'moamoa123');
+      const other = Jwt(
+        accessToken: 'other-access',
+        refreshToken: 'other-refresh',
+      );
+      await session.signIn(other, startedAt: session.generation);
+
+      repository.gate!.complete();
+      await slow;
+
+      expect(own.read(loginProvider).status, LoginStatus.initial);
     });
   });
 }

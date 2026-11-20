@@ -15,8 +15,6 @@ import 'package:moamoa/features/auth/data/datasources/auth_remote_data_source_im
 import 'package:moamoa/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:moamoa/features/auth/domain/entities/my_account.dart';
 
-import '../fakes/clear_fails_token_storage.dart';
-
 /// 서버 대신 정해 둔 응답을 돌려주고, 보낸 요청을 담는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
   _StubAdapter(this.statusCode, this.body);
@@ -83,32 +81,6 @@ class _RotatingAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// 토큰을 지우는 데만 실패하는 토큰 저장소
-class _ClearFailsStorage implements TokenStorage {
-  _ClearFailsStorage(this._inner);
-
-  final TokenStorage _inner;
-
-  @override
-  Future<Jwt?> read() => _inner.read();
-
-  @override
-  Future<void> save(Jwt tokens) => _inner.save(tokens);
-
-  @override
-  Future<void> clear() => Future.error(Exception('토큰 삭제 실패'));
-
-  @override
-  Future<bool> saveIfUnchanged({
-    required String refreshToken,
-    required Jwt tokens,
-  }) => _inner.saveIfUnchanged(refreshToken: refreshToken, tokens: tokens);
-
-  @override
-  Future<bool> clearIfUnchanged({required String refreshToken}) =>
-      _inner.clearIfUnchanged(refreshToken: refreshToken);
-}
-
 const _ok = '{"success": true, "data": null, "error": null}';
 
 void main() {
@@ -148,15 +120,23 @@ void main() {
       });
     });
 
-    test('로그인에 성공하면 받은 토큰을 저장한다', () async {
+    test('로그인에 성공하면 받은 토큰을 돌려준다', () async {
+      final repository = repositoryWith(200, loginOk);
+
+      final tokens = await repository.login(
+        email: 'moa@example.com',
+        password: 'moamoa123',
+      );
+
+      expect(tokens, const Jwt(accessToken: 'access', refreshToken: 'refresh'));
+    });
+
+    test('로그인에 성공해도 토큰을 저장하지 않는다', () async {
       final repository = repositoryWith(200, loginOk);
 
       await repository.login(email: 'moa@example.com', password: 'moamoa123');
 
-      expect(
-        await storage.read(),
-        const Jwt(accessToken: 'access', refreshToken: 'refresh'),
-      );
+      expect(await storage.read(), isNull);
     });
 
     test('로그인이 401 이면 unauthorized 코드의 ApiException 예외가 발생한다', () async {
@@ -181,20 +161,6 @@ void main() {
           ),
         ),
       );
-    });
-
-    test('로그인에 실패하면 토큰을 저장하지 않는다', () async {
-      final repository = repositoryWith(
-        401,
-        '{"success": false, "data": null, "error": {"code": "UNAUTHORIZED"}}',
-      );
-
-      await expectLater(
-        repository.login(email: 'moa@example.com', password: 'wrong123'),
-        throwsA(isA<ApiException>()),
-      );
-
-      expect(await storage.read(), isNull);
     });
 
     test('로그인 응답에 토큰이 없으면 unknown 코드의 ApiException 예외가 발생한다', () async {
@@ -229,20 +195,6 @@ void main() {
         repository.login(email: 'moa@example.com', password: 'moamoa123'),
         throwsA(const ApiException(code: ApiErrorCode.unknown)),
       );
-    });
-
-    test('로그인 응답을 해석하지 못하면 토큰을 저장하지 않는다', () async {
-      final repository = repositoryWith(
-        200,
-        '{"success": true, "data": {}, "error": null}',
-      );
-
-      await expectLater(
-        repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(isA<ApiException>()),
-      );
-
-      expect(await storage.read(), isNull);
     });
 
     test('가입·로그인·재설정 메일 요청·새 비밀번호 설정은 인증이 필요 없는 요청으로 보낸다', () async {
@@ -311,7 +263,20 @@ void main() {
       );
     });
 
-    test('가입에 성공하면 받은 토큰을 저장한다', () async {
+    test('가입에 성공하면 받은 토큰을 돌려준다', () async {
+      final repository = repositoryWith(201, signUpOk);
+
+      final tokens = await repository.signUp(
+        name: '이서연',
+        email: 'moa@example.com',
+        password: 'moamoa123',
+        agreedToTerms: true,
+      );
+
+      expect(tokens, const Jwt(accessToken: 'access', refreshToken: 'refresh'));
+    });
+
+    test('가입에 성공해도 토큰을 저장하지 않는다', () async {
       final repository = repositoryWith(201, signUpOk);
 
       await repository.signUp(
@@ -321,10 +286,7 @@ void main() {
         agreedToTerms: true,
       );
 
-      expect(
-        await storage.read(),
-        const Jwt(accessToken: 'access', refreshToken: 'refresh'),
-      );
+      expect(await storage.read(), isNull);
     });
 
     test('이미 가입한 이메일이면 conflict 코드의 ApiException 예외가 발생한다', () async {
@@ -435,18 +397,7 @@ void main() {
       expect(request.extra[AuthInterceptor.requiresAuthKey], isNot(false));
     });
 
-    test('로그아웃하면 저장된 토큰을 지운다', () async {
-      await storage.save(
-        const Jwt(accessToken: 'access', refreshToken: 'refresh'),
-      );
-      final repository = repositoryWith(200, _ok);
-
-      await repository.logout();
-
-      expect(await storage.read(), isNull);
-    });
-
-    test('로그아웃 요청이 실패해도 오류 없이 저장된 토큰을 지운다', () async {
+    test('로그아웃 요청이 실패해도 오류 없이 끝난다', () async {
       await storage.save(
         const Jwt(accessToken: 'access', refreshToken: 'refresh'),
       );
@@ -455,24 +406,16 @@ void main() {
         '{"success": false, "data": null, "error": {"code": "INTERNAL"}}',
       );
 
-      await repository.logout();
-
-      expect(await storage.read(), isNull);
+      await expectLater(repository.logout(), completes);
     });
 
-    test('이 기기의 토큰을 지우지 못하면 로그아웃 오류가 발생한다', () async {
+    test('로그아웃해도 이 기기의 토큰은 지우지 않는다', () async {
       await storage.save(
         const Jwt(accessToken: 'access', refreshToken: 'refresh'),
       );
-      adapter = _StubAdapter(200, _ok);
-      final repository = AuthRepositoryImpl(
-        authRemoteDataSource: AuthRemoteDataSourceImpl(
-          dio: Dio()..httpClientAdapter = adapter,
-        ),
-        tokenStorage: _ClearFailsStorage(storage),
-      );
+      final repository = repositoryWith(200, _ok);
 
-      await expectLater(repository.logout(), throwsA(isA<Exception>()));
+      await repository.logout();
 
       expect(await storage.read(), isNotNull);
     });
@@ -500,7 +443,6 @@ void main() {
       // 재발급 뒤 다시 보낸 요청은 옛 토큰을 담지만, 마지막 요청은 재발급된 토큰을 담습니다.
       expect(rotating.logouts.last.authorization, 'Bearer access-new');
       expect(rotating.logouts.last.body, {'refreshToken': 'refresh-new'});
-      expect(await storage.read(), isNull);
     });
 
     test('저장된 토큰이 없으면 로그아웃을 요청하지 않는다', () async {
@@ -523,34 +465,6 @@ void main() {
       expect(request.extra[AuthInterceptor.requiresAuthKey], isNot(false));
     });
 
-    test('탈퇴하면 저장된 토큰을 지운다', () async {
-      await storage.save(
-        const Jwt(accessToken: 'access', refreshToken: 'refresh'),
-      );
-      final repository = repositoryWith(200, _ok);
-
-      await repository.withdraw(password: 'moamoa123');
-
-      expect(await storage.read(), isNull);
-    });
-
-    test('탈퇴했는데 이 기기의 토큰을 지우지 못해도 오류 없이 끝난다', () async {
-      await storage.save(
-        const Jwt(accessToken: 'access', refreshToken: 'refresh'),
-      );
-      adapter = _StubAdapter(200, _ok);
-      final repository = AuthRepositoryImpl(
-        authRemoteDataSource: AuthRemoteDataSourceImpl(
-          dio: Dio()..httpClientAdapter = adapter,
-        ),
-        tokenStorage: ClearFailsTokenStorage(storage),
-      );
-
-      await repository.withdraw(password: 'moamoa123');
-
-      expect(adapter.requests, hasLength(1));
-    });
-
     test('탈퇴할 수 없으면 unprocessableEntity 코드의 ApiException 예외가 발생한다', () async {
       final repository = repositoryWith(
         422,
@@ -561,23 +475,6 @@ void main() {
         repository.withdraw(password: 'moamoa123'),
         throwsA(const ApiException(code: ApiErrorCode.unprocessableEntity)),
       );
-    });
-
-    test('탈퇴에 실패하면 저장된 토큰을 지우지 않는다', () async {
-      await storage.save(
-        const Jwt(accessToken: 'access', refreshToken: 'refresh'),
-      );
-      final repository = repositoryWith(
-        400,
-        '{"success": false, "data": null, "error": {"code": "VALIDATION_ERROR"}}',
-      );
-
-      await expectLater(
-        repository.withdraw(password: 'wrong123'),
-        throwsA(isA<ApiException>()),
-      );
-
-      expect(await storage.read(), isNotNull);
     });
 
     test('재설정 메일 요청은 이메일을 담아 POST .../password-reset-requests 로 보낸다', () async {
@@ -603,31 +500,6 @@ void main() {
       expect(request.method, 'POST');
       expect(request.path, '/v1/auth/password-resets');
       expect(request.data, {'token': 'abc', 'newPassword': 'moamoa123'});
-    });
-
-    test('새 비밀번호를 설정하면 이 기기의 토큰을 지운다', () async {
-      await storage.save(const Jwt(accessToken: 'a', refreshToken: 'r'));
-      final repository = repositoryWith(200, _ok);
-
-      await repository.resetPassword(token: 'abc', newPassword: 'moamoa123');
-
-      expect(await storage.read(), isNull);
-    });
-
-    test('새 비밀번호 설정에 실패하면 이 기기의 토큰을 지우지 않는다', () async {
-      const tokens = Jwt(accessToken: 'a', refreshToken: 'r');
-      await storage.save(tokens);
-      final repository = repositoryWith(
-        400,
-        '{"success": false, "data": null, "error": {"code": "VALIDATION_ERROR"}}',
-      );
-
-      await expectLater(
-        repository.resetPassword(token: 'old', newPassword: 'moamoa123'),
-        throwsA(isA<ApiException>()),
-      );
-
-      expect(await storage.read(), tokens);
     });
 
     test('링크가 만료되면 서버의 코드와 문구를 담은 ApiException 예외가 발생한다', () async {

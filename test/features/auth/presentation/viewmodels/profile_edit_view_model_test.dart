@@ -9,12 +9,14 @@ import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/network/dio_provider.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/domain/entities/my_account.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/profile_edit_status.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/profile_edit_view_model.dart';
 
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 /// 서버 대신 정해 둔 성공(200) 응답을 돌려주는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
@@ -54,7 +56,10 @@ void main() {
     setUp(() {
       repository = FakeAuthRepository();
       container = ProviderContainer.test(
-        overrides: [authRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
+        ],
         retry: (_, _) => null,
       );
       // 화면이 열려 있는 상태
@@ -123,7 +128,7 @@ void main() {
       await saving;
       await Future<void>.delayed(Duration.zero);
 
-      expect(myAccountSubscription.read().account?.name, '김서연');
+      expect(myAccountSubscription.read().value?.name, '김서연');
       expect(repository.accountReads, readsBefore + 1);
     });
 

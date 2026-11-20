@@ -23,11 +23,13 @@ class ResetPasswordViewModel extends Notifier<ResetPasswordState> {
     state = const ResetPasswordState(status: ResetPasswordStatus.submitting);
     // 앱 전체 상태라 이 화면이 닫혀도 바꿀 수 있도록 미리 꺼내 둡니다.
     final session = ref.read(authSessionProvider.notifier);
+    final startedAt = session.generation;
     try {
       await ref.read(resetPasswordProvider)(
         ResetPasswordParams(token: token, newPassword: newPassword),
       );
-      session.signOut();
+      // 서버에서는 이미 바뀐 일이라, 이 기기의 토큰을 지우지 못해도 재설정은 성공으로 봅니다.
+      await session.signOut(startedAt: startedAt, ignoreClearFailure: true);
       if (!ref.mounted) return;
       state = const ResetPasswordState(status: ResetPasswordStatus.success);
     } on Exception catch (error) {

@@ -12,7 +12,7 @@ import '../../domain/entities/my_account.dart';
 import '../auth_error.dart';
 import '../auth_terms.dart';
 import '../providers/auth_providers.dart';
-import '../viewmodels/my_account_status.dart';
+import '../viewmodels/logout_status.dart';
 import '../widgets/account_menu_group.dart';
 import '../widgets/account_menu_item.dart';
 import '../widgets/auth_terms_sheet.dart';
@@ -47,7 +47,7 @@ class MyAccountPage extends ConsumerWidget {
       confirmLabel: '로그아웃',
     );
     if (confirmed ?? false) {
-      await ref.read(myAccountProvider.notifier).logout();
+      await ref.read(accountLogoutProvider.notifier).logout();
     }
   }
 
@@ -65,35 +65,30 @@ class MyAccountPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen(myAccountProvider.select((state) => state.logoutFailed), (
-      _,
-      failed,
-    ) {
-      if (failed) {
+    ref.listen(accountLogoutProvider, (_, next) {
+      if (next.status == LogoutStatus.failure) {
         showMoaSnackBar(context, message: '이 기기에서 로그아웃하지 못했어요. 다시 시도해 주세요.');
       }
     });
-    final state = ref.watch(myAccountProvider);
+    final account = ref.watch(myAccountProvider);
 
     return Scaffold(
       backgroundColor: MoaColors.page,
       appBar: MoaAppBar(),
-      body: switch (state.status) {
-        MyAccountStatus.loading => const Center(
-          child: CircularProgressIndicator(),
+      body: switch (account) {
+        AsyncLoading() => const Center(child: CircularProgressIndicator()),
+        AsyncError(:final error) => MoaErrorWidget(
+          message: error.authErrorMessage,
+          onAction: () => ref.invalidate(myAccountProvider),
         ),
-        MyAccountStatus.failure => MoaErrorWidget(
-          message: state.error!.authErrorMessage,
-          onAction: ref.read(myAccountProvider.notifier).load,
-        ),
-        MyAccountStatus.loaded => ListView(
+        AsyncData(:final value) => ListView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
             Text('내 계정', style: MoaText.titleXl),
             const SizedBox(height: 16),
             _ProfileCard(
-              account: state.account!,
-              onEdit: () => _goToEdit(context, state.account!),
+              account: value,
+              onEdit: () => _goToEdit(context, value),
             ),
             const SizedBox(height: 12),
             AccountMenuGroup(items: _termsItems(context)),

@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/app/app.dart';
 import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 
 import '../features/auth/fakes/fake_auth_repository.dart';
+import '../features/auth/fakes/in_memory_token_storage.dart';
 
 void main() {
   group(App, () {
@@ -19,6 +21,7 @@ void main() {
         overrides: [
           initialAuthStatusProvider.overrideWithValue(status),
           authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
         ],
         retry: (_, _) => null,
       );

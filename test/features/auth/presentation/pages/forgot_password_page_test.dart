@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/presentation/auth_routes.dart';
 import 'package:moamoa/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 void main() {
   group(ForgotPasswordPage, () {
@@ -19,7 +21,10 @@ void main() {
     Future<void> pumpPage(WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [authRepositoryProvider.overrideWithValue(repository)],
+          overrides: [
+            authRepositoryProvider.overrideWithValue(repository),
+            tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
+          ],
           retry: (_, _) => null,
           child: const MaterialApp(home: ForgotPasswordPage()),
         ),
@@ -38,7 +43,10 @@ void main() {
     testWidgets('웹 주소로 바로 열어 돌아갈 화면이 없으면 뒤로 버튼을 표시하지 않는다', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [authRepositoryProvider.overrideWithValue(repository)],
+          overrides: [
+            authRepositoryProvider.overrideWithValue(repository),
+            tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
+          ],
           retry: (_, _) => null,
           child: MaterialApp.router(
             routerConfig: GoRouter(

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moamoa/core/network/dio_provider.dart';
 import 'package:moamoa/core/storage/token_storage.dart';
+import 'package:moamoa/core/usecases/usecase.dart';
 
 import '../../data/datasources/auth_remote_data_source.dart';
 import '../../data/datasources/auth_remote_data_source_impl.dart';
@@ -20,8 +21,8 @@ import '../viewmodels/forgot_password_state.dart';
 import '../viewmodels/forgot_password_view_model.dart';
 import '../viewmodels/login_state.dart';
 import '../viewmodels/login_view_model.dart';
-import '../viewmodels/my_account_state.dart';
-import '../viewmodels/my_account_view_model.dart';
+import '../viewmodels/logout_state.dart';
+import '../viewmodels/logout_view_model.dart';
 import '../viewmodels/profile_edit_state.dart';
 import '../viewmodels/profile_edit_view_model.dart';
 import '../viewmodels/profile_setup_state.dart';
@@ -97,9 +98,17 @@ final withdrawalProvider =
       WithdrawalViewModel.new,
     );
 
-final myAccountProvider =
-    NotifierProvider.autoDispose<MyAccountViewModel, MyAccountState>(
-      MyAccountViewModel.new,
+/// 내 정보(7-7). 화면이 열려 있는 동안만 유지하고, 저장 뒤에는 `ref.invalidate` 로 다시 불러옵니다.
+///
+/// 자동 재시도는 끕니다. 실패하면 오류 화면의 "다시 시도"로 직접 다시 불러옵니다.
+final myAccountProvider = FutureProvider.autoDispose<MyAccount>(
+  (ref) => ref.watch(getMyAccountProvider)(const NoParams()),
+  retry: (_, _) => null,
+);
+
+final accountLogoutProvider =
+    NotifierProvider.autoDispose<LogoutViewModel, LogoutState>(
+      LogoutViewModel.new,
     );
 
 /// 키는 편집을 시작할 때의 내 정보입니다.

@@ -1,3 +1,4 @@
+import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/core/usecases/usecase.dart';
 
 import '../repositories/auth_repository.dart';
@@ -27,7 +28,7 @@ final class SignUpWithEmailParams extends Params {
 }
 
 /// 회원가입 (7-1). 성공하면 토큰이 저장됩니다.
-abstract class SignUpWithEmail extends Usecase<void, SignUpWithEmailParams> {}
+abstract class SignUpWithEmail extends Usecase<Jwt, SignUpWithEmailParams> {}
 
 final class SignUpWithEmailImpl implements SignUpWithEmail {
   SignUpWithEmailImpl({required AuthRepository authRepository})
@@ -38,7 +39,7 @@ final class SignUpWithEmailImpl implements SignUpWithEmail {
   /// 서버에 요청만 합니다. 입력 규칙과 약관 동의 확인, 이름·이메일·휴대폰의 공백 제거는 화면이 끝낸 값이 들어옵니다.
   /// 비밀번호는 공백을 빼지 않고 그대로 보냅니다. 휴대폰 번호가 비어 있으면 보내지 않습니다.
   @override
-  Future<void> call(SignUpWithEmailParams params) {
+  Future<Jwt> call(SignUpWithEmailParams params) {
     return _authRepository.signUp(
       name: params.name,
       email: params.email,

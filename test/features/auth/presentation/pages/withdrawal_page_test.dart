@@ -8,10 +8,12 @@ import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/presentation/pages/withdrawal_page.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 void main() {
   group(WithdrawalPage, () {
@@ -29,6 +31,7 @@ void main() {
       container = ProviderContainer.test(
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
           initialAuthStatusProvider.overrideWithValue(
             AuthSessionStatus.authenticated,
           ),

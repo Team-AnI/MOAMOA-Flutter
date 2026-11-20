@@ -3,6 +3,7 @@ import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/errors/dio_exception_mapper.dart';
+import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/core/storage/token_storage.dart';
 
 import '../../domain/entities/my_account.dart';
@@ -31,7 +32,7 @@ class AuthRepositoryImpl implements AuthRepository {
   final TokenStorage _tokenStorage;
 
   @override
-  Future<void> signUp({
+  Future<Jwt> signUp({
     required String name,
     required String email,
     required String password,
@@ -49,17 +50,17 @@ class AuthRepositoryImpl implements AuthRepository {
         ),
       ),
     );
-    await _tokenStorage.save(tokens.toEntity());
+    return tokens.toEntity();
   }
 
   @override
-  Future<void> login({required String email, required String password}) async {
+  Future<Jwt> login({required String email, required String password}) async {
     final tokens = await _guard(
       () => _authRemoteDataSource.login(
         LoginRequest(email: email, password: password),
       ),
     );
-    await _tokenStorage.save(tokens.toEntity());
+    return tokens.toEntity();
   }
 
   @override
@@ -81,16 +82,12 @@ class AuthRepositoryImpl implements AuthRepository {
         PasswordResetRequest(token: token, newPassword: newPassword),
       ),
     );
-    // 새 비밀번호로 다시 로그인하도록, 이 기기에 로그인해 있었으면 토큰을 지웁니다.
-    await _tokenStorage.clear();
   }
 
   @override
   Future<void> logout() async {
+    // 서버 요청이 실패해도 오류를 던지지 않습니다. 이 기기의 토큰 삭제는 호출한 쪽이 합니다. (7-4)
     await _revokeRefreshToken();
-    // 서버 요청이 실패해도 이 기기에서는 로그아웃합니다. (7-4: 앱은 저장한 토큰을 모두 지운다)
-    // 여기서 지우지 못하면 로그아웃하지 못한 것이므로 오류를 그대로 던집니다.
-    await _tokenStorage.clear();
   }
 
   /// 서버에 이 기기의 리프레시 토큰을 지우라고 요청합니다. 요청이 실패해도 오류를 던지지 않습니다.
@@ -128,13 +125,6 @@ class AuthRepositoryImpl implements AuthRepository {
       () =>
           _authRemoteDataSource.withdraw(WithdrawalRequest(password: password)),
     );
-    // 서버에서는 이미 탈퇴했으므로 기기의 토큰을 지우지 못해도 탈퇴는 성공으로 봅니다.
-    // 남은 토큰은 탈퇴한 계정의 것이라 다음 요청에서 재발급에 실패해 지워지고 다시 로그인하게 됩니다.
-    try {
-      await _tokenStorage.clear();
-    } on Exception {
-      // 탈퇴 완료를 알리는 쪽이 더 중요합니다.
-    }
   }
 
   @override

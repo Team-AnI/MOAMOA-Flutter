@@ -5,12 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/core/storage/jwt.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/reset_password_state.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/reset_password_status.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/reset_password_view_model.dart';
 
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 void main() {
   group(ResetPasswordViewModel, () {
@@ -22,6 +25,7 @@ void main() {
       container = ProviderContainer.test(
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
           // 로그인한 기기에서 메일 링크를 연 상태
           initialAuthStatusProvider.overrideWithValue(
             AuthSessionStatus.authenticated,
@@ -93,6 +97,56 @@ void main() {
       await first;
 
       expect(repository.resets, hasLength(1));
+    });
+
+    test('요청에 성공하면 이 기기의 토큰을 지운다', () async {
+      final storage = InMemoryTokenStorage(
+        const Jwt(accessToken: 'a-access', refreshToken: 'a-refresh'),
+      );
+      final own = ProviderContainer.test(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(storage),
+          initialAuthStatusProvider.overrideWithValue(
+            AuthSessionStatus.authenticated,
+          ),
+        ],
+        retry: (_, _) => null,
+      );
+      own.listen(passwordResetProvider, (_, _) {});
+
+      await own
+          .read(passwordResetProvider.notifier)
+          .submit(token: 'abc', newPassword: 'moamoa123');
+
+      expect(storage.tokens, isNull);
+    });
+
+    test('요청하는 사이 다른 계정으로 로그인했으면 새 토큰을 지우지 않는다', () async {
+      final storage = InMemoryTokenStorage();
+      final own = ProviderContainer.test(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(storage),
+        ],
+        retry: (_, _) => null,
+      );
+      own.listen(passwordResetProvider, (_, _) {});
+      final session = own.read(authSessionProvider.notifier);
+      repository.gate = Completer<void>();
+      final slow = own
+          .read(passwordResetProvider.notifier)
+          .submit(token: 'abc', newPassword: 'moamoa123');
+      const other = Jwt(
+        accessToken: 'other-access',
+        refreshToken: 'other-refresh',
+      );
+      await session.signIn(other, startedAt: session.generation);
+
+      repository.gate!.complete();
+      await slow;
+
+      expect(storage.tokens, other);
     });
   });
 }

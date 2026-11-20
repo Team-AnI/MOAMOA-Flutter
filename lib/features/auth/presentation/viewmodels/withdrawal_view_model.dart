@@ -21,6 +21,7 @@ class WithdrawalViewModel extends Notifier<WithdrawalState> {
     state = const WithdrawalState(status: WithdrawalStatus.submitting);
     // 탈퇴하면 이 화면이 닫히므로 앱 전체 상태를 미리 꺼내 둡니다.
     final session = ref.read(authSessionProvider.notifier);
+    final startedAt = session.generation;
     try {
       await ref.read(withdrawProvider)(WithdrawParams(password: password));
     } on Exception catch (error) {
@@ -31,6 +32,8 @@ class WithdrawalViewModel extends Notifier<WithdrawalState> {
     if (ref.mounted) {
       state = const WithdrawalState(status: WithdrawalStatus.success);
     }
-    session.signOut();
+    // 서버에서는 이미 탈퇴했으므로 이 기기의 토큰을 지우지 못해도 탈퇴는 성공으로 봅니다.
+    // 남은 토큰은 탈퇴한 계정의 것이라 다음 요청의 재발급이 실패하면 지워지고 다시 로그인하게 됩니다.
+    await session.signOut(startedAt: startedAt, ignoreClearFailure: true);
   }
 }

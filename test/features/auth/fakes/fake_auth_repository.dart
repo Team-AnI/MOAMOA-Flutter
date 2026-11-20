@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/features/auth/domain/entities/my_account.dart';
 import 'package:moamoa/features/auth/domain/repositories/auth_repository.dart';
 
@@ -94,8 +95,11 @@ class FakeAuthRepository implements AuthRepository {
   /// 저장을 요청한 프로필 색 (호출 순서대로)
   final List<ProfileColor> profileColors = [];
 
+  /// 가입·로그인에 성공하면 돌려주는 토큰
+  Jwt tokens = const Jwt(accessToken: 'access', refreshToken: 'refresh');
+
   @override
-  Future<void> signUp({
+  Future<Jwt> signUp({
     required String name,
     required String email,
     required String password,
@@ -111,6 +115,7 @@ class FakeAuthRepository implements AuthRepository {
     ));
     await gate?.future;
     if (error != null) throw error!;
+    return tokens;
   }
 
   @override
@@ -124,10 +129,11 @@ class FakeAuthRepository implements AuthRepository {
   final List<({String email, String password})> logins = [];
 
   @override
-  Future<void> login({required String email, required String password}) async {
+  Future<Jwt> login({required String email, required String password}) async {
     logins.add((email: email, password: password));
     await gate?.future;
     if (error != null) throw error!;
+    return tokens;
   }
 
   @override

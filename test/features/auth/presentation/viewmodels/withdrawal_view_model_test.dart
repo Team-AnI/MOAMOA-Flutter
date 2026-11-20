@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/core/network/dio_provider.dart';
 import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/core/storage/token_storage_impl.dart';
@@ -18,6 +19,7 @@ import 'package:moamoa/features/auth/presentation/viewmodels/withdrawal_view_mod
 
 import '../../fakes/clear_fails_token_storage.dart';
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 /// 서버 대신 정해 둔 성공(200) 응답을 돌려주는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
@@ -50,6 +52,7 @@ void main() {
       container = ProviderContainer.test(
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
           initialAuthStatusProvider.overrideWithValue(
             AuthSessionStatus.authenticated,
           ),
@@ -187,6 +190,69 @@ void main() {
       await first;
 
       expect(repository.withdrawals, hasLength(1));
+    });
+
+    test('탈퇴 응답이 늦는 사이 다른 계정으로 로그인했으면 새 토큰을 지우지 않는다', () async {
+      final storage = InMemoryTokenStorage(
+        const Jwt(accessToken: 'a-access', refreshToken: 'a-refresh'),
+      );
+      final own = ProviderContainer.test(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(storage),
+          initialAuthStatusProvider.overrideWithValue(
+            AuthSessionStatus.authenticated,
+          ),
+        ],
+        retry: (_, _) => null,
+      );
+      own.listen(withdrawalProvider, (_, _) {});
+      final session = own.read(authSessionProvider.notifier);
+      repository.gate = Completer<void>();
+      final slow = own
+          .read(withdrawalProvider.notifier)
+          .withdraw(password: 'moamoa123');
+      session.expire();
+      const other = Jwt(
+        accessToken: 'other-access',
+        refreshToken: 'other-refresh',
+      );
+      await session.signIn(other, startedAt: session.generation);
+
+      repository.gate!.complete();
+      await slow;
+
+      expect(storage.tokens, other);
+    });
+
+    test('탈퇴 응답이 늦는 사이 다른 계정으로 로그인했으면 새 로그인 상태를 바꾸지 않는다', () async {
+      final own = ProviderContainer.test(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
+          initialAuthStatusProvider.overrideWithValue(
+            AuthSessionStatus.authenticated,
+          ),
+        ],
+        retry: (_, _) => null,
+      );
+      own.listen(withdrawalProvider, (_, _) {});
+      final session = own.read(authSessionProvider.notifier);
+      repository.gate = Completer<void>();
+      final slow = own
+          .read(withdrawalProvider.notifier)
+          .withdraw(password: 'moamoa123');
+      session.expire();
+      const other = Jwt(
+        accessToken: 'other-access',
+        refreshToken: 'other-refresh',
+      );
+      await session.signIn(other, startedAt: session.generation);
+
+      repository.gate!.complete();
+      await slow;
+
+      expect(own.read(authSessionProvider), AuthSessionStatus.authenticated);
     });
   });
 }

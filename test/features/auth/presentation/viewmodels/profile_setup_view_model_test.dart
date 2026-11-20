@@ -5,11 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/profile_setup_status.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/profile_setup_view_model.dart';
 
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 void main() {
   group(ProfileSetupViewModel, () {
@@ -19,7 +21,10 @@ void main() {
     setUp(() {
       repository = FakeAuthRepository();
       container = ProviderContainer.test(
-        overrides: [authRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
+        ],
         retry: (_, _) => null,
       );
       // 화면이 열려 있는 상태

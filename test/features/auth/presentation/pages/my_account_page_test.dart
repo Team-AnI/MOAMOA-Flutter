@@ -5,16 +5,22 @@ import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/presentation/auth_routes.dart';
 import 'package:moamoa/features/auth/presentation/pages/my_account_page.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/clear_fails_token_storage.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 void main() {
   group(MyAccountPage, () {
     late FakeAuthRepository repository;
     late ProviderContainer container;
+
+    /// 로그아웃할 때 이 기기의 토큰을 지우지 못하는 상태로 엽니다.
+    var clearFails = false;
 
     Future<void> openMyAccount(WidgetTester tester) async {
       tester.view.physicalSize = const Size(393, 852);
@@ -23,6 +29,11 @@ void main() {
       container = ProviderContainer.test(
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
+          tokenStorageProvider.overrideWithValue(
+            clearFails
+                ? ClearFailsTokenStorage(InMemoryTokenStorage())
+                : InMemoryTokenStorage(),
+          ),
           initialAuthStatusProvider.overrideWithValue(
             AuthSessionStatus.authenticated,
           ),
@@ -45,7 +56,10 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    setUp(() => repository = FakeAuthRepository());
+    setUp(() {
+      repository = FakeAuthRepository();
+      clearFails = false;
+    });
 
     testWidgets('내 이름과 이메일을 보여준다', (tester) async {
       await openMyAccount(tester);
@@ -123,9 +137,9 @@ void main() {
     });
 
     testWidgets('이 기기의 로그인 정보를 지우지 못하면 다시 시도하라고 안내한다', (tester) async {
+      clearFails = true;
       await openMyAccount(tester);
       await tapLogout(tester);
-      repository.error = Exception('저장소 삭제 실패');
 
       await tester.tap(find.text('로그아웃').last);
       await tester.pumpAndSettle();
@@ -134,9 +148,9 @@ void main() {
     });
 
     testWidgets('이 기기의 로그인 정보를 지우지 못하면 로그인한 상태가 그대로다', (tester) async {
+      clearFails = true;
       await openMyAccount(tester);
       await tapLogout(tester);
-      repository.error = Exception('저장소 삭제 실패');
 
       await tester.tap(find.text('로그아웃').last);
       await tester.pumpAndSettle();

@@ -8,11 +8,13 @@ import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/presentation/auth_routes.dart';
 import 'package:moamoa/features/auth/presentation/pages/profile_edit_page.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 void main() {
   group(ProfileEditPage, () {
@@ -30,6 +32,7 @@ void main() {
         ProviderScope(
           overrides: [
             authRepositoryProvider.overrideWithValue(repository),
+            tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
             initialAuthStatusProvider.overrideWithValue(
               AuthSessionStatus.authenticated,
             ),
@@ -179,6 +182,7 @@ void main() {
         ProviderScope(
           overrides: [
             authRepositoryProvider.overrideWithValue(repository),
+            tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
             initialAuthStatusProvider.overrideWithValue(
               AuthSessionStatus.authenticated,
             ),

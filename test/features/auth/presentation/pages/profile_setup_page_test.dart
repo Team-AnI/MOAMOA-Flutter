@@ -7,10 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/storage/token_storage.dart';
 import 'package:moamoa/features/auth/presentation/pages/profile_setup_page.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 
 import '../../fakes/fake_auth_repository.dart';
+import '../../fakes/in_memory_token_storage.dart';
 
 void main() {
   group(ProfileSetupPage, () {
@@ -19,7 +21,10 @@ void main() {
     Future<void> openProfileSetup(WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [authRepositoryProvider.overrideWithValue(repository)],
+          overrides: [
+            authRepositoryProvider.overrideWithValue(repository),
+            tokenStorageProvider.overrideWithValue(InMemoryTokenStorage()),
+          ],
           retry: (_, _) => null,
           child: MaterialApp.router(
             routerConfig: GoRouter(
