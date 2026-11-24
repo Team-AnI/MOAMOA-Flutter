@@ -36,6 +36,52 @@ void main() {
       );
     });
 
+    test('검증 실패의 details 를 항목별 이유로 담는다', () {
+      final exception = failure(400, {
+        'success': false,
+        'data': null,
+        'error': {
+          'code': 'VALIDATION_ERROR',
+          'message': '요청값 검증에 실패했습니다.',
+          'details': [
+            {'field': 'name', 'reason': '모임 이름은 필수입니다.', 'rejectedValue': null},
+            {
+              'field': 'email',
+              'reason': '이메일 형식이 아닙니다.',
+              'rejectedValue': null,
+            },
+          ],
+        },
+      }).toApiException();
+
+      expect(exception.code, ApiErrorCode.validation);
+      expect(exception.details, const [
+        ApiFieldError(field: 'name', reason: '모임 이름은 필수입니다.'),
+        ApiFieldError(field: 'email', reason: '이메일 형식이 아닙니다.'),
+      ]);
+    });
+
+    test('details 가 없거나 형식이 다른 항목은 건너뛴다', () {
+      ApiException map(Object? details) => failure(400, {
+        'error': {
+          'code': 'VALIDATION_ERROR',
+          'message': '요청값 검증에 실패했습니다.',
+          'details': ?details,
+        },
+      }).toApiException();
+
+      expect(map(null).details, isEmpty);
+      expect(map('name').details, isEmpty);
+      expect(
+        map([
+          {'field': 'name'},
+          {'field': 1, 'reason': '이유'},
+          {'field': 'title', 'reason': '제목은 필수입니다.'},
+        ]).details,
+        const [ApiFieldError(field: 'title', reason: '제목은 필수입니다.')],
+      );
+    });
+
     test('서버 code 가 있으면 HTTP 상태보다 code 를 따른다', () {
       final exception = failure(400, {
         'error': {'code': 'VALIDATION_ERROR', 'message': '제목을 입력해 주세요.'},
