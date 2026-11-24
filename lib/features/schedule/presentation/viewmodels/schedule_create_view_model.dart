@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/features/schedule/domain/usecases/create_schedule.dart';
 
 import '../providers/schedule_providers.dart';
@@ -39,6 +40,11 @@ class ScheduleCreateViewModel extends Notifier<ScheduleCreateState> {
       result = ScheduleCreateState(
         status: ScheduleCreateStatus.success,
         created: created,
+      );
+    } on ApiException catch (e) {
+      result = ScheduleCreateState(
+        status: ScheduleCreateStatus.failure,
+        errorMessage: e.userMessage,
       );
     } catch (_) {
       result = const ScheduleCreateState(status: ScheduleCreateStatus.failure);

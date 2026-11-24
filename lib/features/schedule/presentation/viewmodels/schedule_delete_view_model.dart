@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/features/schedule/domain/usecases/delete_schedule.dart';
 
 import '../providers/schedule_providers.dart';
@@ -22,6 +23,7 @@ class ScheduleDeleteViewModel extends Notifier<ScheduleDeleteState> {
     final keepAliveLink = ref.keepAlive();
 
     ScheduleDeleteStatus result;
+    String? errorMessage;
     try {
       await ref.read(deleteScheduleProvider)(
         DeleteScheduleParams(
@@ -30,6 +32,9 @@ class ScheduleDeleteViewModel extends Notifier<ScheduleDeleteState> {
         ),
       );
       result = ScheduleDeleteStatus.success;
+    } on ApiException catch (e) {
+      result = ScheduleDeleteStatus.failure;
+      errorMessage = e.userMessage;
     } catch (_) {
       result = ScheduleDeleteStatus.failure;
     }
@@ -38,7 +43,7 @@ class ScheduleDeleteViewModel extends Notifier<ScheduleDeleteState> {
     if (result == ScheduleDeleteStatus.success) {
       ref.invalidate(scheduleListProvider);
     }
-    state = ScheduleDeleteState(status: result);
+    state = ScheduleDeleteState(status: result, errorMessage: errorMessage);
     keepAliveLink.close();
   }
 }

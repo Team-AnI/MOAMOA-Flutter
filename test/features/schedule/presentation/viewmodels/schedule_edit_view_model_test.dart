@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/errors/api_error_code.dart';
+import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_update_request.dart';
@@ -81,6 +83,18 @@ void main() {
       repository.error = null;
       await submit();
       expect(state().status, ScheduleEditStatus.success);
+    });
+
+    test('서버가 거절하면 서버 문구를 상태에 담는다', () async {
+      await container.read(scheduleDetailProvider(scheduleId).future);
+      repository.error = const ApiException(
+        code: ApiErrorCode.validation,
+        message: '종료 일시는 시작 일시 이후여야 합니다.',
+      );
+      await submit();
+
+      expect(state().status, ScheduleEditStatus.failure);
+      expect(state().errorMessage, '종료 일시는 시작 일시 이후여야 합니다.');
     });
 
     test('수정에 성공하면 상세를 다시 불러온다', () async {

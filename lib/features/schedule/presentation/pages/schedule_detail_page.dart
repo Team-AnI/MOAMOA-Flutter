@@ -9,6 +9,7 @@ import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import '../providers/schedule_providers.dart';
 import '../schedule_format.dart';
 import '../schedule_id.dart';
+import '../viewmodels/schedule_delete_state.dart';
 import '../viewmodels/schedule_delete_status.dart';
 import '../widgets/schedule_failure_snack_bar.dart';
 
@@ -34,12 +35,13 @@ class ScheduleDetailPage extends ConsumerWidget {
   final int scheduleId;
 
   /// 취소 요청 상태가 바뀌면: 성공이면 화면을 닫고, 실패하면 안내합니다.
-  void _onDeleteChanged(BuildContext context, ScheduleDeleteStatus next) {
-    if (next == ScheduleDeleteStatus.success) {
+  void _onDeleteChanged(BuildContext context, ScheduleDeleteState next) {
+    if (next.status == ScheduleDeleteStatus.success) {
       context.pop();
-    } else if (next == ScheduleDeleteStatus.failure) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(ScheduleFailureSnackBar(message: '일정을 취소하지 못했어요'));
+    } else if (next.status == ScheduleDeleteStatus.failure) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        ScheduleFailureSnackBar(message: next.errorMessage ?? '일정을 취소하지 못했어요'),
+      );
     }
   }
 
@@ -47,10 +49,9 @@ class ScheduleDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final id = ScheduleId(meetingId: meetingId, scheduleId: scheduleId);
     final schedule = ref.watch(scheduleDetailProvider(id));
-    ref.listen(
-      scheduleDeleteProvider(id).select((state) => state.status),
-      (_, next) => _onDeleteChanged(context, next),
-    );
+    ref.listen(scheduleDeleteProvider(id), (previous, next) {
+      if (previous?.status != next.status) _onDeleteChanged(context, next);
+    });
 
     return Scaffold(
       backgroundColor: MoaColors.page,

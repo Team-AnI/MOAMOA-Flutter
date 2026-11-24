@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 mixin _$ScheduleCreateState {
 
  ScheduleCreateStatus get status;/// [status] 가 success 일 때만 값이 있습니다.
- CreatedSchedule? get created;
+ CreatedSchedule? get created;/// [status] 가 failure 일 때 서버가 보낸 안내 문구입니다. 없으면 화면 기본 문구를 씁니다.
+ String? get errorMessage;
 /// Create a copy of ScheduleCreateState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +28,16 @@ $ScheduleCreateStateCopyWith<ScheduleCreateState> get copyWith => _$ScheduleCrea
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleCreateState&&(identical(other.status, status) || other.status == status)&&(identical(other.created, created) || other.created == created));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleCreateState&&(identical(other.status, status) || other.status == status)&&(identical(other.created, created) || other.created == created)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,created);
+int get hashCode => Object.hash(runtimeType,status,created,errorMessage);
 
 @override
 String toString() {
-  return 'ScheduleCreateState(status: $status, created: $created)';
+  return 'ScheduleCreateState(status: $status, created: $created, errorMessage: $errorMessage)';
 }
 
 
@@ -47,7 +48,7 @@ abstract mixin class $ScheduleCreateStateCopyWith<$Res>  {
   factory $ScheduleCreateStateCopyWith(ScheduleCreateState value, $Res Function(ScheduleCreateState) _then) = _$ScheduleCreateStateCopyWithImpl;
 @useResult
 $Res call({
- ScheduleCreateStatus status, CreatedSchedule? created
+ ScheduleCreateStatus status, CreatedSchedule? created, String? errorMessage
 });
 
 
@@ -64,11 +65,12 @@ class _$ScheduleCreateStateCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleCreateState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? created = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? created = freezed,Object? errorMessage = freezed,}) {
   return _then(ScheduleCreateState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ScheduleCreateStatus,created: freezed == created ? _self.created : created // ignore: cast_nullable_to_non_nullable
-as CreatedSchedule?,
+as CreatedSchedule?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of ScheduleCreateState
@@ -165,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScheduleCreateStatus status,  CreatedSchedule? created)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScheduleCreateStatus status,  CreatedSchedule? created,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScheduleCreateState() when $default != null:
-return $default(_that.status,_that.created);case _:
+return $default(_that.status,_that.created,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -186,10 +188,10 @@ return $default(_that.status,_that.created);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScheduleCreateStatus status,  CreatedSchedule? created)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScheduleCreateStatus status,  CreatedSchedule? created,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleCreateState():
-return $default(_that.status,_that.created);case _:
+return $default(_that.status,_that.created,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +208,10 @@ return $default(_that.status,_that.created);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScheduleCreateStatus status,  CreatedSchedule? created)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScheduleCreateStatus status,  CreatedSchedule? created,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleCreateState() when $default != null:
-return $default(_that.status,_that.created);case _:
+return $default(_that.status,_that.created,_that.errorMessage);case _:
   return null;
 
 }
@@ -221,12 +223,14 @@ return $default(_that.status,_that.created);case _:
 
 
 class _ScheduleCreateState implements ScheduleCreateState {
-  const _ScheduleCreateState({this.status = ScheduleCreateStatus.initial, this.created});
+  const _ScheduleCreateState({this.status = ScheduleCreateStatus.initial, this.created, this.errorMessage});
   
 
 @override@JsonKey() final  ScheduleCreateStatus status;
 /// [status] 가 success 일 때만 값이 있습니다.
 @override final  CreatedSchedule? created;
+/// [status] 가 failure 일 때 서버가 보낸 안내 문구입니다. 없으면 화면 기본 문구를 씁니다.
+@override final  String? errorMessage;
 
 /// Create a copy of ScheduleCreateState
 /// with the given fields replaced by the non-null parameter values.
@@ -238,16 +242,16 @@ _$ScheduleCreateStateCopyWith<_ScheduleCreateState> get copyWith => __$ScheduleC
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleCreateState&&(identical(other.status, status) || other.status == status)&&(identical(other.created, created) || other.created == created));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleCreateState&&(identical(other.status, status) || other.status == status)&&(identical(other.created, created) || other.created == created)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,created);
+int get hashCode => Object.hash(runtimeType,status,created,errorMessage);
 
 @override
 String toString() {
-  return 'ScheduleCreateState(status: $status, created: $created)';
+  return 'ScheduleCreateState(status: $status, created: $created, errorMessage: $errorMessage)';
 }
 
 
@@ -258,7 +262,7 @@ abstract mixin class _$ScheduleCreateStateCopyWith<$Res> implements $ScheduleCre
   factory _$ScheduleCreateStateCopyWith(_ScheduleCreateState value, $Res Function(_ScheduleCreateState) _then) = __$ScheduleCreateStateCopyWithImpl;
 @override @useResult
 $Res call({
- ScheduleCreateStatus status, CreatedSchedule? created
+ ScheduleCreateStatus status, CreatedSchedule? created, String? errorMessage
 });
 
 
@@ -275,11 +279,12 @@ class __$ScheduleCreateStateCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleCreateState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? created = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? created = freezed,Object? errorMessage = freezed,}) {
   return _then(_ScheduleCreateState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ScheduleCreateStatus,created: freezed == created ? _self.created : created // ignore: cast_nullable_to_non_nullable
-as CreatedSchedule?,
+as CreatedSchedule?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
