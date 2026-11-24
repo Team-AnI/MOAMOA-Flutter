@@ -67,6 +67,7 @@ class _ScheduleEditPageState extends ConsumerState<ScheduleEditPage> {
             onDescriptionChanged: viewModel.changeDescription,
             onStartAtChanged: viewModel.changeStartAt,
             onEndAtChanged: viewModel.changeEndAt,
+            onClearEndAtChanged: viewModel.changeClearEndAt,
             onLocationChanged: viewModel.changeLocation,
             onSubmit: viewModel.submit,
           ),

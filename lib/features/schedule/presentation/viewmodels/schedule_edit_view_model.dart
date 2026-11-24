@@ -31,6 +31,10 @@ class ScheduleEditViewModel extends Notifier<ScheduleEditState> {
   /// 바뀐 종료 일시. 원래 종료 일시와 같으면 null 입니다.
   void changeEndAt(DateTime? endAt) => state = state.copyWith(endAt: endAt);
 
+  /// 원래 있던 종료 일시를 지웠는지. 지웠으면 저장할 때 서버에서 비웁니다.
+  void changeClearEndAt(bool clear) =>
+      state = state.copyWith(clearEndAt: clear);
+
   /// 바뀐 장소. 원래 장소와 같으면 null 입니다.
   void changeLocation(String? location) =>
       state = state.copyWith(location: location);
@@ -54,6 +58,7 @@ class ScheduleEditViewModel extends Notifier<ScheduleEditState> {
           startAt: state.startAt,
           endAt: state.endAt,
           location: state.location,
+          clearEndAt: state.clearEndAt,
         ),
       );
       result = ScheduleEditStatus.success;

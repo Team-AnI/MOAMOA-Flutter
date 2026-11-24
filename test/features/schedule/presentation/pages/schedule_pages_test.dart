@@ -217,12 +217,44 @@ void main() {
       await tester.enterText(find.byType(TextField).first, '정모');
       await tester.tap(find.text('날짜와 시간을 선택해 주세요').first);
       await tester.pumpAndSettle();
+      // 시작 일시는 지금 이후여야 하므로 다음 달 15일을 고릅니다.
+      await tester.tap(find.byTooltip('Next month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('15'));
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 
       expect(submitButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('시작 일시가 지금보다 이르면 오류 문구를 보여주고 만들 수 없다', (tester) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      await tester.enterText(find.byType(TextField).first, '정모');
+      await tester.tap(find.text('날짜와 시간을 선택해 주세요').first);
+      await tester.pumpAndSettle();
+      // 오늘 날짜 + 지금 시각(분 단위)은 이미 지난 시각입니다.
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('시작 일시는 지금 이후로 골라 주세요'), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('일정 이름은 50자를 넘겨 입력할 수 없다', (tester) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      await tester.enterText(find.byType(TextField).first, '가' * 60);
+      await tester.pump();
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        '가' * 50,
+      );
     });
   });
 
