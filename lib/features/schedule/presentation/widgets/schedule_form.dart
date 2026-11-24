@@ -567,11 +567,24 @@ class _PickerBox extends StatelessWidget {
         showCaret: onClear == null,
         trailing: onClear == null
             ? null
-            : IconButton(
-                tooltip: '지우기',
-                onPressed: onClear,
-                visualDensity: VisualDensity.compact,
-                icon: SvgPicture.asset('assets/icons/x.svg', width: 16),
+            // 화살표(16)와 같은 크기로 오른쪽 끝을 맞춥니다. IconButton 은 48 크기라 상자가 높아져서 쓰지 않습니다.
+            : Tooltip(
+                message: '지우기',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onClear,
+                  child: SizedBox.square(
+                    dimension: 24,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: SvgPicture.asset(
+                        'assets/icons/x.svg',
+                        width: 16,
+                        height: 16,
+                      ),
+                    ),
+                  ),
+                ),
               ),
         child: Text(
           value?.fieldLabel ?? placeholder,
