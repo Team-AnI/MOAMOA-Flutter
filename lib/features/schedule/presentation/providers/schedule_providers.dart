@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:moamoa/core/network/dio_provider.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source.dart';
+import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source_impl.dart';
+import 'package:moamoa/features/schedule/data/repositories/schedule_repository_impl.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
 import 'package:moamoa/features/schedule/domain/repositories/schedule_repository.dart';
@@ -21,10 +25,16 @@ import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_edit_s
 import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_edit_view_model.dart';
 import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_list_view_model.dart';
 
-/// TODO: API 연동 시 실제 API 를 호출하는 구현체로 교체합니다.
-/// 그 전까지는 override 하지 않으면 읽을 수 없습니다. (테스트는 Fake 를 주입)
+// DataSource → Repository
+
+final scheduleRemoteDataSourceProvider = Provider<ScheduleRemoteDataSource>(
+  (ref) => ScheduleRemoteDataSourceImpl(dio: ref.watch(dioProvider)),
+);
+
 final scheduleRepositoryProvider = Provider<ScheduleRepository>(
-  (ref) => throw UnimplementedError('API 연동 시 구현체를 연결합니다.'),
+  (ref) => ScheduleRepositoryImpl(
+    scheduleRemoteDataSource: ref.watch(scheduleRemoteDataSourceProvider),
+  ),
 );
 
 final createScheduleProvider = Provider<CreateSchedule>(
