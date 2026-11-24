@@ -11,6 +11,7 @@ _VoteMemberResponseModel _$VoteMemberResponseModelFromJson(
 ) => _VoteMemberResponseModel(
   memberId: (json['memberId'] as num).toInt(),
   userName: _readUserName(json, 'userName') as String?,
+  profileColor: json['profileColor'] as String?,
   responded: json['responded'] as bool,
   submittedAt: json['submittedAt'] as String?,
 );
@@ -20,6 +21,7 @@ Map<String, dynamic> _$VoteMemberResponseModelToJson(
 ) => <String, dynamic>{
   'memberId': instance.memberId,
   'userName': instance.userName,
+  'profileColor': instance.profileColor,
   'responded': instance.responded,
   'submittedAt': instance.submittedAt,
 };

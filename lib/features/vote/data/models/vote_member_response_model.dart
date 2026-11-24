@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:moamoa/core/constants/profile_color.dart';
 
 import '../../domain/entities/vote_member_response.dart';
 
@@ -11,6 +12,9 @@ abstract class VoteMemberResponseModel with _$VoteMemberResponseModel {
   const factory VoteMemberResponseModel({
     required int memberId,
     @JsonKey(readValue: _readUserName) String? userName,
+
+    /// LIGHT_BLUE · GRAY · BLUE · DARK. 회원 기능이 서버에 들어가기 전에는 없습니다.
+    String? profileColor,
     required bool responded,
 
     /// ISO-8601. 제출하지 않았으면 null 입니다.
@@ -30,6 +34,7 @@ extension VoteMemberResponseModelX on VoteMemberResponseModel {
   VoteMemberResponse toEntity() => VoteMemberResponse(
     memberId: memberId,
     userName: userName,
+    profileColor: ProfileColor.fromServer(profileColor),
     responded: responded,
     submittedAt: submittedAt == null
         ? null

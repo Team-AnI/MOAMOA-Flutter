@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$VoteMemberResponseModel {
 
- int get memberId;@JsonKey(readValue: _readUserName) String? get userName; bool get responded;/// ISO-8601. 제출하지 않았으면 null 입니다.
+ int get memberId;@JsonKey(readValue: _readUserName) String? get userName;/// LIGHT_BLUE · GRAY · BLUE · DARK. 회원 기능이 서버에 들어가기 전에는 없습니다.
+ String? get profileColor; bool get responded;/// ISO-8601. 제출하지 않았으면 null 입니다.
  String? get submittedAt;
 /// Create a copy of VoteMemberResponseModel
 /// with the given fields replaced by the non-null parameter values.
@@ -30,16 +31,16 @@ $VoteMemberResponseModelCopyWith<VoteMemberResponseModel> get copyWith => _$Vote
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VoteMemberResponseModel&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.responded, responded) || other.responded == responded)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VoteMemberResponseModel&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.profileColor, profileColor) || other.profileColor == profileColor)&&(identical(other.responded, responded) || other.responded == responded)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,memberId,userName,responded,submittedAt);
+int get hashCode => Object.hash(runtimeType,memberId,userName,profileColor,responded,submittedAt);
 
 @override
 String toString() {
-  return 'VoteMemberResponseModel(memberId: $memberId, userName: $userName, responded: $responded, submittedAt: $submittedAt)';
+  return 'VoteMemberResponseModel(memberId: $memberId, userName: $userName, profileColor: $profileColor, responded: $responded, submittedAt: $submittedAt)';
 }
 
 
@@ -50,7 +51,7 @@ abstract mixin class $VoteMemberResponseModelCopyWith<$Res>  {
   factory $VoteMemberResponseModelCopyWith(VoteMemberResponseModel value, $Res Function(VoteMemberResponseModel) _then) = _$VoteMemberResponseModelCopyWithImpl;
 @useResult
 $Res call({
- int memberId,@JsonKey(readValue: _readUserName) String? userName, bool responded, String? submittedAt
+ int memberId,@JsonKey(readValue: _readUserName) String? userName, String? profileColor, bool responded, String? submittedAt
 });
 
 
@@ -67,10 +68,11 @@ class _$VoteMemberResponseModelCopyWithImpl<$Res>
 
 /// Create a copy of VoteMemberResponseModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? memberId = null,Object? userName = freezed,Object? responded = null,Object? submittedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? memberId = null,Object? userName = freezed,Object? profileColor = freezed,Object? responded = null,Object? submittedAt = freezed,}) {
   return _then(VoteMemberResponseModel(
 memberId: null == memberId ? _self.memberId : memberId // ignore: cast_nullable_to_non_nullable
 as int,userName: freezed == userName ? _self.userName : userName // ignore: cast_nullable_to_non_nullable
+as String?,profileColor: freezed == profileColor ? _self.profileColor : profileColor // ignore: cast_nullable_to_non_nullable
 as String?,responded: null == responded ? _self.responded : responded // ignore: cast_nullable_to_non_nullable
 as bool,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -158,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int memberId, @JsonKey(readValue: _readUserName)  String? userName,  bool responded,  String? submittedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int memberId, @JsonKey(readValue: _readUserName)  String? userName,  String? profileColor,  bool responded,  String? submittedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VoteMemberResponseModel() when $default != null:
-return $default(_that.memberId,_that.userName,_that.responded,_that.submittedAt);case _:
+return $default(_that.memberId,_that.userName,_that.profileColor,_that.responded,_that.submittedAt);case _:
   return orElse();
 
 }
@@ -179,10 +181,10 @@ return $default(_that.memberId,_that.userName,_that.responded,_that.submittedAt)
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int memberId, @JsonKey(readValue: _readUserName)  String? userName,  bool responded,  String? submittedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int memberId, @JsonKey(readValue: _readUserName)  String? userName,  String? profileColor,  bool responded,  String? submittedAt)  $default,) {final _that = this;
 switch (_that) {
 case _VoteMemberResponseModel():
-return $default(_that.memberId,_that.userName,_that.responded,_that.submittedAt);case _:
+return $default(_that.memberId,_that.userName,_that.profileColor,_that.responded,_that.submittedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +201,10 @@ return $default(_that.memberId,_that.userName,_that.responded,_that.submittedAt)
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int memberId, @JsonKey(readValue: _readUserName)  String? userName,  bool responded,  String? submittedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int memberId, @JsonKey(readValue: _readUserName)  String? userName,  String? profileColor,  bool responded,  String? submittedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _VoteMemberResponseModel() when $default != null:
-return $default(_that.memberId,_that.userName,_that.responded,_that.submittedAt);case _:
+return $default(_that.memberId,_that.userName,_that.profileColor,_that.responded,_that.submittedAt);case _:
   return null;
 
 }
@@ -214,11 +216,13 @@ return $default(_that.memberId,_that.userName,_that.responded,_that.submittedAt)
 @JsonSerializable()
 
 class _VoteMemberResponseModel implements VoteMemberResponseModel {
-  const _VoteMemberResponseModel({required this.memberId, @JsonKey(readValue: _readUserName) this.userName, required this.responded, this.submittedAt});
+  const _VoteMemberResponseModel({required this.memberId, @JsonKey(readValue: _readUserName) this.userName, this.profileColor, required this.responded, this.submittedAt});
   factory _VoteMemberResponseModel.fromJson(Map<String, dynamic> json) => _$VoteMemberResponseModelFromJson(json);
 
 @override final  int memberId;
 @override@JsonKey(readValue: _readUserName) final  String? userName;
+/// LIGHT_BLUE · GRAY · BLUE · DARK. 회원 기능이 서버에 들어가기 전에는 없습니다.
+@override final  String? profileColor;
 @override final  bool responded;
 /// ISO-8601. 제출하지 않았으면 null 입니다.
 @override final  String? submittedAt;
@@ -236,16 +240,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _VoteMemberResponseModel&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.responded, responded) || other.responded == responded)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _VoteMemberResponseModel&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.profileColor, profileColor) || other.profileColor == profileColor)&&(identical(other.responded, responded) || other.responded == responded)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,memberId,userName,responded,submittedAt);
+int get hashCode => Object.hash(runtimeType,memberId,userName,profileColor,responded,submittedAt);
 
 @override
 String toString() {
-  return 'VoteMemberResponseModel(memberId: $memberId, userName: $userName, responded: $responded, submittedAt: $submittedAt)';
+  return 'VoteMemberResponseModel(memberId: $memberId, userName: $userName, profileColor: $profileColor, responded: $responded, submittedAt: $submittedAt)';
 }
 
 
@@ -256,7 +260,7 @@ abstract mixin class _$VoteMemberResponseModelCopyWith<$Res> implements $VoteMem
   factory _$VoteMemberResponseModelCopyWith(_VoteMemberResponseModel value, $Res Function(_VoteMemberResponseModel) _then) = __$VoteMemberResponseModelCopyWithImpl;
 @override @useResult
 $Res call({
- int memberId,@JsonKey(readValue: _readUserName) String? userName, bool responded, String? submittedAt
+ int memberId,@JsonKey(readValue: _readUserName) String? userName, String? profileColor, bool responded, String? submittedAt
 });
 
 
@@ -273,10 +277,11 @@ class __$VoteMemberResponseModelCopyWithImpl<$Res>
 
 /// Create a copy of VoteMemberResponseModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? memberId = null,Object? userName = freezed,Object? responded = null,Object? submittedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? memberId = null,Object? userName = freezed,Object? profileColor = freezed,Object? responded = null,Object? submittedAt = freezed,}) {
   return _then(_VoteMemberResponseModel(
 memberId: null == memberId ? _self.memberId : memberId // ignore: cast_nullable_to_non_nullable
 as int,userName: freezed == userName ? _self.userName : userName // ignore: cast_nullable_to_non_nullable
+as String?,profileColor: freezed == profileColor ? _self.profileColor : profileColor // ignore: cast_nullable_to_non_nullable
 as String?,responded: null == responded ? _self.responded : responded // ignore: cast_nullable_to_non_nullable
 as bool,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
 as String?,

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/features/vote/data/datasources/vote_remote_data_source_impl.dart';
@@ -159,6 +160,27 @@ void main() {
         expect(responses.members.last.submittedAt, isNull);
       },
     );
+
+    test('참여 현황의 프로필 색을 받고, 없으면 기본 연파랑이다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"memberCount": 2, "respondedCount": 1, "members": [
+           {"memberId": 5, "userName": "이모아", "profileColor": "BLUE",
+            "responded": true, "submittedAt": "2026-10-20T09:30:00+09:00"},
+           {"memberId": 7, "userName": "박모아", "responded": false, "submittedAt": null}
+         ]}}
+      ''');
+
+      final responses = await repository.getVoteResponses(
+        meetingId: 1,
+        scheduleId: 21,
+      );
+
+      expect(responses.members.map((m) => m.profileColor), [
+        ProfileColor.blue,
+        ProfileColor.lightBlue,
+      ]);
+    });
 
     test('일정을 확정하면 고른 후보 시간을 POST 로 보낸다', () async {
       respond(200, '''
