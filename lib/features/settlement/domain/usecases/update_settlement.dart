@@ -11,11 +11,21 @@ final class UpdateSettlementParams extends Params {
     required this.settlementId,
     required this.changes,
     required this.memberCount,
+    required this.currentTotalAmount,
   });
   final int meetingId, settlementId, memberCount;
+
+  /// 변경되지 않은 금액도 대상 인원과 비교하기 위한 값이며, PATCH에는 넣지 않습니다.
+  final int currentTotalAmount;
   final SettlementEditInput changes;
   @override
-  List<Object?> get props => [meetingId, settlementId, changes, memberCount];
+  List<Object?> get props => [
+    meetingId,
+    settlementId,
+    changes,
+    memberCount,
+    currentTotalAmount,
+  ];
 }
 
 abstract class UpdateSettlement extends Usecase<void, UpdateSettlementParams> {}
@@ -40,14 +50,17 @@ final class UpdateSettlementImpl implements UpdateSettlement {
     if (error != null) {
       throw ApiException(code: ApiErrorCode.validation, message: error);
     }
-    if (v.totalAmount != null &&
-        (v.totalAmount! < 1 ||
-            v.totalAmount! > SettlementInputValidation.maxServerInt ||
-            v.totalAmount! < (v.memberIds?.length ?? params.memberCount))) {
-      throw const ApiException(
-        code: ApiErrorCode.validation,
-        message: '총 금액을 확인해 주세요.',
-      );
+    if (v.totalAmount != null || v.memberIds != null) {
+      final amount = v.totalAmount ?? params.currentTotalAmount;
+      final count = v.memberIds?.length ?? params.memberCount;
+      if (amount < 1 ||
+          amount > SettlementInputValidation.maxServerInt ||
+          amount < count) {
+        throw const ApiException(
+          code: ApiErrorCode.validation,
+          message: '총 금액을 확인해 주세요.',
+        );
+      }
     }
     if (v.memberIds != null &&
         (v.memberIds!.isEmpty ||

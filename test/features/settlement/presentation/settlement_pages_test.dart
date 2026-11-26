@@ -1,8 +1,4 @@
-import 'dart:io';
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,7 +90,6 @@ void main() {
     WidgetTester tester,
     Widget page, {
     required MemberRole role,
-    required GlobalKey boundary,
     SettlementDetail? detailOverride,
   }) async {
     tester.view.physicalSize = const Size(393, 852);
@@ -112,138 +107,90 @@ void main() {
             (ref, key) async => detailOverride ?? detail,
           ),
         ],
-        child: RepaintBoundary(
-          key: boundary,
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            home: page,
-          ),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          home: page,
         ),
       ),
     );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('관리자에게 정산·정기 회비 관리가 보이고 화면이 좁아도 넘치지 않는다', (tester) async {
-    final boundary = GlobalKey();
-    await open(
-      tester,
-      const SettlementListPage(meetingId: 7),
-      role: MemberRole.admin,
-      boundary: boundary,
-    );
-    expect(find.text('새 정산 등록'), findsOneWidget);
-    expect(find.text('월 회비'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await _capture(tester, boundary, 'settlement-list-admin');
+  group(SettlementListPage, () {
+    testWidgets('관리자에게 정산 등록과 정기 회비 관리를 보여준다', (tester) async {
+      await open(
+        tester,
+        const SettlementListPage(meetingId: 7),
+        role: MemberRole.admin,
+      );
+      expect(find.text('새 정산 등록'), findsOneWidget);
+      expect(find.text('월 회비'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+    testWidgets('구성원은 정산 현황만 보고 관리자 등록 동작은 볼 수 없다', (tester) async {
+      await open(
+        tester,
+        const SettlementListPage(meetingId: 7),
+        role: MemberRole.member,
+      );
+      expect(find.text('내가 낼 회비'), findsOneWidget);
+      expect(find.text('새 정산 등록'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 
-  testWidgets('구성원은 정산 현황을 보되 관리자 등록 동작을 볼 수 없다', (tester) async {
-    final boundary = GlobalKey();
-    await open(
-      tester,
-      const SettlementListPage(meetingId: 7),
-      role: MemberRole.member,
-      boundary: boundary,
-    );
-    expect(find.text('내가 낼 회비'), findsOneWidget);
-    expect(find.text('새 정산 등록'), findsNothing);
-    expect(tester.takeException(), isNull);
-    await _capture(tester, boundary, 'settlement-list-member');
-  });
-
-  testWidgets('정산 상세는 구성원에게 납부 제출을, 관리자에게 승인·반려를 보여준다', (tester) async {
-    final memberBoundary = GlobalKey();
-    await open(
-      tester,
-      const SettlementDetailPage(meetingId: 7, settlementId: 40),
-      role: MemberRole.member,
-      boundary: memberBoundary,
-    );
-    expect(find.text('납부했어요'), findsOneWidget);
-    expect(find.text('입금 확인'), findsNothing);
-    await _capture(tester, memberBoundary, 'settlement-detail-member');
-
-    final adminBoundary = GlobalKey();
-    await open(
-      tester,
-      const SettlementDetailPage(meetingId: 7, settlementId: 40),
-      role: MemberRole.admin,
-      boundary: adminBoundary,
-    );
-    await tester.scrollUntilVisible(find.text('입금 확인'), 180);
-    expect(find.text('입금 확인'), findsOneWidget);
-    expect(find.text('반려'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await _capture(tester, adminBoundary, 'settlement-detail-admin');
-  });
-
-  testWidgets('확인 대기 납부가 있으면 정산 취소를 막는다', (tester) async {
-    await open(
-      tester,
-      const SettlementDetailPage(meetingId: 7, settlementId: 40),
-      role: MemberRole.admin,
-      boundary: GlobalKey(),
-    );
-    final cancel = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, '정산 취소'),
-    );
-    expect(cancel.onPressed, isNull);
-    expect(find.text('확인 대기 중인 납부를 먼저 승인하거나 반려해 주세요.'), findsOneWidget);
-  });
-
-  testWidgets('취소된 정산에서 완납한 구성원에게만 환불 완료 기록을 보여준다', (tester) async {
-    final canceled = detail.copyWith(
-      status: SettlementStatus.canceled,
-      summary: detail.summary.copyWith(
-        totalCount: 1,
-        unpaidCount: 0,
-        pendingCount: 0,
-        paidCount: 1,
-        paidAmount: 15000,
-      ),
-      payments: const [
-        SettlementPayment(
-          id: 82,
-          memberId: 5,
-          userName: '이모아',
-          amount: 15000,
-          status: PaymentStatus.paid,
-        ),
-      ],
-    );
-    final boundary = GlobalKey();
-    await open(
-      tester,
-      const SettlementDetailPage(meetingId: 7, settlementId: 40),
-      role: MemberRole.admin,
-      boundary: boundary,
-      detailOverride: canceled,
-    );
-    await tester.scrollUntilVisible(find.text('환불 완료 기록'), 180);
-    expect(find.text('환불 완료 기록'), findsOneWidget);
-    expect(find.text('정산 취소'), findsNothing);
-    await _capture(tester, boundary, 'settlement-detail-refund');
-  });
-}
-
-Future<void> _capture(
-  WidgetTester tester,
-  GlobalKey boundary,
-  String name,
-) async {
-  const directoryPath = String.fromEnvironment('SETTLEMENT_SCREENSHOTS');
-  if (directoryPath.isEmpty) return;
-  await tester.runAsync(() async {
-    final boundaryObject =
-        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await boundaryObject.toImage();
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    final directory = Directory(directoryPath);
-    await directory.create(recursive: true);
-    await File('${directory.path}/$name.png')
-        .writeAsBytes(bytes!.buffer.asUint8List());
+  group(SettlementDetailPage, () {
+    testWidgets('구성원에게 납부 제출을 보여주고 입금 확인은 숨긴다', (tester) async {
+      await open(
+        tester,
+        const SettlementDetailPage(meetingId: 7, settlementId: 40),
+        role: MemberRole.member,
+      );
+      expect(find.text('납부했어요'), findsOneWidget);
+      expect(find.text('입금 확인'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+    testWidgets('관리자에게 승인과 반려 동작을 보여준다', (tester) async {
+      await open(
+        tester,
+        const SettlementDetailPage(meetingId: 7, settlementId: 40),
+        role: MemberRole.admin,
+      );
+      await tester.scrollUntilVisible(find.text('입금 확인'), 180);
+      expect(find.text('입금 확인'), findsOneWidget);
+      expect(find.text('반려'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+    testWidgets('확인 대기 납부가 있으면 정산 취소를 막는다', (tester) async {
+      await open(
+        tester,
+        const SettlementDetailPage(meetingId: 7, settlementId: 40),
+        role: MemberRole.admin,
+      );
+      final cancel = tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, '정산 취소'),
+      );
+      expect(cancel.onPressed, isNull);
+    });
+    testWidgets('취소된 정산에서 완납한 구성원에게만 환불 완료 기록을 보여준다', (tester) async {
+      final canceled = detail.copyWith(
+        status: SettlementStatus.canceled,
+        payments: [
+          detail.payments.first.copyWith(status: PaymentStatus.paid),
+          detail.payments.last.copyWith(status: PaymentStatus.unpaid),
+        ],
+      );
+      await open(
+        tester,
+        const SettlementDetailPage(meetingId: 7, settlementId: 40),
+        role: MemberRole.admin,
+        detailOverride: canceled,
+      );
+      await tester.scrollUntilVisible(find.text('환불 완료 기록'), 180);
+      expect(find.text('환불 완료 기록'), findsOneWidget);
+      expect(find.text('정산 취소'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

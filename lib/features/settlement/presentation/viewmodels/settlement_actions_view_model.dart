@@ -64,6 +64,7 @@ class SettlementActionsViewModel extends Notifier<SettlementActionState> {
     int id,
     SettlementEditInput changes, {
     required int memberCount,
+    required int currentTotalAmount,
   }) => _run(
     SettlementAction.update,
     () => ref.read(updateSettlementProvider)(
@@ -72,6 +73,7 @@ class SettlementActionsViewModel extends Notifier<SettlementActionState> {
         settlementId: id,
         changes: changes,
         memberCount: memberCount,
+        currentTotalAmount: currentTotalAmount,
       ),
     ),
     settlementId: id,

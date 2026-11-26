@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/errors/api_error_code.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/theme/moa_theme.dart';
 import '../../../../core/utils/moa_snack_bar.dart';
@@ -52,6 +54,20 @@ class _EditData extends ConsumerWidget {
     ref.read(groupMembersProvider(meetingId).notifier).refresh();
   }
 
+  Widget _error(WidgetRef ref) => MoaErrorWidget(
+    message: '정산 정보를 불러오지 못했어요.',
+    actionLabel: '다시 시도',
+    onAction: () => _retry(ref),
+  );
+
+  bool _mustClearForm(Object? error) =>
+      error is ApiException &&
+      {
+        ApiErrorCode.unauthorized,
+        ApiErrorCode.forbidden,
+        ApiErrorCode.notFound,
+      }.contains(error.code);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(groupMyRoleProvider(meetingId));
@@ -69,40 +85,54 @@ class _EditData extends ConsumerWidget {
     }
     final detail = ref.watch(settlementDetailProvider(_request));
     final members = ref.watch(groupMembersProvider(meetingId));
-    if (detail.isLoading || (members.isLoading && !members.hasLoaded)) {
+    final value = detail.value;
+    if ((detail.isLoading && value == null) ||
+        (members.isLoading && !members.hasLoaded)) {
       return const Center(child: CircularProgressIndicator());
     }
-    final value = detail.asData?.value;
     if (value == null ||
-        detail.hasError ||
+        _mustClearForm(detail.error) ||
         members.hasFailed ||
         members.hasInvalidMemberIds) {
-      return MoaErrorWidget(
-        message: '정산 정보를 불러오지 못했어요.',
-        actionLabel: '다시 시도',
-        onAction: () => _retry(ref),
-      );
+      return _error(ref);
     }
     if (!value.canEdit) {
       return const Center(child: Text('진행 중인 정산만 수정할 수 있어요.'));
     }
-    return _EditForm(
-      meetingId: meetingId,
-      settlement: value,
-      members: members.members,
+    // 재조회 중에는 같은 폼을 유지합니다. 조회 자체가 실패하면 기존 오류 화면을
+    // 보여 주되 초안은 보존해, 다시 시도한 뒤 처음부터 입력하지 않게 합니다.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Visibility(
+          visible: !detail.hasError,
+          maintainState: true,
+          child: _EditForm(
+            key: ValueKey(_request),
+            meetingId: meetingId,
+            settlement: value,
+            members: members.members,
+            isRefreshing: detail.isLoading,
+          ),
+        ),
+        if (detail.hasError) _error(ref),
+      ],
     );
   }
 }
 
 class _EditForm extends ConsumerStatefulWidget {
   const _EditForm({
+    super.key,
     required this.meetingId,
     required this.settlement,
     required this.members,
+    required this.isRefreshing,
   });
   final int meetingId;
   final SettlementDetail settlement;
   final List<GroupMemberProfile> members;
+  final bool isRefreshing;
 
   @override
   ConsumerState<_EditForm> createState() => _EditFormState();
@@ -122,6 +152,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
       ref.read(settlementActionsProvider(widget.meetingId)).isSubmitting;
 
   bool get _hasSubmission => widget.settlement.hasSubmission;
+  bool get _canSave => !_busy && !widget.isRefreshing;
 
   @override
   void initState() {
@@ -140,6 +171,44 @@ class _EditFormState extends ConsumerState<_EditForm> {
   }
 
   @override
+  void didUpdateWidget(covariant _EditForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final previous = oldWidget.settlement;
+    final current = widget.settlement;
+    if (previous == current) return;
+    // 직접 바꾼 값만 초안으로 보존해, 미수정 값으로 최신 서버 값을 덮지 않습니다.
+    _syncText(_title, previous.title, current.title);
+    _syncText(_bank, previous.bankName, current.bankName);
+    _syncText(_account, previous.accountNumber, current.accountNumber);
+    _syncText(_holder, previous.accountHolder, current.accountHolder);
+    if (_hasSubmission ||
+        SettlementInputValidation.parseAmount(_amount.text) ==
+            previous.totalAmount) {
+      _amount.text = current.totalAmount.toString();
+    }
+    final previousIds = previous.payments
+        .map((p) => p.memberId)
+        .whereType<int>()
+        .toSet();
+    if (_hasSubmission || setEquals(_selected, previousIds)) {
+      // 납부 기록이 생기면 금액·대상 초안도 최신 값으로 잠급니다.
+      _selected
+        ..clear()
+        ..addAll(current.payments.map((p) => p.memberId).whereType<int>());
+    }
+    if (_dueAt.isAtSameMomentAs(previous.dueAt)) _dueAt = current.dueAt;
+    if (current.scheduleId == null) _unlinkSchedule = false;
+  }
+
+  void _syncText(
+    TextEditingController controller,
+    String previous,
+    String current,
+  ) {
+    if (controller.text.trim() == previous.trim()) controller.text = current;
+  }
+
+  @override
   void dispose() {
     for (final controller in [_title, _amount, _bank, _account, _holder]) {
       controller.dispose();
@@ -149,7 +218,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
 
   SettlementEditInput get _input => SettlementEditInput(
     title: _title.text.trim(),
-    totalAmount: int.parse(_amount.text),
+    totalAmount: SettlementInputValidation.parseAmount(_amount.text),
     memberIds: _selected.toList()..sort(),
     bankName: _bank.text.trim(),
     accountNumber: _account.text.trim(),
@@ -177,6 +246,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
   }
 
   void _save() {
+    if (!_canSave) return;
     if (!_formKey.currentState!.validate()) return;
     final changes = _input.changesFrom(widget.settlement);
     if (changes.isEmpty) {
@@ -189,6 +259,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
           widget.settlement.id,
           changes,
           memberCount: widget.settlement.summary.totalCount,
+          currentTotalAmount: widget.settlement.totalAmount,
         );
   }
 
@@ -302,7 +373,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: FilledButton(
-              onPressed: _busy ? null : _save,
+              onPressed: _canSave ? _save : null,
               style: FilledButton.styleFrom(
                 backgroundColor: MoaColors.textPrimary,
                 minimumSize: const Size.fromHeight(54),
