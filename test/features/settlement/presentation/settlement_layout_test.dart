@@ -39,6 +39,7 @@ void main() {
                     settlementDetailProvider.overrideWith(
                       (ref, key) async => support.detail,
                     ),
+                    regularDuesProvider.overrideWith((ref, id) async => []),
                     settlementListProvider.overrideWith(
                       (ref, id) async => [
                         Settlement(
