@@ -49,24 +49,14 @@ class _EditData extends ConsumerWidget {
   final int meetingId, settlementId;
   SettlementDetailRequest get _request =>
       SettlementDetailRequest(meetingId: meetingId, settlementId: settlementId);
-  void _retry(WidgetRef ref) {
-    ref.invalidate(settlementDetailProvider(_request));
-    ref.read(groupMembersProvider(meetingId).notifier).refresh();
-  }
-
-  Widget _error(WidgetRef ref) => MoaErrorWidget(
-    message: '정산 정보를 불러오지 못했어요.',
-    actionLabel: '다시 시도',
-    onAction: () => _retry(ref),
-  );
+  static const _accessErrors = {
+    ApiErrorCode.unauthorized,
+    ApiErrorCode.forbidden,
+    ApiErrorCode.notFound,
+  };
 
   bool _mustClearForm(Object? error) =>
-      error is ApiException &&
-      {
-        ApiErrorCode.unauthorized,
-        ApiErrorCode.forbidden,
-        ApiErrorCode.notFound,
-      }.contains(error.code);
+      error is ApiException && _accessErrors.contains(error.code);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,7 +84,7 @@ class _EditData extends ConsumerWidget {
         _mustClearForm(detail.error) ||
         members.hasFailed ||
         members.hasInvalidMemberIds) {
-      return _error(ref);
+      return _LoadError(request: _request);
     }
     if (!value.canEdit) {
       return const Center(child: Text('진행 중인 정산만 수정할 수 있어요.'));
@@ -115,10 +105,27 @@ class _EditData extends ConsumerWidget {
             isRefreshing: detail.isLoading,
           ),
         ),
-        if (detail.hasError) _error(ref),
+        if (detail.hasError) _LoadError(request: _request),
       ],
     );
   }
+}
+
+class _LoadError extends ConsumerWidget {
+  const _LoadError({required this.request});
+  final SettlementDetailRequest request;
+
+  void _retry(WidgetRef ref) {
+    ref.invalidate(settlementDetailProvider(request));
+    ref.read(groupMembersProvider(request.meetingId).notifier).refresh();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => MoaErrorWidget(
+    message: '정산 정보를 불러오지 못했어요.',
+    actionLabel: '다시 시도',
+    onAction: () => _retry(ref),
+  );
 }
 
 class _EditForm extends ConsumerStatefulWidget {
