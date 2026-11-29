@@ -226,40 +226,44 @@ void main() {
     });
   });
 
-  testWidgets('달력은 month 가 1일이 아니어도 1일의 요일 위치가 같다', (tester) async {
-    Future<Offset> firstDayPosition(DateTime month) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ScheduleCalendar(
-              month: month,
-              selected: DateTime(2026, 10, 20),
-              markedDays: const {},
-              onMonthChanged: (_) {},
-              onSelected: (_) {},
+  group(ScheduleCalendar, () {
+    testWidgets('달력은 month 가 1일이 아니어도 1일의 요일 위치가 같다', (tester) async {
+      Future<Offset> firstDayPosition(DateTime month) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ScheduleCalendar(
+                month: month,
+                selected: DateTime(2026, 10, 20),
+                markedDays: const {},
+                onMonthChanged: (_) {},
+                onSelected: (_) {},
+              ),
             ),
           ),
-        ),
-      );
-      return tester.getTopLeft(find.text('1'));
-    }
+        );
+        return tester.getTopLeft(find.text('1'));
+      }
 
-    final fromFirst = await firstDayPosition(DateTime(2026, 10));
-    final fromMiddle = await firstDayPosition(DateTime(2026, 10, 16));
+      final fromFirst = await firstDayPosition(DateTime(2026, 10));
+      final fromMiddle = await firstDayPosition(DateTime(2026, 10, 16));
 
-    expect(fromMiddle, fromFirst);
+      expect(fromMiddle, fromFirst);
+    });
   });
 
-  testWidgets('일정 상세에 제목, 일시, 장소, 설명을 보여준다', (tester) async {
-    await pumpPage(
-      tester,
-      const ScheduleDetailPage(meetingId: 1, scheduleId: 20),
-    );
+  group('일정 상세', () {
+    testWidgets('일정 상세에 제목, 일시, 장소, 설명을 보여준다', (tester) async {
+      await pumpPage(
+        tester,
+        const ScheduleDetailPage(meetingId: 1, scheduleId: 20),
+      );
 
-    expect(find.byType(MoaAppBar), findsOneWidget);
-    expect(find.text('10월 정기 러닝'), findsOneWidget);
-    expect(find.textContaining('오후 7:00'), findsOneWidget);
-    expect(find.text('반포 한강공원'), findsOneWidget);
-    expect(find.text('반포 한강공원 집합'), findsOneWidget);
+      expect(find.byType(MoaAppBar), findsOneWidget);
+      expect(find.text('10월 정기 러닝'), findsOneWidget);
+      expect(find.textContaining('오후 7:00'), findsOneWidget);
+      expect(find.text('반포 한강공원'), findsOneWidget);
+      expect(find.text('반포 한강공원 집합'), findsOneWidget);
+    });
   });
 }

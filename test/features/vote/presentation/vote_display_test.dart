@@ -109,7 +109,7 @@ void main() {
       expect(canceled.statusLabelFor(isAdmin: false), '취소된 투표');
     });
 
-    test('알약 색은 투표 중·확정은 파랑, 마감·취소는 회색이다', () {
+    test('투표 중·확정이면 파란 알약, 마감·취소이면 회색 알약으로 표시한다', () {
       expect(open.statusPillColors, confirmed.statusPillColors);
       expect(closed.statusPillColors, canceled.statusPillColors);
       expect(open.statusPillColors, isNot(closed.statusPillColors));
