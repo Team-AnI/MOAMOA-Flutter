@@ -3,11 +3,11 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/core/errors/api_error_code.dart';
+import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/features/notice/data/datasources/notice_remote_data_source_impl.dart';
 import 'package:moamoa/features/notice/data/repositories/notice_repository_impl.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {

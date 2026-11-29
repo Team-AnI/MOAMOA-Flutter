@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:moamoa/features/notice/domain/entities/notice.dart';
-import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/features/notice/domain/entities/notice.dart';
+import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_list_result.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_reads.dart';
 import 'package:moamoa/features/notice/domain/repositories/notice_repository.dart';
