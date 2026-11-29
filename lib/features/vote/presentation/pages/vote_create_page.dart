@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
+import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/features/schedule/presentation/schedule_format.dart';
 
@@ -47,9 +48,7 @@ class VoteCreatePage extends ConsumerWidget {
         result: next.createdScheduleId,
       );
     } else if (next.status == VoteCreateStatus.failure) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(next.errorMessage ?? '투표를 만들지 못했어요')),
-      );
+      showMoaSnackBar(context, message: next.errorMessage ?? '투표를 만들지 못했어요');
     }
   }
 
