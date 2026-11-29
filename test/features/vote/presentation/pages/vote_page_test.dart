@@ -116,6 +116,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// [label] 버튼의 배경색입니다.
+  Color? buttonBackground(WidgetTester tester, String label) => tester
+      .widget<FilledButton>(find.widgetWithText(FilledButton, label))
+      .style
+      ?.backgroundColor
+      ?.resolve({});
+
   group(VotePage, () {
     testWidgets('후보 날짜·시각 표에 칸마다 가능 인원을 보여준다', (tester) async {
       // 관리자 응답 수(7·1)와 칸 숫자가 겹치지 않게 구성원으로 본다.
@@ -696,19 +703,17 @@ void main() {
       expect(find.text('투표가 마감됐어요. 관리자가 일정을 확정하면 알려 드릴게요.'), findsNothing);
     });
 
-    testWidgets('관리자의 저장 버튼은 회색, 확정 버튼은 검정이고 구성원의 저장 버튼은 검정이다', (tester) async {
-      Color? background(String label) => tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, label))
-          .style
-          ?.backgroundColor
-          ?.resolve({});
-
+    testWidgets('관리자에게는 저장 버튼을 회색, 확정 버튼을 검정으로 표시한다', (tester) async {
       await pumpPage(tester);
-      expect(background('내 시간 저장'), MoaColors.fill);
-      expect(background('일정 확정하기'), MoaColors.accent);
 
+      expect(buttonBackground(tester, '내 시간 저장'), MoaColors.fill);
+      expect(buttonBackground(tester, '일정 확정하기'), MoaColors.accent);
+    });
+
+    testWidgets('구성원에게는 저장 버튼을 검정으로 표시한다', (tester) async {
       await pumpPage(tester, role: MemberRole.member);
-      expect(background('내 시간 저장'), MoaColors.accent);
+
+      expect(buttonBackground(tester, '내 시간 저장'), MoaColors.accent);
     });
 
     testWidgets('제출에 실패하면 서버 문구로 안내하고 화면에 남는다', (tester) async {
