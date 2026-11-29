@@ -42,6 +42,12 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   /// 저장을 한 번 누른 뒤부터 입력 안내를 보여줍니다.
   bool _showErrors = false;
 
+  /// 이 화면에서 저장을 시작했는지
+  ///
+  /// 같은 내 정보로 편집 화면을 다시 열면 이전 저장 중인 ViewModel 을 함께 구독합니다.
+  /// 그 저장의 결과가 이 화면을 닫거나 안내를 띄우지 않도록, 이 화면에서 시작한 저장만 따라갑니다.
+  bool _submitted = false;
+
   String? get _nameError =>
       _showErrors ? _nameController.text.invalidNameMessage : null;
 
@@ -79,12 +85,16 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
       setState(() => _showErrors = true);
       return;
     }
+    final provider = profileEditProvider(widget.account);
+    if (ref.read(provider).isSubmitting) return; // 이전 화면의 저장이 끝나기를 기다립니다.
+    _submitted = true;
     ref
-        .read(profileEditProvider(widget.account).notifier)
+        .read(provider.notifier)
         .save(name: _nameController.text, phone: _phoneController.text);
   }
 
   void _onStateChanged(ProfileEditState next) {
+    if (!_submitted) return;
     switch (next.status) {
       case ProfileEditStatus.success:
         context.pop();

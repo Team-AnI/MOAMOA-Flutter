@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,6 +92,25 @@ void main() {
 
       expect(find.text('프로필 편집'), findsNothing);
       expect(find.text('김서연'), findsOneWidget);
+    });
+
+    testWidgets('저장하다 나갔다 다시 열어도 이전 저장의 완료가 새 편집 화면을 닫지 않는다', (tester) async {
+      await openEdit(tester);
+      repository.gate = Completer<void>();
+      await tester.enterText(field(0), '김서연');
+      await tester.tap(find.text('저장'));
+      await tester.pump();
+      await tester.tap(find.byType(IconButton));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('편집'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.enterText(field(0), '박서연');
+
+      repository.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text('프로필 편집'), findsOneWidget);
+      expect(tester.widget<TextField>(field(0)).controller!.text, '박서연');
     });
 
     testWidgets('휴대폰을 지우고 저장하면 휴대폰 번호를 지우도록 요청한다', (tester) async {
