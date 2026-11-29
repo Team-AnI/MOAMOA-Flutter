@@ -61,11 +61,17 @@ class VotePage extends ConsumerWidget {
         scheduleId: scheduleId,
       );
     } else if (next.status == VoteConfirmStatus.failure) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(next.errorMessage ?? '일정을 확정하지 못했어요')),
-      );
+      showMoaSnackBar(context, message: next.errorMessage ?? '일정을 확정하지 못했어요');
     }
   }
+
+  /// 상단 뒤로 버튼입니다. 확정하지 않고 나갈 때도 [finishVoteScreen] 으로 끝내, 링크로 바로 열린 경우 일정 목록으로 보냅니다.
+  void _goBack(BuildContext context, WidgetRef ref) => finishVoteScreen(
+    context,
+    ref,
+    meetingId: meetingId,
+    scheduleId: scheduleId,
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -82,7 +88,6 @@ class VotePage extends ConsumerWidget {
 
     // 확정 중에 닫으면 목록이 결과를 받지 못해 갱신되지 않습니다.
     // 시스템 뒤로가기·스와이프는 PopScope 가, 상단 바 버튼(context.pop 이라 PopScope 를 거치지 않음)은 backEnabled 가 막습니다.
-    // 상단 바 버튼은 확정하지 않고 나갈 때도 finishVoteScreen 으로 끝내, 링크로 바로 열린 경우 일정 목록으로 보냅니다.
     return PopScope(
       canPop: !confirming,
       child: Scaffold(
@@ -90,12 +95,7 @@ class VotePage extends ConsumerWidget {
         // 공유 버튼은 투표를 불러온 뒤에만 보여줍니다.
         appBar: MoaAppBar(
           backEnabled: !confirming,
-          onBack: () => finishVoteScreen(
-            context,
-            ref,
-            meetingId: meetingId,
-            scheduleId: scheduleId,
-          ),
+          onBack: () => _goBack(context, ref),
           actions: [
             if (vote.value case final loaded?) _ShareButton(vote: loaded),
           ],
@@ -279,23 +279,6 @@ class _CandidateTableState extends State<_CandidateTable> {
     if (follower.offset != target) follower.jumpTo(target);
   }
 
-  /// 칸 영역의 스크롤바. 시안처럼 얇은 회색 막대입니다.
-  Widget _scrollbar({
-    required ScrollController controller,
-    required ScrollbarOrientation orientation,
-    required bool Function(ScrollNotification) notificationPredicate,
-    required Widget child,
-  }) => RawScrollbar(
-    controller: controller,
-    scrollbarOrientation: orientation,
-    notificationPredicate: notificationPredicate,
-    thumbVisibility: true,
-    thickness: 3,
-    radius: const Radius.circular(2),
-    thumbColor: VoteColors.textDisabled,
-    child: child,
-  );
-
   @override
   Widget build(BuildContext context) {
     final vote = widget.vote;
@@ -397,14 +380,14 @@ class _CandidateTableState extends State<_CandidateTable> {
                             ),
                           ),
                           Expanded(
-                            child: _scrollbar(
+                            child: _GridScrollbar(
                               controller: _gridX,
                               orientation: ScrollbarOrientation.bottom,
-                              notificationPredicate: (n) => n.depth == 1,
-                              child: _scrollbar(
+                              depth: 1,
+                              child: _GridScrollbar(
                                 controller: _gridY,
                                 orientation: ScrollbarOrientation.right,
-                                notificationPredicate: (n) => n.depth == 0,
+                                depth: 0,
                                 child: SingleChildScrollView(
                                   key: const Key('vote-grid'),
                                   controller: _gridY,
@@ -509,6 +492,37 @@ class _CandidateTableState extends State<_CandidateTable> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 투표 표 칸 영역의 스크롤바입니다. 시안처럼 얇은 회색 막대입니다.
+class _GridScrollbar extends StatelessWidget {
+  const _GridScrollbar({
+    required this.controller,
+    required this.orientation,
+    required this.depth,
+    required this.child,
+  });
+
+  final ScrollController controller;
+  final ScrollbarOrientation orientation;
+
+  /// 이 막대가 따라갈 스크롤의 깊이입니다. 칸 영역은 세로 스크롤 안에 가로 스크롤이 있어 세로는 0, 가로는 1 입니다.
+  final int depth;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return RawScrollbar(
+      controller: controller,
+      scrollbarOrientation: orientation,
+      notificationPredicate: (n) => n.depth == depth,
+      thumbVisibility: true,
+      thickness: 3,
+      radius: const Radius.circular(2),
+      thumbColor: VoteColors.textDisabled,
+      child: child,
     );
   }
 }
