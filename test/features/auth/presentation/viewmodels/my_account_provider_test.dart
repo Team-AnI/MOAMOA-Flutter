@@ -56,7 +56,7 @@ void main() {
     /// 내 계정 화면을 엽니다. (autoDispose 라 화면이 구독하는 동안만 유지됩니다)
     void openScreen() => container.listen(myAccountProvider, (_, _) {});
 
-    test('처음에는 불러오는 중이다', () {
+    test('처음에는 불러오는 중 상태로 시작한다', () {
       openScreen();
 
       expect(container.read(myAccountProvider).isLoading, isTrue);
