@@ -60,7 +60,22 @@ class _VotePageState extends ConsumerState<VotePage> {
   VoteId get _id =>
       VoteId(meetingId: widget.meetingId, scheduleId: widget.scheduleId);
 
-  Set<DateTime> _selectedOf(Vote vote) => _selected ?? vote.mineTimes;
+  /// 표에 보여주고 저장할 내 선택입니다.
+  /// 고를 수 없는 투표는 서버에 저장된 내 선택만 보여주고, 고를 수 있으면 내가 고른 칸을 씁니다.
+  Set<DateTime> _selectedOf(Vote vote) =>
+      vote.votingOpen ? (_selected ?? vote.mineTimes) : vote.mineTimes;
+
+  /// 칸을 눌렀을 때 할 일입니다. 칸을 고를 수 없으면 null 이라 칸을 누를 수 없습니다.
+  /// 투표 중이어도 아래 동안에는 막습니다.
+  /// - 저장 중([saving]): 칸을 바꾸면 보내는 선택과 화면 선택이 달라져, 저장됐다는 안내가 틀린 선택을 가리킵니다.
+  /// - 다시 불러오는 중([refreshing]): 새 투표를 받기 전에 고른 칸은 지난 투표 기준입니다.
+  ValueChanged<DateTime>? _onToggleOf(
+    Vote vote, {
+    required bool saving,
+    required bool refreshing,
+  }) => vote.votingOpen && !saving && !refreshing
+      ? (time) => _toggle(vote, time)
+      : null;
 
   /// 같은 route 에서 투표 번호만 바뀌면(go) 이 State 를 그대로 쓰므로, 이전 투표에서 고른 칸을 버립니다.
   /// 남겨 두면 새 투표 번호로 이전 투표의 선택을 저장합니다.
@@ -151,7 +166,6 @@ class _VotePageState extends ConsumerState<VotePage> {
       (previous, next) => _onConfirmChanged(context, previous, next),
     );
     ref.listen(voteSubmitProvider(_id), _onSubmitChanged);
-    // 저장하는 중에 칸을 바꾸면 보내는 선택과 화면 선택이 달라져, 저장됐다는 안내가 틀린 선택을 가리킵니다.
     final saving = ref.watch(
       voteSubmitProvider(_id)
           .select((s) => s.status == VoteSubmitStatus.submitting),
@@ -196,13 +210,12 @@ class _VotePageState extends ConsumerState<VotePage> {
                         _CandidateTable(
                           vote: vote,
                           isAdmin: isAdmin,
-                          // 고를 수 없는 투표는 서버에 저장된 내 선택만 보여줍니다.
-                          selected: vote.votingOpen
-                              ? _selectedOf(vote)
-                              : vote.mineTimes,
-                          onToggle: vote.votingOpen && !saving && !refreshing
-                              ? (time) => _toggle(vote, time)
-                              : null,
+                          selected: _selectedOf(vote),
+                          onToggle: _onToggleOf(
+                            vote,
+                            saving: saving,
+                            refreshing: refreshing,
+                          ),
                         ),
                         _ResponsesCard(id: _id, vote: vote),
                       ],
