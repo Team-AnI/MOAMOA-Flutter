@@ -30,11 +30,7 @@ class ScheduleEventTile extends StatelessWidget {
           child: Row(
             spacing: 14,
             children: [
-              _TimeColumn(
-                start: start,
-                end: schedule.endAt?.toLocal(),
-                isVoting: schedule.isVoting,
-              ),
+              _TimeColumn(start: start, end: schedule.endAt?.toLocal()),
               const _AccentBar(),
               Expanded(
                 child: _EventTexts(
@@ -42,10 +38,7 @@ class ScheduleEventTile extends StatelessWidget {
                   location: schedule.location,
                 ),
               ),
-              ScheduleStatusPill(
-                isPast: start.isBefore(DateTime.now()),
-                isVoting: schedule.isVoting,
-              ),
+              ScheduleStatusPill(isPast: start.isBefore(DateTime.now())),
             ],
           ),
         ),
@@ -55,19 +48,11 @@ class ScheduleEventTile extends StatelessWidget {
 }
 
 /// 시작 시각과 소요 시간입니다.
-/// 투표 중([isVoting])이면 시작 일시가 임시값(가장 이른 후보)이라 시각 대신 "투표"를 보여줍니다.
 class _TimeColumn extends StatelessWidget {
-  const _TimeColumn({
-    required this.start,
-    required this.end,
-    required this.isVoting,
-  });
+  const _TimeColumn({required this.start, required this.end});
 
   final DateTime start;
   final DateTime? end;
-  final bool isVoting;
-
-  String get _startLabel => isVoting ? '투표' : start.hhmm;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +62,7 @@ class _TimeColumn extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_startLabel, style: MoaText.bodyStrong),
+          Text(start.hhmm, style: MoaText.bodyStrong),
           if (end != null)
             Text(
               durationLabel(end.difference(start)),
