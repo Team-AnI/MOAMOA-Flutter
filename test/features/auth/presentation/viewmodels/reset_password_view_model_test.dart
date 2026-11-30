@@ -12,6 +12,7 @@ import 'package:moamoa/features/auth/presentation/viewmodels/reset_password_stat
 import 'package:moamoa/features/auth/presentation/viewmodels/reset_password_status.dart';
 import 'package:moamoa/features/auth/presentation/viewmodels/reset_password_view_model.dart';
 
+import '../../fakes/clear_fails_token_storage.dart';
 import '../../fakes/fake_auth_repository.dart';
 import '../../fakes/in_memory_token_storage.dart';
 
@@ -120,6 +121,49 @@ void main() {
           .submit(token: 'abc', newPassword: 'moamoa123');
 
       expect(storage.tokens, isNull);
+    });
+
+    group('기기 토큰 삭제 실패', () {
+      late ProviderContainer own;
+
+      setUp(() {
+        own = ProviderContainer.test(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(repository),
+            tokenStorageProvider.overrideWithValue(
+              ClearFailsTokenStorage(
+                InMemoryTokenStorage(
+                  const Jwt(accessToken: 'a-access', refreshToken: 'a-refresh'),
+                ),
+              ),
+            ),
+            initialAuthStatusProvider.overrideWithValue(
+              AuthSessionStatus.authenticated,
+            ),
+          ],
+          retry: (_, _) => null,
+        );
+        own.listen(passwordResetProvider, (_, _) {});
+      });
+
+      Future<void> submit() => own
+          .read(passwordResetProvider.notifier)
+          .submit(token: 'abc', newPassword: 'moamoa123');
+
+      test('서버에서 바뀐 비밀번호는 성공 단계가 된다', () async {
+        await submit();
+
+        expect(
+          own.read(passwordResetProvider).status,
+          ResetPasswordStatus.success,
+        );
+      });
+
+      test('앱 전체 로그인 상태가 로그인하지 않은 상태가 된다', () async {
+        await submit();
+
+        expect(own.read(authSessionProvider), AuthSessionStatus.unauthorized);
+      });
     });
 
     test('요청하는 사이 다른 계정으로 로그인했으면 새 토큰을 지우지 않는다', () async {
