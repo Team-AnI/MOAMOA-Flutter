@@ -161,5 +161,24 @@ void main() {
         AuthSessionStatus.authenticated,
       );
     });
+
+    test('로그아웃을 시작한 로그인 상태가 그대로면 서버 요청 쪽에도 같은 로그인 상태라고 알린다', () async {
+      await viewModel().logout();
+
+      expect(repository.stillSameSessionAtLogoutEnd, [true]);
+    });
+
+    test('로그아웃 응답이 늦는 사이 다른 계정으로 로그인했으면 서버 요청 쪽에 다른 로그인 상태라고 알린다', () async {
+      final session = container.read(authSessionProvider.notifier);
+      repository.gate = Completer<void>();
+      final slow = viewModel().logout();
+      session.expire();
+      await session.signIn(_tokensB, startedAt: session.generation);
+
+      repository.gate!.complete();
+      await slow;
+
+      expect(repository.stillSameSessionAtLogoutEnd, [false]);
+    });
   });
 }

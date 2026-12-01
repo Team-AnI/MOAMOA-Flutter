@@ -85,9 +85,9 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> logout() async {
+  Future<void> logout({required bool Function() isSameSession}) async {
     // 서버 요청이 실패해도 오류를 던지지 않습니다. 이 기기의 토큰 삭제는 호출한 쪽이 합니다. (7-4)
-    await _revokeRefreshToken();
+    await _revokeRefreshToken(isSameSession);
   }
 
   /// 서버에 이 기기의 리프레시 토큰을 지우라고 요청합니다. 요청이 실패해도 오류를 던지지 않습니다.
@@ -95,9 +95,13 @@ class AuthRepositoryImpl implements AuthRepository {
   /// 요청하는 사이 액세스 토큰이 만료돼 `AuthInterceptor` 가 토큰을 재발급하면, 요청 본문에는 재발급으로
   /// 교체된 옛 리프레시 토큰이 남아 새 토큰이 서버에 남습니다. 그래서 요청한 뒤 저장된 토큰이 바뀌었으면
   /// 바뀐 토큰으로 한 번 더 요청합니다.
-  Future<void> _revokeRefreshToken() async {
+  ///
+  /// 저장된 토큰이 바뀐 것이 같은 로그인의 재발급이 아니라 다른 계정으로 로그인한 것이면([isSameSession] 이 false)
+  /// 그 계정의 토큰을 서버로 보내지 않습니다.
+  Future<void> _revokeRefreshToken(bool Function() isSameSession) async {
     try {
       for (var attempt = 0; attempt < 2; attempt++) {
+        if (!isSameSession()) return;
         final sent = await _tokenStorage.read();
         if (sent == null) return;
         try {
@@ -110,7 +114,9 @@ class AuthRepositoryImpl implements AuthRepository {
           // 요청에 실패해도 아래에서 저장된 토큰이 바뀌었는지는 확인합니다.
         }
         final current = await _tokenStorage.read();
-        if (current == null || current.refreshToken == sent.refreshToken) {
+        if (current == null ||
+            current.refreshToken == sent.refreshToken ||
+            !isSameSession()) {
           return;
         }
       }

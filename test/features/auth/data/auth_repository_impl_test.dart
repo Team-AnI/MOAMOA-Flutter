@@ -46,6 +46,36 @@ class _StubAdapter implements HttpClientAdapter {
 /// 액세스 토큰 `access-old` 로 보낸 로그아웃은 401 로 돌려주고, 재발급하면 `*-new` 토큰을 주는 Dio 어댑터
 ///
 /// 보낸 로그아웃 요청의 (인증 헤더, 본문)을 순서대로 담습니다.
+/// 로그아웃 요청을 받으면 [onLogout] 을 실행한 뒤 성공 응답을 주는 어댑터
+class _SwitchingAdapter implements HttpClientAdapter {
+  _SwitchingAdapter({required this.onLogout});
+
+  final Future<void> Function() onLogout;
+  final logoutBodies = <Object?>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.path == '/v1/auth/logout') {
+      logoutBodies.add(options.data);
+      await onLogout();
+    }
+    return ResponseBody.fromString(
+      '{"success": true, "data": null, "error": null}',
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 class _RotatingAdapter implements HttpClientAdapter {
   final logouts = <({Object? authorization, Object? body})>[];
 
@@ -388,7 +418,7 @@ void main() {
       );
       final repository = repositoryWith(200, _ok);
 
-      await repository.logout();
+      await repository.logout(isSameSession: () => true);
 
       final request = adapter.requests.single;
       expect(request.method, 'POST');
@@ -406,7 +436,10 @@ void main() {
         '{"success": false, "data": null, "error": {"code": "INTERNAL"}}',
       );
 
-      await expectLater(repository.logout(), completes);
+      await expectLater(
+        repository.logout(isSameSession: () => true),
+        completes,
+      );
     });
 
     test('로그아웃해도 이 기기의 토큰은 지우지 않는다', () async {
@@ -415,7 +448,7 @@ void main() {
       );
       final repository = repositoryWith(200, _ok);
 
-      await repository.logout();
+      await repository.logout(isSameSession: () => true);
 
       expect(await storage.read(), isNotNull);
     });
@@ -438,17 +471,44 @@ void main() {
         tokenStorage: storage,
       );
 
-      await repository.logout();
+      await repository.logout(isSameSession: () => true);
 
       // 재발급 뒤 다시 보낸 요청은 옛 토큰을 담지만, 마지막 요청은 재발급된 토큰을 담습니다.
       expect(rotating.logouts.last.authorization, 'Bearer access-new');
       expect(rotating.logouts.last.body, {'refreshToken': 'refresh-new'});
     });
 
+    test('로그아웃하는 사이 다른 계정으로 로그인했으면 그 계정의 토큰은 서버로 보내지 않는다', () async {
+      await storage.save(
+        const Jwt(accessToken: 'access-a', refreshToken: 'refresh-a'),
+      );
+      var sameSession = true;
+      final switching = _SwitchingAdapter(
+        onLogout: () {
+          // A 의 로그아웃 요청이 서버에 닿은 사이에 B 가 로그인합니다.
+          sameSession = false;
+          return storage.save(
+            const Jwt(accessToken: 'access-b', refreshToken: 'refresh-b'),
+          );
+        },
+      );
+      final dio = Dio()..httpClientAdapter = switching;
+      final repository = AuthRepositoryImpl(
+        authRemoteDataSource: AuthRemoteDataSourceImpl(dio: dio),
+        tokenStorage: storage,
+      );
+
+      await repository.logout(isSameSession: () => sameSession);
+
+      expect(switching.logoutBodies, [
+        {'refreshToken': 'refresh-a'},
+      ]);
+    });
+
     test('저장된 토큰이 없으면 로그아웃을 요청하지 않는다', () async {
       final repository = repositoryWith(200, _ok);
 
-      await repository.logout();
+      await repository.logout(isSameSession: () => true);
 
       expect(adapter.requests, isEmpty);
     });

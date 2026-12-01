@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moamoa/core/network/auth_session.dart';
-import 'package:moamoa/core/usecases/usecase.dart';
 
+import '../../domain/usecases/logout.dart';
 import '../providers/auth_providers.dart';
 import 'logout_state.dart';
 import 'logout_status.dart';
@@ -23,7 +23,9 @@ class LogoutViewModel extends Notifier<LogoutState> {
     final session = ref.read(authSessionProvider.notifier);
     final startedAt = session.generation;
     try {
-      await ref.read(logoutProvider)(const NoParams());
+      await ref.read(logoutProvider)(
+        LogoutParams(isSameSession: () => session.generation == startedAt),
+      );
       final signedOut = await session.signOut(startedAt: startedAt);
       if (!signedOut && ref.mounted) state = const LogoutState();
     } on Exception catch (error) {

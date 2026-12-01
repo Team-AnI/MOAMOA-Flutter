@@ -86,11 +86,16 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> logout() async {
+  Future<void> logout({required bool Function() isSameSession}) async {
     logouts++;
     await gate?.future;
+    // 응답을 받은 시점에도 로그아웃을 시작한 로그인 상태 그대로인지 (호출 순서대로)
+    stillSameSessionAtLogoutEnd.add(isSameSession());
     if (error != null) throw error!;
   }
+
+  /// 로그아웃 요청이 끝났을 때 [logout] 의 isSameSession 이 돌려준 값 (호출 순서대로)
+  final List<bool> stillSameSessionAtLogoutEnd = [];
 
   /// 저장을 요청한 프로필 색 (호출 순서대로)
   final List<ProfileColor> profileColors = [];

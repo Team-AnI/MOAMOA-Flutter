@@ -38,7 +38,10 @@ abstract interface class AuthRepository {
   ///
   /// 서버 요청이 실패해도 오류를 던지지 않습니다. (앱은 서버 결과와 관계없이 이 기기에서 로그아웃합니다)
   /// 이 기기의 토큰 삭제와 로그인 상태 변경은 호출한 쪽이 합니다.
-  Future<void> logout();
+  ///
+  /// 요청하는 사이 다른 로그인·만료로 로그인 상태가 바뀌었으면([isSameSession] 이 false) 그 계정의 토큰을
+  /// 서버로 보내지 않습니다. 이전 계정의 늦은 로그아웃이 새 계정의 서버 세션을 해제하지 않게 하기 위해서입니다.
+  Future<void> logout({required bool Function() isSameSession});
 
   /// 7-9 회원 탈퇴. 서버 요청만 합니다. 성공한 뒤 이 기기의 토큰 삭제와 로그인 상태 변경은 호출한 쪽이 합니다.
   ///
