@@ -1,8 +1,5 @@
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/usecases/usecase.dart';
 
-import '../auth_input_rules.dart';
 import '../repositories/auth_repository.dart';
 
 /// RequestPasswordReset 전용 파라미터
@@ -25,13 +22,9 @@ final class RequestPasswordResetImpl implements RequestPasswordReset {
 
   final AuthRepository _authRepository;
 
-  /// 이메일 앞뒤 공백을 빼고 보냅니다. 형식이 다르면 보내지 않습니다.
+  /// 서버에 요청만 합니다. 이메일 형식 확인과 공백 제거는 화면이 끝낸 값이 들어옵니다.
   @override
-  Future<void> call(RequestPasswordResetParams params) async {
-    final error = params.email.invalidEmailMessage;
-    if (error != null) {
-      throw ApiException(code: ApiErrorCode.validation, message: error);
-    }
-    await _authRepository.requestPasswordResetEmail(email: params.email.trim());
+  Future<void> call(RequestPasswordResetParams params) {
+    return _authRepository.requestPasswordResetEmail(email: params.email);
   }
 }
