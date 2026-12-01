@@ -69,18 +69,20 @@ Content-Type: application/json
 
 ## 3. 실행과 인증 설정
 
-프로젝트 루트에서 실행합니다. 예시 주소는 실제 개발 서버 주소로 바꿔야 합니다.
+프로젝트 루트에서 실행합니다. 아래는 확인된 공개 API 기준 주소입니다.
 
 ```bash
-flutter run --dart-define=API_BASE_URL=https://your-development-server
+flutter run --dart-define=API_BASE_URL=https://moamoa.aandiclub.com/api
 ```
 
 - `API_BASE_URL`: `/api` 같은 접두사는 유지하고 그 뒤에 `/v1/...`을 붙입니다. 주소에 이미 `/v1`이 있으면 중복되므로 기준 주소 확인이 필요합니다.
-- `groupAuthHeadersProvider`: 로그인 기능에서 실제 인증 헤더를 override합니다. 기본값은 `null`이며 요청 전에 로그인 필요 오류로 처리합니다.
+- 모임은 공통 `dioProvider`를 사용합니다. `bootstrap()`이 공통 주소를 설정하고, 공통 인증 인터셉터가 저장된 토큰을 첨부합니다. 모임 전용 주소·인증 헤더 Provider는 사용하지 않습니다.
 - `groupCurrentUserNameProvider`: 실제 계정 표시 이름을 주입합니다. 미연결 시 계정 정보 미연결로 표시합니다.
-- 서버 주소가 없거나 유효하지 않으면 네트워크 요청을 보내지 않습니다.
+- `API_BASE_URL`은 실행 환경에서 지정합니다. 샌드박스 웹 주소나 Swagger UI 주소를 넣지 않습니다.
 
-실행 명령만으로 인증이 연결되지는 않습니다. Bearer 방식·토큰 저장 키는 이 기능에서 임의로 정하지 않습니다.
+실행 명령만으로 로그인되지는 않습니다. 테스트 계정 로그인과 토큰 저장은 공통 인증 기능의 책임입니다. 재발급·세션 만료 처리를 모임에 중복 구현하지 않습니다.
+
+공통 인증 PR #97 은 develop에 머지됐으며, 모임 연결은 최신 develop 기준으로 검증합니다. 401/403 재발급 정책은 공통 인증 구현을 따릅니다. 회의록 최종 정책과의 정합성 확인, 계정 전환 초기화(#129), 표시 이름 연결은 담당 기능과 조율 중이며 실제 로그인·CRUD 검증은 아직 미완료입니다.
 
 ## 4. 데이터와 권한
 
