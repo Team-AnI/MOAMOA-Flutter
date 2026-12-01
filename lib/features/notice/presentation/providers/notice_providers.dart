@@ -115,6 +115,13 @@ final noticeReadProvider = FutureProvider.autoDispose
 /// 응답만 돌려줍니다. 공지 목록의 "읽음 N/M" 은 이 응답을 받은 화면이 바꿉니다.
 final noticeReadsProvider = FutureProvider.autoDispose
     .family<NoticeReads, NoticeDetailRequest>((ref, request) async {
+      // 목록을 새로 불러오기 시작하거나 끝낼 때 읽음 현황도 새로 받습니다.
+      // 목록을 새로 불러오기 전에 보낸 읽음 요청의 늦은 응답이, 새 목록의 읽은 수를 옛 값으로 덮지 않게 하기 위해서입니다.
+      // 목록이 열려 있지 않으면 목록을 새로 만들어 불러오지 않도록 지켜보지 않습니다.
+      final listProvider = noticeListProvider(request.meetingId);
+      if (ref.exists(listProvider)) {
+        ref.watch(listProvider.select((list) => list.isLoading));
+      }
       await ref.watch(noticeReadProvider(request).future);
       return ref.watch(getNoticeReadsProvider)(
         GetNoticeReadsParams(

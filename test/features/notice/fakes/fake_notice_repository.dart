@@ -182,15 +182,18 @@ class FakeNoticeRepository implements NoticeRepository {
   }) async {
     _throwIfError();
     readNoticeIdsAtReadsRequest.add([...readNoticeIds]);
-    await readsGate?.future;
-    if (readsError != null) throw readsError!;
-    _indexOf(noticeId);
-    return readsByNoticeId[noticeId] ??
+    // 요청한 시점의 현황으로 응답을 만들고, 붙잡아 둔 경우 나중에 돌려줍니다.
+    final snapshot =
+        readsByNoticeId[noticeId] ??
         const NoticeReads(
           readCount: 0,
           totalCount: 0,
           readMembers: [],
           unreadMembers: [],
         );
+    await readsGate?.future;
+    if (readsError != null) throw readsError!;
+    _indexOf(noticeId);
+    return snapshot;
   }
 }

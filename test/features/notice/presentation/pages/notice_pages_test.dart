@@ -1139,6 +1139,45 @@ void main() {
 
           expect(container.read(noticeListProvider(1)).hasError, isTrue);
         });
+
+        testWidgets('읽음 현황 응답을 기다리는 사이 목록을 새로 불러오면 이전 응답이 최신 읽은 수를 덮지 않는다', (
+          tester,
+        ) async {
+          repository.readsGate = Completer<void>();
+          repository.readsByNoticeId[3] = reads; // 이 요청을 보낼 때의 읽은 수는 1
+          await openList();
+          await pumpBody(
+            tester,
+            const NoticeReadsView(
+              request: NoticeDetailRequest(meetingId: 1, noticeId: 3),
+            ),
+          );
+          await tester.pump();
+
+          // 다른 구성원이 읽어 서버의 읽은 수가 2 가 된 뒤 목록을 새로 불러옵니다.
+          const latestReads = NoticeReads(
+            readCount: 2,
+            totalCount: 2,
+            readMembers: [
+              NoticeReadMember(memberId: 3, userName: '김모아'),
+              NoticeReadMember(memberId: 5, userName: '이모아'),
+            ],
+            unreadMembers: [],
+          );
+          repository.readsByNoticeId[3] = latestReads;
+          repository.notices[2] = buildNotice(3, readCount: 2, totalCount: 2);
+          container.invalidate(noticeListProvider(1));
+          await container.read(noticeListProvider(1).future);
+          await tester.pump();
+
+          repository.readsGate!.complete();
+          await tester.pumpAndSettle();
+
+          expect(
+            listedNotices().firstWhere((notice) => notice.id == 3).readCount,
+            2,
+          );
+        });
       });
     });
 

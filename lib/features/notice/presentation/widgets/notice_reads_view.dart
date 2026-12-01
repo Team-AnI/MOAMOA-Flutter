@@ -48,6 +48,8 @@ class NoticeReadsView extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: reads.when(
+                // 목록을 새로 불러와 읽음 현황을 다시 받는 동안에도 이전 현황을 그대로 보여줍니다.
+                skipLoadingOnReload: true,
                 data: (reads) => _ReadMembers(reads: reads),
                 loading: () => const Center(
                   child: SizedBox.square(
