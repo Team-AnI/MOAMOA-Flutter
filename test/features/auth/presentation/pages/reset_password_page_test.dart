@@ -82,6 +82,19 @@ void main() {
       expect(repository.resets, isEmpty);
     });
 
+    testWidgets('비밀번호 앞뒤에 공백이 있으면 요청하지 않고 쓸 수 있는 글자를 안내한다', (tester) async {
+      await openLink(tester, '/reset-password?token=abc');
+
+      await enterAndSubmit(
+        tester,
+        password: ' moamoa123 ',
+        confirm: ' moamoa123 ',
+      );
+
+      expect(find.text('영문, 숫자, 기호만 사용할 수 있어요.'), findsOneWidget);
+      expect(repository.resets, isEmpty);
+    });
+
     testWidgets('비밀번호 확인이 다르면 일치하지 않는다고 안내한다', (tester) async {
       await openLink(tester, '/reset-password?token=abc');
 

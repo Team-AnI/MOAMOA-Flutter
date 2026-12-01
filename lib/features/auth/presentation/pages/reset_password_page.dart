@@ -5,7 +5,7 @@ import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_error_widget.dart';
 
-import '../../domain/auth_input_rules.dart';
+import '../auth_input_rules.dart';
 import '../auth_error.dart';
 import '../providers/auth_providers.dart';
 import '../viewmodels/reset_password_state.dart';
@@ -36,7 +36,9 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
   bool _showErrors = false;
 
   String? get _passwordError =>
-      _showErrors ? _passwordController.text.invalidPasswordMessage : null;
+      _showErrors && !_passwordController.text.isValidPassword
+      ? _passwordController.text.invalidPasswordMessage
+      : null;
 
   bool get _isConfirmMatched =>
       _confirmController.text == _passwordController.text;
@@ -57,8 +59,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
 
   /// 비밀번호 규칙에 맞고 확인이 일치할 때만 요청합니다.
   void _submit() {
-    if (_passwordController.text.invalidPasswordMessage != null ||
-        !_isConfirmMatched) {
+    if (!_passwordController.text.isValidPassword || !_isConfirmMatched) {
       setState(() => _showErrors = true);
       return;
     }
