@@ -6,7 +6,7 @@ import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
 
-import '../../domain/auth_input_rules.dart';
+import '../auth_input_rules.dart';
 import '../../domain/entities/my_account.dart';
 import '../auth_error.dart';
 import '../providers/auth_providers.dart';
@@ -48,11 +48,13 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   /// 그 저장의 결과가 이 화면을 닫거나 안내를 띄우지 않도록, 이 화면에서 시작한 저장만 따라갑니다.
   bool _submitted = false;
 
-  String? get _nameError =>
-      _showErrors ? _nameController.text.invalidNameMessage : null;
+  String? get _nameError => _showErrors && !_nameController.text.isValidName
+      ? _nameController.text.invalidNameMessage
+      : null;
 
-  String? get _phoneError =>
-      _showErrors ? _phoneController.text.invalidPhoneMessage : null;
+  String? get _phoneError => _showErrors && !_phoneController.text.isValidPhone
+      ? _phoneController.text.invalidPhoneMessage
+      : null;
 
   /// 이름·휴대폰·프로필 색 중 하나라도 바뀌었는지 (변경 여부는 화면에서 판단합니다)
   bool get _hasChanges =>
@@ -62,8 +64,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
           widget.account.profileColor;
 
   bool get _hasInputError =>
-      _nameController.text.invalidNameMessage != null ||
-      _phoneController.text.invalidPhoneMessage != null;
+      !_nameController.text.isValidName || !_phoneController.text.isValidPhone;
 
   @override
   void dispose() {
@@ -90,7 +91,10 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     _submitted = true;
     ref
         .read(provider.notifier)
-        .save(name: _nameController.text, phone: _phoneController.text);
+        .save(
+          name: _nameController.text.trim(),
+          phone: _phoneController.text.trim(),
+        );
   }
 
   void _onStateChanged(ProfileEditState next) {

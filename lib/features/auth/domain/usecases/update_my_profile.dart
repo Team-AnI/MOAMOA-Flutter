@@ -1,9 +1,6 @@
 import 'package:moamoa/core/constants/profile_color.dart';
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/usecases/usecase.dart';
 
-import '../auth_input_rules.dart';
 import '../entities/my_account.dart';
 import '../repositories/auth_repository.dart';
 
@@ -35,18 +32,13 @@ final class UpdateMyProfileImpl implements UpdateMyProfile {
 
   final AuthRepository _authRepository;
 
-  /// 이름·휴대폰이 규칙에 맞지 않으면 보내지 않습니다. 앞뒤 공백은 빼고 보냅니다.
+  /// 서버에 요청만 합니다. 이름·휴대폰 규칙 확인과 앞뒤 공백 제거는 화면이 끝낸 값이 들어옵니다.
+  /// 휴대폰 번호가 비어 있으면 저장된 번호를 지우도록 보냅니다.
   @override
-  Future<MyAccount> call(UpdateMyProfileParams params) async {
-    final error =
-        params.name.invalidNameMessage ?? params.phone.invalidPhoneMessage;
-    if (error != null) {
-      throw ApiException(code: ApiErrorCode.validation, message: error);
-    }
-    final phone = params.phone.trim();
+  Future<MyAccount> call(UpdateMyProfileParams params) {
     return _authRepository.updateMyProfile(
-      name: params.name.trim(),
-      phone: phone.isEmpty ? null : phone,
+      name: params.name,
+      phone: params.phone.isEmpty ? null : params.phone,
       color: params.color,
     );
   }
