@@ -10,8 +10,20 @@ import '../requests/update_group_request.dart';
 import 'group_remote_data_source.dart';
 
 class GroupRemoteDataSourceImpl implements GroupRemoteDataSource {
-  GroupRemoteDataSourceImpl({required Dio dio}) : _dio = dio;
+  // 명명된 인자로 의존성을 주입하고 구현 내부에 보관합니다.
+  GroupRemoteDataSourceImpl({
+    required Dio dio,
+    required String baseUrl,
+    required Map<String, String>? Function() authHeaders,
+    // ignore: prefer_initializing_formals
+  }) : _dio = dio,
+       // ignore: prefer_initializing_formals
+       _baseUrl = baseUrl,
+       // ignore: prefer_initializing_formals
+       _authHeaders = authHeaders;
   final Dio _dio;
+  final String _baseUrl;
+  final Map<String, String>? Function() _authHeaders;
 
   @override
   Future<GroupUpdateModel> updateGroup(UpdateGroupRequest request) async =>
@@ -93,10 +105,26 @@ class GroupRemoteDataSourceImpl implements GroupRemoteDataSource {
     String path, {
     Map<String, dynamic>? body,
   }) async {
+    final cleanBase = _baseUrl.endsWith('/') ? _baseUrl : '$_baseUrl/';
+    final cleanPath = path.startsWith('/') ? path.substring(1) : path;
+    final uri = Uri.tryParse(cleanBase);
+    if (uri == null ||
+        !uri.hasAuthority ||
+        !['http', 'https'].contains(uri.scheme)) {
+      throw const GroupApiFailure('UNAVAILABLE');
+    }
+    final headers = _authHeaders();
+    if (headers == null) {
+      throw const GroupApiFailure('UNAUTHORIZED');
+    }
     final response = await _dio.request<Object?>(
-      path,
+      uri.resolve(cleanPath).toString(),
       data: body,
-      options: Options(method: method, contentType: Headers.jsonContentType),
+      options: Options(
+        method: method,
+        headers: headers,
+        contentType: Headers.jsonContentType,
+      ),
     );
     return _data(response.data);
   }
