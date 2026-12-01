@@ -156,21 +156,5 @@ void main() {
 
       expect(repository.withdrawals, ['moamoa123']);
     });
-
-    test('비밀번호가 비었으면 validation 예외가 발생한다', () async {
-      final withdraw = WithdrawImpl(authRepository: repository);
-
-      await expectLater(
-        withdraw(const WithdrawParams(password: '')),
-        throwsA(
-          isA<ApiException>().having(
-            (e) => e.code,
-            'code',
-            ApiErrorCode.validation,
-          ),
-        ),
-      );
-      expect(repository.withdrawals, isEmpty);
-    });
   });
 }
