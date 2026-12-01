@@ -23,7 +23,7 @@ void main() {
     test('공통 예외가 아니면 기본 문구로 안내한다', () {
       expect(
         StateError('알 수 없음').noticeErrorMessage,
-        '요청을 처리하지 못했어요. 잠시 후 다시 시도해주세요.',
+        ApiErrorCode.unknown.defaultMessage,
       );
     });
 
