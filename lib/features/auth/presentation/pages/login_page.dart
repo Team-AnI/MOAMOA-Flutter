@@ -6,7 +6,7 @@ import 'package:moamoa/core/network/auth_session.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 
-import '../../domain/auth_input_rules.dart';
+import '../auth_input_rules.dart';
 import '../auth_error.dart';
 import '../auth_redirect.dart';
 import '../providers/auth_providers.dart';
@@ -34,15 +34,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// 로그인을 한 번 누른 뒤부터 입력 안내를 보여줍니다.
   bool _showErrors = false;
 
-  String? get _emailError =>
-      _showErrors ? _emailController.text.invalidEmailMessage : null;
+  String? get _emailError => _showErrors && !_emailController.text.isValidEmail
+      ? _emailController.text.invalidEmailMessage
+      : null;
 
   String? get _passwordError =>
-      _showErrors ? _passwordController.text.loginPasswordError : null;
+      _showErrors && !_passwordController.text.isValidLoginPassword
+      ? _passwordController.text.invalidLoginPasswordMessage
+      : null;
 
   bool get _hasInputError =>
-      _emailController.text.invalidEmailMessage != null ||
-      _passwordController.text.loginPasswordError != null;
+      !_emailController.text.isValidEmail ||
+      !_passwordController.text.isValidLoginPassword;
 
   @override
   void dispose() {
@@ -64,7 +67,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     ref
         .read(loginProvider.notifier)
         .login(
-          email: _emailController.text,
+          email: _emailController.text.trim(),
           password: _passwordController.text,
         );
   }
