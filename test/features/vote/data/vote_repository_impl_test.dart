@@ -80,22 +80,30 @@ void main() {
       expect(vote.candidates.first.selectedByMe, isTrue);
     });
 
-    test('투표를 만들면 시각을 UTC ISO 문자열로 보내고 일정 id 를 돌려준다', () async {
+    Future<int> createOctoberVote() {
       respond(201, '''
         {"success": true, "error": null,
          "data": {"scheduleId": 21, "title": "10월 정기 모임",
                   "voteDeadlineAt": "2026-10-22T23:59:00+09:00",
                   "meetingTimes": ["2026-10-24T19:00:00+09:00"]}}
       ''');
-
-      final scheduleId = await repository.createVote(
+      return repository.createVote(
         meetingId: 1,
         title: '10월 정기 모임',
         voteDeadlineAt: DateTime.utc(2026, 10, 22, 14, 59),
         meetingTimes: [DateTime.utc(2026, 10, 24, 10)],
       );
+    }
+
+    test('투표를 만들면 서버가 만든 일정 id 를 돌려준다', () async {
+      final scheduleId = await createOctoberVote();
 
       expect(scheduleId, 21);
+    });
+
+    test('투표를 만들면 마감·후보 시각을 UTC ISO 문자열로 POST 한다', () async {
+      await createOctoberVote();
+
       expect(adapter.request!.method, 'POST');
       expect(adapter.request!.path, '/v1/meetings/1/schedule-votes');
       expect(adapter.request!.data, {
@@ -123,8 +131,10 @@ void main() {
       expect(adapter.request!.data, {'meetingTimes': <String>[]});
     });
 
-    test('참여 현황의 이름은 userName 이 없으면 nickname 을 쓰고 둘 다 없으면 null 이다', () async {
-      respond(200, '''
+    test(
+      '참여 현황의 이름은 userName 이 없으면 nickname 을 쓰고 둘 다 없으면 null 로 변환한다',
+      () async {
+        respond(200, '''
         {"success": true, "error": null,
          "data": {"memberCount": 3, "respondedCount": 1, "members": [
            {"memberId": 3, "userName": "김모아", "responded": true,
@@ -134,20 +144,21 @@ void main() {
          ]}}
       ''');
 
-      final responses = await repository.getVoteResponses(
-        meetingId: 1,
-        scheduleId: 21,
-      );
+        final responses = await repository.getVoteResponses(
+          meetingId: 1,
+          scheduleId: 21,
+        );
 
-      expect(
-        adapter.request!.path,
-        '/v1/meetings/1/schedules/21/vote-responses',
-      );
-      expect(responses.respondedCount, 1);
-      expect(responses.members.map((m) => m.userName), ['김모아', '이모아', null]);
-      expect(responses.members.first.submittedAt, isNotNull);
-      expect(responses.members.last.submittedAt, isNull);
-    });
+        expect(
+          adapter.request!.path,
+          '/v1/meetings/1/schedules/21/vote-responses',
+        );
+        expect(responses.respondedCount, 1);
+        expect(responses.members.map((m) => m.userName), ['김모아', '이모아', null]);
+        expect(responses.members.first.submittedAt, isNotNull);
+        expect(responses.members.last.submittedAt, isNull);
+      },
+    );
 
     test('일정을 확정하면 고른 후보 시간을 POST 로 보낸다', () async {
       respond(200, '''
@@ -169,7 +180,7 @@ void main() {
       });
     });
 
-    test('마감된 투표에 제출하면 서버의 오류 코드와 메시지를 ApiException 으로 전달한다', () async {
+    test('마감된 투표에 제출하면 서버의 오류 코드와 메시지를 담은 ApiException 예외가 발생한다', () async {
       respond(422, '''
         {"success": false, "data": null,
          "error": {"code": "UNPROCESSABLE_ENTITY", "message": "투표가 마감되었습니다."}}
@@ -185,7 +196,7 @@ void main() {
       );
     });
 
-    test('응답에 data 가 없으면 unknown 코드의 ApiException 을 던진다', () async {
+    test('응답에 data 가 없으면 unknown 코드의 ApiException 예외가 발생한다', () async {
       respond(200, '{"success": true, "data": null}');
 
       await expectLater(
@@ -200,7 +211,7 @@ void main() {
       );
     });
 
-    test('data 에 기대한 값이 없으면 unknown 코드의 ApiException 을 던진다', () async {
+    test('data 에 기대한 값이 없으면 unknown 코드의 ApiException 예외가 발생한다', () async {
       respond(200, '{"success": true, "data": {}}');
 
       await expectLater(
@@ -220,7 +231,7 @@ void main() {
       );
     });
 
-    test('알 수 없는 투표 상태가 오면 unknown 코드의 ApiException 을 던진다', () async {
+    test('알 수 없는 투표 상태가 오면 unknown 코드의 ApiException 예외가 발생한다', () async {
       respond(200, voteBody.replaceFirst('"VOTING"', '"PAUSED"'));
 
       await expectLater(
@@ -259,7 +270,7 @@ void main() {
     for (final MapEntry(key: name, value: call) in calls.entries) {
       for (final body in ['[]', '"maintenance"']) {
         test(
-          '$name 응답의 최상위가 $body 이면 network 가 아니라 unknown 코드의 ApiException 을 던진다',
+          '$name 응답의 최상위가 $body 이면 network 가 아니라 unknown 코드의 ApiException 예외가 발생한다',
           () async {
             respond(200, body);
 

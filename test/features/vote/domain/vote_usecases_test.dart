@@ -43,19 +43,25 @@ void main() {
   });
 
   group(CreateVote, () {
-    test('제목 앞뒤 공백을 지우고 투표를 만든 뒤 일정 id 를 돌려준다', () async {
-      final createVote = CreateVoteImpl(voteRepository: repository);
+    Future<int> createPaddedVote() =>
+        CreateVoteImpl(voteRepository: repository)(
+          CreateVoteParams(
+            meetingId: 1,
+            title: '  10월 정기 모임  ',
+            voteDeadlineAt: DateTime(2026, 10, 22, 23, 59),
+            meetingTimes: [first, second],
+          ),
+        );
 
-      final scheduleId = await createVote(
-        CreateVoteParams(
-          meetingId: 1,
-          title: '  10월 정기 모임  ',
-          voteDeadlineAt: DateTime(2026, 10, 22, 23, 59),
-          meetingTimes: [first, second],
-        ),
-      );
+    test('투표를 만들면 저장소가 돌려준 일정 id 를 돌려준다', () async {
+      final scheduleId = await createPaddedVote();
 
       expect(scheduleId, 21);
+    });
+
+    test('제목 앞뒤 공백을 지운 값으로 투표를 만든다', () async {
+      await createPaddedVote();
+
       expect(repository.createCalls.single, {
         'meetingId': 1,
         'title': '10월 정기 모임',
@@ -76,7 +82,7 @@ void main() {
       expect(result, vote);
     });
 
-    test('저장소가 ApiException 을 던지면 그대로 전달한다', () async {
+    test('저장소에서 ApiException 이 나면 같은 예외가 발생한다', () async {
       repository.error = const ApiException(
         code: ApiErrorCode.notFound,
         message: '투표를 찾을 수 없습니다.',
