@@ -1,8 +1,5 @@
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/usecases/usecase.dart';
 
-import '../auth_input_rules.dart';
 import '../repositories/auth_repository.dart';
 
 /// Withdraw 전용 파라미터
@@ -25,13 +22,10 @@ final class WithdrawImpl implements Withdraw {
 
   final AuthRepository _authRepository;
 
-  /// 비밀번호가 비었으면 보내지 않습니다. 비밀번호는 그대로 보냅니다.
+  /// 서버에 요청만 합니다. 비밀번호를 입력했는지 확인은 화면이 끝낸 값이 들어옵니다.
+  /// 비밀번호는 공백을 빼지 않고 그대로 보냅니다.
   @override
-  Future<void> call(WithdrawParams params) async {
-    final error = params.password.loginPasswordError;
-    if (error != null) {
-      throw ApiException(code: ApiErrorCode.validation, message: error);
-    }
-    await _authRepository.withdraw(password: params.password);
+  Future<void> call(WithdrawParams params) {
+    return _authRepository.withdraw(password: params.password);
   }
 }

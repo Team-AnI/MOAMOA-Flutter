@@ -23,7 +23,7 @@ extension WithdrawalStateX on WithdrawalState {
   /// 비밀번호가 틀렸는지 (7-9 의 400 VALIDATION_ERROR)
   ///
   /// 7-9 는 비밀번호가 틀려도 401 이 아니라 400 을 보냅니다. 401 은 토큰 재발급 신호라서입니다.
-  /// 비밀번호를 비운 요청은 화면에서 막으므로, 여기서는 validation 오류를 비밀번호 오류로 봅니다.
+  /// 비밀번호를 비운 요청은 화면에서 막고 UseCase 도 검증하지 않으므로, 여기서는 서버가 보낸 validation 오류를 비밀번호 오류로 봅니다.
   bool get isWrongPassword => switch (error) {
     ApiException(code: ApiErrorCode.validation) => true,
     _ => false,
