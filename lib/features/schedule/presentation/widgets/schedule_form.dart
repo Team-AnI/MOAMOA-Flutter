@@ -90,6 +90,10 @@ class ScheduleForm extends StatefulWidget {
   State<ScheduleForm> createState() => _ScheduleFormState();
 }
 
+/// 서버(2-1·2-4)의 글자 수 제한
+const _titleMaxLength = 50;
+const _locationMaxLength = 255;
+
 /// 글자 입력 컨트롤러 3개와 선택한 시작/종료 일시를 들고 있습니다.
 class _ScheduleFormState extends State<ScheduleForm> {
   late final _title = TextEditingController(text: widget.initial?.title);
@@ -140,10 +144,26 @@ class _ScheduleFormState extends State<ScheduleForm> {
     return endAt.isBefore(startAt) ? '종료 일시는 시작 일시 이후로 골라 주세요' : null;
   }
 
+  /// 이름이 서버 제한(50자)을 넘으면 오류입니다.
+  ///
+  /// 입력 칸 제한은 화면에 보이는 글자로 세고 서버는 UTF-16 으로 세서(이모지는 2자),
+  /// 이모지가 섞이면 입력 칸을 통과해도 서버에서 400 이 납니다. 그래서 서버와 같은 기준으로 한 번 더 봅니다.
+  String? get _titleError => _title.text.trim().length > _titleMaxLength
+      ? '일정 이름은 $_titleMaxLength자 이하로 입력해 주세요 (이모지는 2자로 셉니다)'
+      : null;
+
+  /// 장소가 서버 제한(255자)을 넘으면 오류입니다. 세는 기준은 [_titleError] 와 같습니다.
+  String? get _locationError =>
+      _location.text.trim().length > _locationMaxLength
+      ? '장소는 $_locationMaxLength자 이하로 입력해 주세요 (이모지는 2자로 셉니다)'
+      : null;
+
   /// 이름과 시작 일시가 있고, 입력 오류가 없고, 바뀐 값이 있고, 제출 중이 아닐 때만 제출할 수 있습니다.
   bool get _canSubmit =>
       !widget.isSubmitting &&
       _title.text.trim().isNotEmpty &&
+      _titleError == null &&
+      _locationError == null &&
       _startAt != null &&
       _startAtError == null &&
       _endAtError == null &&
@@ -270,6 +290,8 @@ class _ScheduleFormState extends State<ScheduleForm> {
             descriptionController: _description,
             startAt: _startAt,
             endAt: _endAt,
+            titleError: _titleError,
+            locationError: _locationError,
             startAtError: _startAtError,
             endAtError: _endAtError,
             onPickStart: _pickStart,
@@ -298,6 +320,8 @@ class _FormFields extends StatelessWidget {
     required this.descriptionController,
     required this.startAt,
     required this.endAt,
+    this.titleError,
+    this.locationError,
     this.startAtError,
     this.endAtError,
     required this.onPickStart,
@@ -311,6 +335,8 @@ class _FormFields extends StatelessWidget {
   final TextEditingController descriptionController;
   final DateTime? startAt;
   final DateTime? endAt;
+  final String? titleError;
+  final String? locationError;
   final String? startAtError;
   final String? endAtError;
   final VoidCallback onPickStart;
@@ -327,12 +353,13 @@ class _FormFields extends StatelessWidget {
         spacing: 18,
         children: [
           if (heading != null) Text(heading!, style: MoaText.titleXl),
-          // 서버 제한(50자)을 넘겨 입력하지 않게 막습니다.
+          // 서버 제한을 넘겨 입력하지 않게 막고, 이모지로 넘친 경우는 오류 문구로 알립니다.
           _TextFormField(
             label: '일정 이름',
             controller: titleController,
             hint: '일정 이름을 입력해 주세요',
-            maxLength: 50,
+            maxLength: _titleMaxLength,
+            error: titleError,
           ),
           _PickerField(
             label: '시작 일시',
@@ -352,6 +379,8 @@ class _FormFields extends StatelessWidget {
             controller: locationController,
             hint: '장소를 입력해 주세요',
             icon: 'map_pin_field',
+            maxLength: _locationMaxLength,
+            error: locationError,
           ),
           _TextFormField(
             label: '설명 (선택)',
@@ -365,7 +394,7 @@ class _FormFields extends StatelessWidget {
   }
 }
 
-/// 라벨과 글자 입력 상자입니다.
+/// 라벨과 글자 입력 상자입니다. [error] 가 있으면 상자 아래에 빨간 문구를 붙입니다.
 class _TextFormField extends StatelessWidget {
   const _TextFormField({
     required this.label,
@@ -374,6 +403,7 @@ class _TextFormField extends StatelessWidget {
     this.icon,
     this.maxLines = 1,
     this.maxLength,
+    this.error,
   });
 
   final String label;
@@ -384,19 +414,27 @@ class _TextFormField extends StatelessWidget {
 
   /// 입력할 수 있는 최대 글자 수. null 이면 제한하지 않습니다.
   final int? maxLength;
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
     return _Field(
       label: label,
-      child: _InputBox(
-        icon: icon,
-        child: _TextInput(
-          controller: controller,
-          hint: hint,
-          maxLines: maxLines,
-          maxLength: maxLength,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          _InputBox(
+            icon: icon,
+            child: _TextInput(
+              controller: controller,
+              hint: hint,
+              maxLines: maxLines,
+              maxLength: maxLength,
+            ),
+          ),
+          if (error case final message?) _FieldError(message),
+        ],
       ),
     );
   }
@@ -433,15 +471,26 @@ class _PickerField extends StatelessWidget {
             onTap: onTap,
             onClear: onClear,
           ),
-          if (error case final message?)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                message,
-                style: MoaText.caption.copyWith(color: MoaColors.error),
-              ),
-            ),
+          if (error case final message?) _FieldError(message),
         ],
+      ),
+    );
+  }
+}
+
+/// 입력 상자 아래의 빨간 오류 문구입니다.
+class _FieldError extends StatelessWidget {
+  const _FieldError(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Text(
+        message,
+        style: MoaText.caption.copyWith(color: MoaColors.error),
       ),
     );
   }
