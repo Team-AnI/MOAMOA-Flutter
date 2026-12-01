@@ -5,7 +5,7 @@ import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 
-import '../../domain/auth_input_rules.dart';
+import '../auth_input_rules.dart';
 import '../auth_error.dart';
 import '../providers/auth_providers.dart';
 import '../viewmodels/forgot_password_state.dart';
@@ -32,7 +32,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   bool _showEmailError = false;
 
   String? get _emailError =>
-      _showEmailError ? _emailController.text.invalidEmailMessage : null;
+      _showEmailError && !_emailController.text.isValidEmail
+      ? _emailController.text.invalidEmailMessage
+      : null;
 
   @override
   void dispose() {
@@ -47,7 +49,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   /// 이메일 형식이 맞을 때만 재설정 메일을 요청합니다.
   void _submit() {
     final email = _emailController.text.trim();
-    if (email.invalidEmailMessage != null) {
+    if (!email.isValidEmail) {
       setState(() => _showEmailError = true);
       return;
     }
