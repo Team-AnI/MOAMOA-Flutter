@@ -67,6 +67,21 @@ void main() {
       ]);
     });
 
+    testWidgets('이메일 앞뒤 공백은 빼고 비밀번호는 그대로 로그인을 요청한다', (tester) async {
+      await openLogin(tester);
+
+      await enterAndSubmit(
+        tester,
+        email: ' moa@example.com ',
+        password: ' moamoa123',
+      );
+      await tester.pumpAndSettle();
+
+      expect(repository.logins, [
+        (email: 'moa@example.com', password: ' moamoa123'),
+      ]);
+    });
+
     testWidgets('비밀번호 칸에서 키보드의 완료를 누르면 로그인을 요청한다', (tester) async {
       await openLogin(tester);
       await tester.enterText(find.byType(TextField).at(0), 'moa@example.com');
