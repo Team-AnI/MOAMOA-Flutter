@@ -16,13 +16,14 @@ void main() {
     late GroupRepositoryImpl repository;
     setUp(() {
       adapter = StubAdapter();
-      dio = Dio()..httpClientAdapter = adapter;
-      repository = GroupRepositoryImpl(
-        remoteDataSource: GroupRemoteDataSourceImpl(
-          dio: dio,
+      dio = Dio(
+        BaseOptions(
           baseUrl: 'https://example.test',
-          authHeaders: () => {'Authorization': 'Bearer test'},
+          headers: {'Authorization': 'Bearer test'},
         ),
+      )..httpClientAdapter = adapter;
+      repository = GroupRepositoryImpl(
+        remoteDataSource: GroupRemoteDataSourceImpl(dio: dio),
       );
     });
     tearDown(() => dio.close());
@@ -50,18 +51,14 @@ void main() {
       await repository.getMembersByGroupId(groupId: 7);
       expect(adapter.requests.single.method, 'GET');
       expect(
-        adapter.requests.single.path,
+        adapter.requests.single.uri.toString(),
         'https://example.test/v1/meetings/7/members',
       );
       expect(adapter.requests.single.headers['Authorization'], 'Bearer test');
     });
     test('새 역할을 알 수 없는 역할로 변환하고 다른 구성원과 함께 반환한다', () async {
       respond([member(3, role: 'OWNER'), member(5, role: 'ADMIN'), member(7)]);
-      final source = GroupRemoteDataSourceImpl(
-        dio: dio,
-        baseUrl: 'https://example.test',
-        authHeaders: () => {'Authorization': 'Bearer test'},
-      );
+      final source = GroupRemoteDataSourceImpl(dio: dio);
       final models = await source.fetchMembers(
         const GroupMembersRequest(meetingId: 1),
       );
