@@ -165,14 +165,13 @@ void main() {
     late GroupRepositoryImpl repository;
     setUp(() {
       adapter = StubAdapter();
-      dio = Dio(
-        BaseOptions(
-          baseUrl: 'https://example.test',
-          headers: {'Authorization': 'Bearer test'},
-        ),
-      )..httpClientAdapter = adapter;
+      dio = Dio()..httpClientAdapter = adapter;
       repository = GroupRepositoryImpl(
-        remoteDataSource: GroupRemoteDataSourceImpl(dio: dio),
+        remoteDataSource: GroupRemoteDataSourceImpl(
+          dio: dio,
+          baseUrl: 'https://example.test',
+          authHeaders: () => {'Authorization': 'test'},
+        ),
       );
     });
     tearDown(() => dio.close());
@@ -185,7 +184,7 @@ void main() {
       await repository.updateGroup(groupId: 1, name: '새 모임');
       expect(adapter.requests.single.method, 'PATCH');
       expect(
-        adapter.requests.single.uri.toString(),
+        adapter.requests.single.path,
         'https://example.test/v1/meetings/1',
       );
       expect(adapter.requests.single.data, {'name': '새 모임'});
@@ -223,7 +222,7 @@ void main() {
       await repository.deleteGroup(groupId: 1);
       expect(adapter.requests.single.method, 'DELETE');
       expect(
-        adapter.requests.single.uri.toString(),
+        adapter.requests.single.path,
         'https://example.test/v1/meetings/1',
       );
       expect(adapter.requests.single.data, isNull);
@@ -657,19 +656,18 @@ void main() {
   group('GroupSettingsPage / GroupEditPage', () {
     Future<_ResponseTimeoutAdapter> useApiRepository() async {
       final adapter = _ResponseTimeoutAdapter();
-      final dio = Dio(
-        BaseOptions(
-          baseUrl: 'https://example.test',
-          headers: {'Authorization': 'Bearer test'},
-        ),
-      )..httpClientAdapter = adapter;
+      final dio = Dio()..httpClientAdapter = adapter;
       addTearDown(() => dio.close());
       container.dispose();
       container = ProviderContainer(
         overrides: [
           groupRepositoryProvider.overrideWithValue(
             GroupRepositoryImpl(
-              remoteDataSource: GroupRemoteDataSourceImpl(dio: dio),
+              remoteDataSource: GroupRemoteDataSourceImpl(
+                dio: dio,
+                baseUrl: 'https://example.test',
+                authHeaders: () => {'Authorization': 'test'},
+              ),
             ),
           ),
         ],

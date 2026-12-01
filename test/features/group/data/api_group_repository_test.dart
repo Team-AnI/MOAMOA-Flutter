@@ -42,14 +42,13 @@ void main() {
   late GroupRepositoryImpl repository;
   setUp(() {
     adapter = StubAdapter();
-    dio = Dio(
-      BaseOptions(
-        baseUrl: 'https://example.test',
-        headers: {'Authorization': 'Bearer test'},
-      ),
-    )..httpClientAdapter = adapter;
+    dio = Dio()..httpClientAdapter = adapter;
     repository = GroupRepositoryImpl(
-      remoteDataSource: GroupRemoteDataSourceImpl(dio: dio),
+      remoteDataSource: GroupRemoteDataSourceImpl(
+        dio: dio,
+        baseUrl: 'https://example.test',
+        authHeaders: () => {'Authorization': 'test-auth'},
+      ),
     );
   });
   tearDown(() => dio.close());
@@ -94,8 +93,11 @@ void main() {
     'https://example.test/api/',
   ]) {
     test('API 주소의 경로 접두사와 끝 슬래시를 보존한다: $base', () async {
-      dio.options.baseUrl = base;
-      final source = GroupRemoteDataSourceImpl(dio: dio);
+      final source = GroupRemoteDataSourceImpl(
+        dio: dio,
+        baseUrl: base,
+        authHeaders: () => {'Authorization': 'test-auth'},
+      );
       await source.fetchGroup(1);
       expect(
         adapter.requests.single.uri.toString(),
@@ -151,13 +153,10 @@ void main() {
     final current = await repository.createGroup(
       const CreateGroupParams(name: '러닝', description: ''),
     );
-    expect(
-      adapter.requests.single.uri.toString(),
-      'https://example.test/v1/meetings',
-    );
+    expect(adapter.requests.single.path, 'https://example.test/v1/meetings');
     expect(adapter.requests.single.method, 'POST');
     expect(adapter.requests.single.data, {'name': '러닝'});
-    expect(adapter.requests.single.headers['Authorization'], 'Bearer test');
+    expect(adapter.requests.single.headers['Authorization'], 'test-auth');
     expect(current.group.id, 1);
     expect(current.membership.userId, isNull);
     expect(current.membership.role, MemberRole.admin);
@@ -192,10 +191,7 @@ void main() {
       (await repository.joinGroup(inviteCode: 'ABC')).canViewInviteCode,
       isFalse,
     );
-    expect(
-      adapter.requests.single.uri.toString(),
-      'https://example.test/v1/me/meetings',
-    );
+    expect(adapter.requests.single.path, 'https://example.test/v1/me/meetings');
     expect(adapter.requests.single.data, {'inviteCode': 'ABC'});
   });
 
@@ -210,10 +206,7 @@ void main() {
       },
     };
     expect((await repository.getGroup(1)).group.description, '주말');
-    expect(
-      adapter.requests.single.uri.toString(),
-      'https://example.test/v1/meetings/1',
-    );
+    expect(adapter.requests.single.path, 'https://example.test/v1/meetings/1');
   });
 
   test('초대 코드는 data.inviteCode를 읽는다', () async {
@@ -223,7 +216,7 @@ void main() {
     };
     expect(await repository.getInviteCode(groupId: 1), 'ABC');
     expect(
-      adapter.requests.single.uri.toString(),
+      adapter.requests.single.path,
       'https://example.test/v1/meetings/1/invite-code',
     );
   });
@@ -283,15 +276,27 @@ void main() {
     );
   });
 
-  test('인증 처리를 별도로 주입하지 않고 공통 Dio의 응답을 따른다', () async {
-    dio.options.headers.remove('Authorization');
-    adapter.status = 401;
-    adapter.response = {
-      'success': false,
-      'error': {'code': 'UNAUTHORIZED'},
-    };
+  test('서버와 인증 설정이 없으면 네트워크 요청을 보내지 않는다', () async {
+    final missingServer = GroupRepositoryImpl(
+      remoteDataSource: GroupRemoteDataSourceImpl(
+        dio: dio,
+        baseUrl: '',
+        authHeaders: () => {},
+      ),
+    );
     await expectLater(
-      repository.getMyGroups(),
+      missingServer.getMyGroups(),
+      throwsA(isA<GroupFailure>()),
+    );
+    final missingAuth = GroupRepositoryImpl(
+      remoteDataSource: GroupRemoteDataSourceImpl(
+        dio: dio,
+        baseUrl: 'https://example.test',
+        authHeaders: () => null,
+      ),
+    );
+    await expectLater(
+      missingAuth.getMyGroups(),
       throwsA(
         isA<GroupFailure>().having(
           (error) => error.reason,
@@ -300,6 +305,6 @@ void main() {
         ),
       ),
     );
-    expect(adapter.requests, hasLength(1));
+    expect(adapter.requests, isEmpty);
   });
 }

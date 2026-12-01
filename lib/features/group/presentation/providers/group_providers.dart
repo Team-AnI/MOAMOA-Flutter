@@ -30,9 +30,17 @@ final groupImagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
 /// 로그인 기능에서 현재 계정의 표시 이름을 주입합니다.
 final groupCurrentUserNameProvider = Provider<String?>((ref) => null);
 
-/// 주소·토큰 첨부·재발급은 공통 Dio가 관리합니다.
+/// 로그인 기능에서 서버 인증 방식에 맞는 헤더를 주입합니다.
+final groupAuthHeadersProvider = Provider<Map<String, String>?>((ref) => null);
+final groupApiBaseUrlProvider = Provider<String>(
+  (ref) => const String.fromEnvironment('API_BASE_URL'),
+);
 final groupRemoteDataSourceProvider = Provider<GroupRemoteDataSource>(
-  (ref) => GroupRemoteDataSourceImpl(dio: ref.watch(dioProvider)),
+  (ref) => GroupRemoteDataSourceImpl(
+    dio: ref.watch(dioProvider),
+    baseUrl: ref.watch(groupApiBaseUrlProvider),
+    authHeaders: () => ref.read(groupAuthHeadersProvider),
+  ),
 );
 final groupRepositoryProvider = Provider<GroupRepository>(
   (ref) => GroupRepositoryImpl(
