@@ -17,13 +17,17 @@ import 'package:moamoa/features/group/domain/entities/group_failure_reason.dart'
 import 'package:moamoa/features/group/domain/entities/group_member.dart';
 import 'package:moamoa/features/group/domain/entities/group_member_profile.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
+import 'package:moamoa/features/group/domain/usecases/create_group.dart';
 import 'package:moamoa/features/group/domain/usecases/get_group.dart';
 import 'package:moamoa/features/group/domain/usecases/get_group_members.dart';
 import 'package:moamoa/features/group/domain/usecases/get_my_groups.dart';
+import 'package:moamoa/features/group/domain/usecases/params/create_group_params.dart';
 import 'package:moamoa/features/group/domain/usecases/params/get_group_params.dart';
 import 'package:moamoa/features/group/presentation/providers/group_list_preferences_provider.dart';
 import 'package:moamoa/features/group/presentation/providers/group_members_providers.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/viewmodels/group_state.dart';
+import 'package:moamoa/features/group/presentation/viewmodels/group_view_model.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
 import 'package:moamoa/features/schedule/domain/usecases/get_schedules.dart';
@@ -58,6 +62,30 @@ class _FakeGetGroup implements GetGroup {
   Future<CurrentGroup> call(GetGroupParams params) async {
     calls++;
     return _group(params.groupId, '모임');
+  }
+}
+
+/// 부를 때마다 응답을 직접 끝낼 수 있는 모임 조회
+class _GatedGetGroup implements GetGroup {
+  final calls = <Completer<CurrentGroup>>[];
+
+  @override
+  Future<CurrentGroup> call(GetGroupParams params) {
+    final call = Completer<CurrentGroup>();
+    calls.add(call);
+    return call.future;
+  }
+}
+
+/// 부를 때마다 응답을 직접 끝낼 수 있는 모임 만들기
+class _GatedCreateGroup implements CreateGroup {
+  final calls = <Completer<CurrentGroup>>[];
+
+  @override
+  Future<CurrentGroup> call(CreateGroupParams params) {
+    final call = Completer<CurrentGroup>();
+    calls.add(call);
+    return call.future;
   }
 }
 
@@ -304,6 +332,117 @@ void main() {
       await pumpEventQueue();
 
       expect(getSchedules.calls, 2);
+    });
+  });
+
+  group(GroupViewModel, () {
+    late _GatedGetGroup getGroup;
+    late _GatedCreateGroup createGroup;
+    late ProviderContainer container;
+
+    setUp(() {
+      getGroup = _GatedGetGroup();
+      createGroup = _GatedCreateGroup();
+      container = ProviderContainer.test(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(
+            InMemoryTokenStorage(_tokensA),
+          ),
+          initialAuthStatusProvider.overrideWithValue(
+            AuthSessionStatus.authenticated,
+          ),
+          getGroupProvider.overrideWithValue(getGroup),
+          createGroupProvider.overrideWithValue(createGroup),
+        ],
+        retry: (_, _) => null,
+      );
+      // App 이 앱이 켜져 있는 동안 구독하는 상태
+      container.listen(accountScopedResetProvider, (_, _) {});
+    });
+
+    AuthSession session() => container.read(authSessionProvider.notifier);
+
+    /// A 계정에서 로그아웃하고 B 계정으로 로그인합니다.
+    Future<void> switchToB() async {
+      await session().signOut(startedAt: session().generation);
+      await session().signIn(_tokensB, startedAt: session().generation);
+    }
+
+    GroupState shown() => container.read(groupProvider);
+
+    /// B 계정이 [groupId] 모임을 선택해 둔 상태로 만듭니다.
+    Future<void> selectAsB(int groupId) async {
+      final select = container
+          .read(groupProvider.notifier)
+          .selectGroup(groupId);
+      getGroup.calls.last.complete(_group(groupId, 'B 모임'));
+      await select;
+    }
+
+    test('로그아웃하면 이전 계정에서 선택한 모임도 비운다', () async {
+      final select = container.read(groupProvider.notifier).selectGroup(1);
+      getGroup.calls.last.complete(_group(1, 'A 모임'));
+      await select;
+      expect(shown().currentGroup?.group.id, 1);
+
+      await session().signOut(startedAt: session().generation);
+
+      expect(shown().currentGroup, isNull);
+    });
+
+    test('이전 계정의 모임 선택 성공 응답이 늦게 도착해도 새 계정의 선택한 모임을 바꾸지 않는다', () async {
+      final oldSelect = container.read(groupProvider.notifier).selectGroup(1);
+      final oldCall = getGroup.calls.last;
+      await switchToB();
+      await selectAsB(2);
+
+      oldCall.complete(_group(1, 'A 모임'));
+      await oldSelect;
+
+      expect(shown().currentGroup?.group.id, 2);
+    });
+
+    test('이전 계정의 모임 선택 실패 응답이 늦게 도착해도 새 계정에 오류를 남기지 않는다', () async {
+      final oldSelect = container.read(groupProvider.notifier).selectGroup(1);
+      final oldCall = getGroup.calls.last;
+      await switchToB();
+      await selectAsB(2);
+
+      oldCall.completeError(const GroupFailure(GroupFailureReason.unavailable));
+      await oldSelect;
+
+      expect(shown().errorMessage, isNull);
+      expect(shown().currentGroup?.group.id, 2);
+    });
+
+    test('이전 계정의 모임 만들기 성공 응답이 늦게 도착해도 새 계정의 선택한 모임을 바꾸지 않는다', () async {
+      final oldCreate = container
+          .read(groupProvider.notifier)
+          .create(name: 'A 모임', description: '');
+      final oldCall = createGroup.calls.last;
+      await switchToB();
+      await selectAsB(2);
+
+      oldCall.complete(_group(1, 'A 모임'));
+      final created = await oldCreate;
+
+      expect(created, isNull);
+      expect(shown().currentGroup?.group.id, 2);
+    });
+
+    test('이전 계정의 모임 만들기 실패 응답이 늦게 도착해도 새 계정에 오류를 남기지 않는다', () async {
+      final oldCreate = container
+          .read(groupProvider.notifier)
+          .create(name: 'A 모임', description: '');
+      final oldCall = createGroup.calls.last;
+      await switchToB();
+      await selectAsB(2);
+
+      oldCall.completeError(const GroupFailure(GroupFailureReason.unavailable));
+      await oldCreate;
+
+      expect(shown().errorMessage, isNull);
+      expect(shown().isSubmitting, isFalse);
     });
   });
 }
