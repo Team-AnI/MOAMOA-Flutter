@@ -31,7 +31,7 @@ class GroupInfoStep extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const GroupPageTitle(title: '어떤 모임인가요?', subtitle: '소개와 가입 방식을 정해요.'),
+      const GroupPageTitle(title: '어떤 모임인가요?', subtitle: '모임 소개를 입력해 주세요.'),
       _ProfileSummary(
         name: name,
         photo: photo,
@@ -49,19 +49,14 @@ class GroupInfoStep extends StatelessWidget {
       ),
       const SizedBox(height: 18),
       const Text('가입 방식', style: GroupDesign.sub),
+      // 현재는 바로 가입만 지원하므로 선택 UI를 숨깁니다. 승인제 지원 시 안내 문구와 함께 복원합니다.
+      // _JoinMethodSelector(
+      //   approval: approval,
+      //   enabled: enabled,
+      //   onApprovalChanged: onApprovalChanged,
+      // ),
       const SizedBox(height: 8),
-      _JoinMethodSelector(
-        approval: approval,
-        enabled: enabled,
-        onApprovalChanged: onApprovalChanged,
-      ),
-      const SizedBox(height: 8),
-      Text(
-        approval
-            ? '가입 요청을 관리자가 확인한 뒤에 들어올 수 있어요.'
-            : '초대 코드를 입력하면 바로 들어올 수 있어요.',
-        style: GroupDesign.caption,
-      ),
+      const Text('초대 코드를 입력하면 바로 들어올 수 있어요.', style: GroupDesign.caption),
     ],
   );
 }
@@ -123,6 +118,7 @@ class _ProfileSummary extends StatelessWidget {
   );
 }
 
+/* 승인제 가입 지원 시 선택 UI와 함께 복원합니다.
 class _JoinMethodSelector extends StatelessWidget {
   const _JoinMethodSelector({
     required this.approval,
@@ -183,3 +179,4 @@ class _JoinMethodSelector extends StatelessWidget {
     ),
   );
 }
+*/
