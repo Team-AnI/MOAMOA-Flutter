@@ -128,6 +128,30 @@ void main() {
           'location': '반포 한강공원',
         });
       });
+
+      test('화면이 고른 기기 시간대 일시도 UTC(Z) 문자열로 바꿔 보낸다', () async {
+        respond(
+          201,
+          _ok(
+            '{"scheduleId": 20, "title": "러닝", '
+            '"startAt": "2026-10-11T07:00:00+09:00"}',
+          ),
+        );
+        // 폼은 기기 시간대의 DateTime 을 넘깁니다. 시간대 없이 보내면 서버가 시각을 알 수 없습니다.
+        final localStartAt = DateTime(2026, 10, 11, 7);
+
+        await repository.createSchedule(
+          ScheduleCreateRequest(
+            meetingId: 1,
+            title: '러닝',
+            startAt: localStartAt,
+          ),
+        );
+
+        final sent = sentBody()['startAt'] as String;
+        expect(sent, endsWith('Z'));
+        expect(DateTime.parse(sent).isAtSameMomentAs(localStartAt), isTrue);
+      });
     });
 
     test('2-2 목록은 from·to 를 yyyy-MM-dd 로 보내고 schedules 를 일정으로 바꾼다', () async {
