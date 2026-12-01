@@ -6,7 +6,7 @@ import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 
-import '../../domain/auth_input_rules.dart';
+import '../auth_input_rules.dart';
 import '../auth_error.dart';
 import '../providers/auth_providers.dart';
 import '../viewmodels/withdrawal_state.dart';
@@ -223,12 +223,14 @@ class _WithdrawalConfirmDialogState
   void _close() => Navigator.of(context).pop();
 
   void _submit() {
-    final error = _passwordController.text.loginPasswordError;
+    final isValid = _passwordController.text.isValidLoginPassword;
     setState(() {
-      _emptyError = error;
+      _emptyError = isValid
+          ? null
+          : _passwordController.text.invalidLoginPasswordMessage;
       _submitted = true;
     });
-    if (error != null) return;
+    if (!isValid) return;
     ref
         .read(withdrawalProvider.notifier)
         .withdraw(password: _passwordController.text);
