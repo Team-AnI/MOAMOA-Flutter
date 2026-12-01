@@ -13,6 +13,12 @@ import 'package:moamoa/features/group/domain/entities/current_group.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 
+/// 세션의 로그인 API와 무관하게 로그인한 상태에서 재발급을 검증합니다.
+class _SignedInSession extends AuthSession {
+  @override
+  AuthSessionStatus build() => AuthSessionStatus.authenticated;
+}
+
 class _Tokens implements TokenStorage {
   Jwt? current = const Jwt(accessToken: 'access', refreshToken: 'refresh');
 
@@ -210,6 +216,7 @@ void main() {
             overrides: [
               apiBaseUrlProvider.overrideWithValue('https://example.test/api'),
               tokenStorageProvider.overrideWithValue(tokens),
+              authSessionProvider.overrideWith(_SignedInSession.new),
               // 재시도용 Dio도 어댑터로 격리하되 실제 공통 인터셉터를 사용합니다.
               dioProvider.overrideWith((ref) {
                 final base = ref.watch(apiBaseUrlProvider);
@@ -234,7 +241,6 @@ void main() {
             ],
           );
           addTearDown(container.dispose);
-          container.read(authSessionProvider.notifier).authenticate();
           final request = container.read(groupRepositoryProvider).getMyGroups();
           if (expired) {
             await expectLater(
