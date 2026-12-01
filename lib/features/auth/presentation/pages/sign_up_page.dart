@@ -6,7 +6,7 @@ import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 
-import '../../domain/auth_input_rules.dart';
+import '../auth_input_rules.dart';
 import '../auth_error.dart';
 import '../auth_terms.dart';
 import '../providers/auth_providers.dart';
@@ -42,31 +42,42 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
   /// 다음을 한 번 누른 뒤부터 입력 안내를 보여줍니다.
   bool _showErrors = false;
 
-  String? _shown(String? error) => _showErrors ? error : null;
+  /// 다음을 누른 뒤에만, 맞지 않은 입력의 [message] 를 보여줍니다.
+  String? _shown(bool isValid, String message) =>
+      _showErrors && !isValid ? message : null;
 
-  String? get _nameError => _shown(_nameController.text.invalidNameMessage);
+  String? get _nameError => _shown(
+    _nameController.text.isValidName,
+    _nameController.text.invalidNameMessage,
+  );
 
-  String? get _emailError => _shown(_emailController.text.invalidEmailMessage);
+  String? get _emailError => _shown(
+    _emailController.text.isValidEmail,
+    _emailController.text.invalidEmailMessage,
+  );
 
-  String? get _phoneError => _shown(_phoneController.text.invalidPhoneMessage);
+  String? get _phoneError => _shown(
+    _phoneController.text.isValidPhone,
+    _phoneController.text.invalidPhoneMessage,
+  );
 
-  String? get _passwordError =>
-      _shown(_passwordController.text.invalidPasswordMessage);
+  String? get _passwordError => _shown(
+    _passwordController.text.isValidPassword,
+    _passwordController.text.invalidPasswordMessage,
+  );
 
   bool get _isConfirmMatched =>
       _confirmController.text == _passwordController.text;
 
-  String? get _confirmError =>
-      _shown(_isConfirmMatched ? null : '비밀번호가 일치하지 않아요.');
+  String? get _confirmError => _shown(_isConfirmMatched, '비밀번호가 일치하지 않아요.');
 
-  String? get _termsError =>
-      _shown(_agreed ? null : '이용약관과 개인정보 처리방침에 동의해 주세요.');
+  String? get _termsError => _shown(_agreed, '이용약관과 개인정보 처리방침에 동의해 주세요.');
 
   bool get _hasInputError =>
-      _nameController.text.invalidNameMessage != null ||
-      _emailController.text.invalidEmailMessage != null ||
-      _phoneController.text.invalidPhoneMessage != null ||
-      _passwordController.text.invalidPasswordMessage != null ||
+      !_nameController.text.isValidName ||
+      !_emailController.text.isValidEmail ||
+      !_phoneController.text.isValidPhone ||
+      !_passwordController.text.isValidPassword ||
       !_isConfirmMatched ||
       !_agreed;
 
@@ -111,10 +122,10 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
     ref
         .read(signUpProvider.notifier)
         .signUp(
-          name: _nameController.text,
-          email: _emailController.text,
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
           password: _passwordController.text,
-          phone: _phoneController.text,
+          phone: _phoneController.text.trim(),
           agreedToTerms: _agreed,
         );
   }

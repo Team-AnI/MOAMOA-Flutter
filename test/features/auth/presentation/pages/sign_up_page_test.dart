@@ -139,6 +139,30 @@ void main() {
       expect(repository.signUps, isEmpty);
     });
 
+    testWidgets('이름·이메일·휴대폰의 앞뒤 공백은 빼고 비밀번호는 그대로 가입을 요청한다', (tester) async {
+      await openSignUp(tester);
+      await fill(
+        tester,
+        name: ' 이서연 ',
+        email: ' moa@example.com ',
+        phone: ' 010-1234-5678 ',
+      );
+      await agree(tester);
+
+      await submit(tester);
+      await tester.pumpAndSettle();
+
+      expect(repository.signUps, [
+        (
+          name: '이서연',
+          email: 'moa@example.com',
+          password: 'moamoa123',
+          phone: '010-1234-5678',
+          agreedToTerms: true,
+        ),
+      ]);
+    });
+
     testWidgets('이름을 비운 채 누르면 이름을 입력하라고 안내한다', (tester) async {
       await openSignUp(tester);
       await fill(tester, name: '');
