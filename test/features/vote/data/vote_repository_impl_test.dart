@@ -161,7 +161,7 @@ void main() {
       },
     );
 
-    test('참여 현황의 프로필 색을 받고, 없으면 기본 연파랑이다', () async {
+    test('참여 현황의 프로필 색을 변환하고, 없으면 기본 연파랑으로 채운다', () async {
       respond(200, '''
         {"success": true, "error": null,
          "data": {"memberCount": 2, "respondedCount": 1, "members": [

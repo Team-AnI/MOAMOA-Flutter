@@ -257,22 +257,25 @@ void main() {
         );
       });
 
-      test('목록 응답에 schedules 가 없으면 unknown 이다', () async {
-        respond(200, _ok('{}'));
+      test(
+        '목록 응답에 schedules 가 없으면 unknown 코드의 ApiException 예외가 발생한다',
+        () async {
+          respond(200, _ok('{}'));
 
-        await expectLater(
-          repository.getSchedules(
-            ScheduleListRequest(
-              meetingId: 1,
-              startDate: DateTime(2026, 10),
-              endDate: DateTime(2026, 10, 31),
+          await expectLater(
+            repository.getSchedules(
+              ScheduleListRequest(
+                meetingId: 1,
+                startDate: DateTime(2026, 10),
+                endDate: DateTime(2026, 10, 31),
+              ),
             ),
-          ),
-          throwsA(const ApiException(code: ApiErrorCode.unknown)),
-        );
-      });
+            throwsA(const ApiException(code: ApiErrorCode.unknown)),
+          );
+        },
+      );
 
-      test('알 수 없는 일정 상태가 오면 unknown 이다', () async {
+      test('알 수 없는 일정 상태가 오면 unknown 코드의 ApiException 예외가 발생한다', () async {
         respond(
           200,
           _ok(_scheduleJson.replaceFirst('"SCHEDULED"', '"POSTPONED"')),
