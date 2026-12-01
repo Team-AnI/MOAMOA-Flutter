@@ -117,13 +117,13 @@ void main() {
     });
   });
   group(UpdateMyProfile, () {
-    test('이름·휴대폰은 앞뒤 공백을 빼고 프로필 편집을 요청한다', () async {
+    test('입력한 이름·휴대폰·프로필 색으로 프로필 편집을 요청한다', () async {
       final updateMyProfile = UpdateMyProfileImpl(authRepository: repository);
 
       await updateMyProfile(
         const UpdateMyProfileParams(
-          name: ' 이서연 ',
-          phone: ' 010-1234-5678 ',
+          name: '이서연',
+          phone: '010-1234-5678',
           color: ProfileColor.gray,
         ),
       );
@@ -139,34 +139,12 @@ void main() {
       await updateMyProfile(
         const UpdateMyProfileParams(
           name: '이서연',
-          phone: ' ',
+          phone: '',
           color: ProfileColor.gray,
         ),
       );
 
       expect(repository.profileUpdates.single.phone, isNull);
-    });
-
-    test('이름이 비었으면 validation 예외가 발생한다', () async {
-      final updateMyProfile = UpdateMyProfileImpl(authRepository: repository);
-
-      await expectLater(
-        updateMyProfile(
-          const UpdateMyProfileParams(
-            name: ' ',
-            phone: '',
-            color: ProfileColor.gray,
-          ),
-        ),
-        throwsA(
-          isA<ApiException>().having(
-            (e) => e.code,
-            'code',
-            ApiErrorCode.validation,
-          ),
-        ),
-      );
-      expect(repository.profileUpdates, isEmpty);
     });
   });
 }

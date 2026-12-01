@@ -84,6 +84,18 @@ void main() {
       ]);
     });
 
+    testWidgets('이름과 휴대폰의 앞뒤 공백은 빼고 저장을 요청한다', (tester) async {
+      await openEdit(tester);
+      await tester.enterText(field(0), ' 김서연 ');
+      await tester.enterText(field(1), ' 010-9999-8888 ');
+
+      await save(tester);
+
+      expect(repository.profileUpdates, [
+        (name: '김서연', phone: '010-9999-8888', color: ProfileColor.lightBlue),
+      ]);
+    });
+
     testWidgets('저장하면 내 계정 화면으로 돌아가 바뀐 이름을 보여준다', (tester) async {
       await openEdit(tester);
       await tester.enterText(field(0), '김서연');
