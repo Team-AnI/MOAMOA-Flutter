@@ -22,10 +22,18 @@ class NoticeListViewModel extends AsyncNotifier<NoticeListState> {
   Future<NoticeListState> build() => _fetchFirstPage();
 
   /// 당겨서 새로고침. 새로 불러오는 동안 기존 목록을 그대로 보여줍니다.
+  ///
+  /// 목록을 다시 만들어(`invalidateSelf`) 불러오기 시작할 때 로딩 중으로 바꿉니다. 읽음 현황([noticeReadsProvider])이
+  /// 목록을 새로 불러오기 시작한 것을 알아야, 그 전에 보낸 읽음 요청의 늦은 응답이 새 목록의 읽은 수를 옛 값으로
+  /// 덮지 않기 때문입니다. 불러오지 못하면 오류는 목록의 상태로 보여주고 여기서는 던지지 않습니다.
   Future<void> refresh() async {
-    final result = await AsyncValue.guard(_fetchFirstPage);
     if (!ref.mounted) return;
-    state = result;
+    ref.invalidateSelf();
+    try {
+      await future;
+    } catch (_) {
+      // 실패는 목록의 오류 상태로 화면에 안내합니다.
+    }
   }
 
   /// 목록에서 [noticeId] 공지의 "읽음 N/M" 만 바꿉니다. 목록에 없으면 그대로 둡니다.
