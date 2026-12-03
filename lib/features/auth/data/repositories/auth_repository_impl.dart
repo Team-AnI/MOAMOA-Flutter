@@ -103,7 +103,8 @@ class AuthRepositoryImpl implements AuthRepository {
       for (var attempt = 0; attempt < 2; attempt++) {
         if (!isSameSession()) return;
         final sent = await _tokenStorage.read();
-        if (sent == null) return;
+        // 토큰을 읽는 사이에 다른 계정으로 로그인했으면, 읽은 토큰은 그 계정의 것이라 보내지 않습니다.
+        if (sent == null || !isSameSession()) return;
         try {
           await _guard(
             () => _authRemoteDataSource.logout(

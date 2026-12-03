@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -74,6 +75,36 @@ class _SwitchingAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+/// [readGate] 가 있으면 토큰 읽기를 그 gate 가 열릴 때까지 붙잡아 두는 토큰 저장소
+class _SlowReadStorage implements TokenStorage {
+  _SlowReadStorage(this._inner);
+
+  final TokenStorage _inner;
+  Completer<void>? readGate;
+
+  @override
+  Future<Jwt?> read() async {
+    await readGate?.future;
+    return _inner.read();
+  }
+
+  @override
+  Future<void> save(Jwt tokens) => _inner.save(tokens);
+
+  @override
+  Future<void> clear() => _inner.clear();
+
+  @override
+  Future<bool> saveIfUnchanged({
+    required String refreshToken,
+    required Jwt tokens,
+  }) => _inner.saveIfUnchanged(refreshToken: refreshToken, tokens: tokens);
+
+  @override
+  Future<bool> clearIfUnchanged({required String refreshToken}) =>
+      _inner.clearIfUnchanged(refreshToken: refreshToken);
 }
 
 class _RotatingAdapter implements HttpClientAdapter {
@@ -503,6 +534,33 @@ void main() {
       expect(switching.logoutBodies, [
         {'refreshToken': 'refresh-a'},
       ]);
+    });
+
+    test('토큰을 읽는 사이 다른 계정으로 로그인했으면 그 계정의 토큰은 서버로 보내지 않는다', () async {
+      await storage.save(
+        const Jwt(accessToken: 'access-a', refreshToken: 'refresh-a'),
+      );
+      final slowStorage = _SlowReadStorage(storage)
+        ..readGate = Completer<void>();
+      adapter = _StubAdapter(200, _ok);
+      final repository = AuthRepositoryImpl(
+        authRemoteDataSource: AuthRemoteDataSourceImpl(
+          dio: Dio()..httpClientAdapter = adapter,
+        ),
+        tokenStorage: slowStorage,
+      );
+      var sameSession = true;
+
+      final logout = repository.logout(isSameSession: () => sameSession);
+      // A 의 토큰을 읽는 중에 B 가 로그인합니다.
+      await storage.save(
+        const Jwt(accessToken: 'access-b', refreshToken: 'refresh-b'),
+      );
+      sameSession = false;
+      slowStorage.readGate!.complete();
+      await logout;
+
+      expect(adapter.requests, isEmpty);
     });
 
     test('저장된 토큰이 없으면 로그아웃을 요청하지 않는다', () async {
