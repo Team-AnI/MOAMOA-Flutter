@@ -11,6 +11,7 @@ class GroupTabBar extends StatelessWidget {
     top: false,
     child: Container(
       height: 64,
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: GroupDesign.fill)),
@@ -18,9 +19,9 @@ class GroupTabBar extends StatelessWidget {
       child: Row(
         children: [
           for (final tab in const [
-            (name: '모임', icon: 'groups', active: true),
+            (name: '모임', icon: 'app_groups', active: true),
             (name: '캘린더', icon: 'list_calendar', active: false),
-            (name: '내 계정', icon: 'user', active: false),
+            (name: '내 계정', icon: 'home_user', active: false),
           ])
             Expanded(
               child: Semantics(
@@ -29,14 +30,11 @@ class GroupTabBar extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    GroupIcon(tab.icon, size: 24),
+                    SizedBox.square(dimension: 24, child: GroupIcon(tab.icon)),
                     const SizedBox(height: 3),
                     Text(
                       tab.name,
-                      style: TextStyle(
-                        fontFamily: 'Pretendard',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                      style: GroupDesign.tab.copyWith(
                         color: tab.active ? GroupDesign.ink : GroupDesign.muted,
                       ),
                     ),
