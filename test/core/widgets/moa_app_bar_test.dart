@@ -102,4 +102,29 @@ void main() {
     expect(find.text('상세'), findsNothing);
     expect(find.text('이동'), findsOneWidget);
   });
+
+  group('MoaAppBar 왼쪽 버튼 동작', () {
+    testWidgets('backEnabled 가 false 이면 왼쪽 버튼을 누를 수 없다', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(home: Scaffold(appBar: MoaAppBar(backEnabled: false))),
+      );
+
+      final button = tester.widget<IconButton>(find.byType(IconButton));
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('onBack 을 주면 이전 화면으로 가는 대신 onBack 을 부른다', (tester) async {
+      var backCount = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(appBar: MoaAppBar(onBack: () => backCount++)),
+        ),
+      );
+
+      await tester.tap(find.byType(IconButton));
+      await tester.pump();
+
+      expect(backCount, 1);
+    });
+  });
 }
