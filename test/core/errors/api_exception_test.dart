@@ -63,6 +63,25 @@ void main() {
       expect(withoutDetails.userMessage, '시작 일시는 현재 시각 이후여야 합니다.');
     });
 
+    test('검증 실패 이유가 비어 있으면 건너뛰고, 모두 비어 있으면 서버 문구를 보여준다', () {
+      const withBlankFirst = ApiException(
+        code: ApiErrorCode.validation,
+        message: '요청값 검증에 실패했습니다.',
+        details: [
+          ApiFieldError(field: 'title', reason: ''),
+          ApiFieldError(field: 'startAt', reason: '시작 일시는 필수입니다.'),
+        ],
+      );
+      const allBlank = ApiException(
+        code: ApiErrorCode.validation,
+        message: '요청값 검증에 실패했습니다.',
+        details: [ApiFieldError(field: 'title', reason: ' ')],
+      );
+
+      expect(withBlankFirst.userMessage, '시작 일시는 필수입니다.');
+      expect(allBlank.userMessage, '요청값 검증에 실패했습니다.');
+    });
+
     test('항목 이름으로 검증 실패 이유를 찾는다', () {
       const exception = ApiException(
         code: ApiErrorCode.validation,

@@ -38,12 +38,14 @@ abstract class ApiFieldError with _$ApiFieldError {
 /// 화면에 보여줄 안내 문구 (통신규약 5장 "사용자 문구")
 extension ApiExceptionMessageX on ApiException {
   /// - 앱·서버 구현 오류로만 생기는 코드(JSON 파싱, 필수 값 누락, 405, 415, 500)는 서버 문구 대신 공통 문구
-  /// - 검증 실패는 첫 항목의 이유, 항목이 없으면 서버 문구
+  /// - 검증 실패는 비어 있지 않은 첫 항목의 이유, 그런 항목이 없으면 서버 문구
   /// - 그 밖에는 서버 문구, 없으면 코드별 기본 문구
   String get userMessage {
     if (code.usesCommonMessage) return code.defaultMessage;
-    if (code == ApiErrorCode.validation && details.isNotEmpty) {
-      return details.first.reason;
+    if (code == ApiErrorCode.validation) {
+      for (final detail in details) {
+        if (detail.reason.trim().isNotEmpty) return detail.reason;
+      }
     }
     return message ?? code.defaultMessage;
   }
