@@ -17,6 +17,10 @@ class FakeSettlementRepository implements SettlementRepository {
   Future<PaymentAction> Function(int, int)? onSubmit;
   Future<PaymentAction> Function(int, int, int)? onApprove;
   Future<PaymentAction> Function(int, int, int, String?)? onReject;
+  Future<List<RegularDue>> Function(int)? onListRegularDues;
+  Future<CreatedRegularDue> Function(int, RegularDueInput)? onCreateRegularDue;
+  Future<bool?> Function(int, int, RegularDueUpdate)? onUpdateRegularDue;
+  Future<void> Function(int, int)? onDeleteRegularDue;
 
   @override
   Future<int> createSettlement(CreateSettlementInput input) =>
@@ -57,24 +61,30 @@ class FakeSettlementRepository implements SettlementRepository {
 
   @override
   Future<List<RegularDue>> getRegularDues(int meetingId) =>
-      throw UnimplementedError('getRegularDues');
+      onListRegularDues?.call(meetingId) ??
+      (throw UnimplementedError('getRegularDues'));
 
   @override
   Future<CreatedRegularDue> createRegularDue(
     int meetingId,
     RegularDueInput input,
-  ) => throw UnimplementedError('createRegularDue');
+  ) =>
+      onCreateRegularDue?.call(meetingId, input) ??
+      (throw UnimplementedError('createRegularDue'));
 
   @override
   Future<bool?> updateRegularDue(
     int meetingId,
     int regularDuesId,
     RegularDueUpdate changes,
-  ) => throw UnimplementedError('updateRegularDue');
+  ) =>
+      onUpdateRegularDue?.call(meetingId, regularDuesId, changes) ??
+      (throw UnimplementedError('updateRegularDue'));
 
   @override
   Future<void> deleteRegularDue(int meetingId, int regularDuesId) =>
-      throw UnimplementedError('deleteRegularDue');
+      onDeleteRegularDue?.call(meetingId, regularDuesId) ??
+      (throw UnimplementedError('deleteRegularDue'));
 
   @override
   Future<void> updateSettlement(
