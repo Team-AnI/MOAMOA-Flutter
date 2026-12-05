@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../models/confirm_schedule_request.dart';
 import '../models/create_vote_request.dart';
 import '../models/fetch_vote_request.dart';
 import '../models/fetch_vote_responses_request.dart';
@@ -49,6 +50,14 @@ class VoteRemoteDataSourceImpl implements VoteRemoteDataSource {
       '/v1/meetings/${request.meetingId}/schedules/${request.scheduleId}/vote-responses',
     );
     return VoteResponsesModel.fromJson(_data(response));
+  }
+
+  @override
+  Future<void> confirmSchedule(ConfirmScheduleRequest request) async {
+    await _dio.post<Map<String, dynamic>>(
+      '/v1/meetings/${request.meetingId}/schedules/${request.scheduleId}/confirmation',
+      data: request.toJson(),
+    );
   }
 
   /// 공통 응답 { success, data, error, timestamp } 에서 data 를 꺼냅니다.
