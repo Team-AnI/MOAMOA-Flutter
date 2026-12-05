@@ -4,10 +4,15 @@ import '../../../../core/errors/api_error_code.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/network/auth_session.dart';
 import '../../../group/presentation/providers/group_providers.dart';
+import '../../domain/entities/settlement_edit_input.dart';
+import '../../domain/entities/settlement_type.dart';
 import '../../domain/usecases/approve_payment.dart';
+import '../../domain/usecases/cancel_settlement.dart';
 import '../../domain/usecases/create_settlement.dart';
+import '../../domain/usecases/refund_payment.dart';
 import '../../domain/usecases/reject_payment.dart';
 import '../../domain/usecases/submit_payment.dart';
+import '../../domain/usecases/update_settlement.dart';
 import '../providers/settlement_providers.dart';
 import '../settlement_detail_request.dart';
 import 'settlement_action.dart';
@@ -77,6 +82,49 @@ class SettlementActionsViewModel extends Notifier<SettlementActionState> {
         ),
         settlementId: settlementId,
       );
+
+  Future<void> update(
+    int id,
+    SettlementEditInput changes, {
+    required int memberCount,
+    required int currentTotalAmount,
+    required SettlementType settlementType,
+  }) => _run(
+    SettlementAction.update,
+    () => ref.read(updateSettlementProvider)(
+      UpdateSettlementParams(
+        meetingId: meetingId,
+        settlementId: id,
+        changes: changes,
+        memberCount: memberCount,
+        currentTotalAmount: currentTotalAmount,
+        settlementType: settlementType,
+      ),
+    ),
+    settlementId: id,
+  );
+  Future<void> cancel(int id, {String? reason}) => _run(
+    SettlementAction.cancel,
+    () => ref.read(cancelSettlementProvider)(
+      CancelSettlementParams(
+        meetingId: meetingId,
+        settlementId: id,
+        reason: reason,
+      ),
+    ),
+    settlementId: id,
+  );
+  Future<void> refund(int id, int paymentId) => _run(
+    SettlementAction.refund,
+    () => ref.read(refundPaymentProvider)(
+      RefundPaymentParams(
+        meetingId: meetingId,
+        settlementId: id,
+        paymentId: paymentId,
+      ),
+    ),
+    settlementId: id,
+  );
 
   void _refresh(int? settlementId) {
     ref.invalidate(settlementListProvider(meetingId));
