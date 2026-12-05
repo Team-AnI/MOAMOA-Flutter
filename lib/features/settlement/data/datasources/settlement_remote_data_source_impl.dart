@@ -1,0 +1,40 @@
+import 'package:dio/dio.dart';
+
+import '../models/settlement_create_model.dart';
+import '../models/settlement_create_request.dart';
+import '../models/settlement_response_model.dart';
+
+import 'settlement_remote_data_source.dart';
+
+class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
+  const SettlementRemoteDataSourceImpl({required Dio dio}) : _dio = dio;
+  final Dio _dio;
+  @override
+  Future<SettlementResponseModel<SettlementCreateModel>> createSettlement(
+    SettlementCreateRequest request,
+  ) => _request(
+    'POST',
+    '/v1/meetings/${request.meetingId}/settlements',
+    SettlementCreateModel.fromJson,
+    body: request.toJson(),
+  );
+
+  Future<SettlementResponseModel<T>> _request<T>(
+    String method,
+    String path,
+    T Function(Map<String, dynamic>) decode, {
+    Map<String, dynamic>? body,
+  }) async {
+    final response = await _dio.request<Map<String, dynamic>>(
+      path,
+      data: body,
+      options: Options(method: method, contentType: Headers.jsonContentType),
+    );
+    final json = response.data;
+    if (json == null) throw const FormatException('Empty settlement response');
+    return SettlementResponseModel<T>.fromJson(
+      json,
+      (value) => decode(value as Map<String, dynamic>),
+    );
+  }
+}
