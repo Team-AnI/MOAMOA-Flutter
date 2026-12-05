@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../models/create_schedule_request.dart';
+import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
 import 'schedule_remote_data_source.dart';
@@ -37,6 +38,14 @@ class ScheduleRemoteDataSourceImpl implements ScheduleRemoteDataSource {
       for (final schedule in schedules)
         ScheduleModel.fromJson(schedule as Map<String, dynamic>),
     ];
+  }
+
+  @override
+  Future<ScheduleModel> fetchSchedule(FetchScheduleRequest request) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '${_schedulesPath(request.meetingId)}/${request.scheduleId}',
+    );
+    return ScheduleModel.fromJson(_data(response));
   }
 
   /// 공통 응답 { success, data, error, timestamp } 에서 data 를 꺼냅니다.

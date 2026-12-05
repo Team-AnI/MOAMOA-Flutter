@@ -1,4 +1,5 @@
 import '../models/create_schedule_request.dart';
+import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
 
@@ -9,4 +10,7 @@ abstract interface class ScheduleRemoteDataSource {
 
   /// GET /v1/meetings/{meetingId}/schedules?from=&to=. 목록 응답에는 description 이 없습니다.
   Future<List<ScheduleModel>> fetchSchedules(FetchSchedulesRequest request);
+
+  /// GET /v1/meetings/{meetingId}/schedules/{scheduleId}
+  Future<ScheduleModel> fetchSchedule(FetchScheduleRequest request);
 }

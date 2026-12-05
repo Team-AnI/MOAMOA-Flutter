@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source_impl.dart';
 import 'package:moamoa/features/schedule/data/models/create_schedule_request.dart';
+import 'package:moamoa/features/schedule/data/models/fetch_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedules_request.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
@@ -172,6 +173,42 @@ void main() {
       );
 
       expect(await dataSource.fetchSchedules(listRequest), isEmpty);
+    });
+  });
+
+  group('2-3 일정 상세 조회', () {
+    const detailRequest = FetchScheduleRequest(meetingId: 1, scheduleId: 20);
+
+    test('일정 경로를 GET 하고, 설명까지 담긴 일정을 돌려준다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 20, "title": "10월 정기 러닝",
+                  "description": "반포 한강공원 집합",
+                  "startAt": "2026-10-11T07:00:00+09:00",
+                  "endAt": "2026-10-11T09:00:00+09:00",
+                  "location": "반포 한강공원", "status": "CONFIRMED"}}
+      ''');
+
+      final schedule = await dataSource.fetchSchedule(detailRequest);
+
+      expect(adapter.request!.method, 'GET');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/20');
+      expect(schedule.id, 20);
+      expect(schedule.description, '반포 한강공원 집합');
+      expect(
+        schedule.endAt!.isAtSameMomentAs(DateTime.utc(2026, 10, 11)),
+        isTrue,
+      );
+      expect(schedule.status, 'CONFIRMED');
+    });
+
+    test('응답에 data 가 없으면 DioException 을 던진다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await expectLater(
+        dataSource.fetchSchedule(detailRequest),
+        throwsA(isA<DioException>()),
+      );
     });
   });
 }
