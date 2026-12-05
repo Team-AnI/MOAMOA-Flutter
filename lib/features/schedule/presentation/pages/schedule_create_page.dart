@@ -34,8 +34,11 @@ class _ScheduleCreatePageState extends ConsumerState<ScheduleCreatePage> {
     if (next == ScheduleCreateStatus.success) {
       context.pop();
     } else if (next == ScheduleCreateStatus.failure) {
+      final message = ref
+          .read(scheduleCreateProvider(widget.meetingId))
+          .errorMessage;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('일정을 만들지 못했어요')));
+          .showSnackBar(SnackBar(content: Text(message ?? '일정을 만들지 못했어요')));
     }
   }
 

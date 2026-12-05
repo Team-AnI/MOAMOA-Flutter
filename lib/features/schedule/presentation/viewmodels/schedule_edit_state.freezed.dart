@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ScheduleEditState {
 
- ScheduleEditStatus get status; String? get title; String? get description; DateTime? get startAt; DateTime? get endAt; String? get location;
+ ScheduleEditStatus get status; String? get title; String? get description; DateTime? get startAt; DateTime? get endAt; String? get location;/// [status] 가 failure 일 때 서버가 보낸 안내 문구입니다. 없으면 화면 기본 문구를 씁니다.
+ String? get errorMessage;
 /// Create a copy of ScheduleEditState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +27,16 @@ $ScheduleEditStateCopyWith<ScheduleEditState> get copyWith => _$ScheduleEditStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleEditState&&(identical(other.status, status) || other.status == status)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.endAt, endAt) || other.endAt == endAt)&&(identical(other.location, location) || other.location == location));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleEditState&&(identical(other.status, status) || other.status == status)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.endAt, endAt) || other.endAt == endAt)&&(identical(other.location, location) || other.location == location)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,title,description,startAt,endAt,location);
+int get hashCode => Object.hash(runtimeType,status,title,description,startAt,endAt,location,errorMessage);
 
 @override
 String toString() {
-  return 'ScheduleEditState(status: $status, title: $title, description: $description, startAt: $startAt, endAt: $endAt, location: $location)';
+  return 'ScheduleEditState(status: $status, title: $title, description: $description, startAt: $startAt, endAt: $endAt, location: $location, errorMessage: $errorMessage)';
 }
 
 
@@ -46,7 +47,7 @@ abstract mixin class $ScheduleEditStateCopyWith<$Res>  {
   factory $ScheduleEditStateCopyWith(ScheduleEditState value, $Res Function(ScheduleEditState) _then) = _$ScheduleEditStateCopyWithImpl;
 @useResult
 $Res call({
- ScheduleEditStatus status, String? title, String? description, DateTime? startAt, DateTime? endAt, String? location
+ ScheduleEditStatus status, String? title, String? description, DateTime? startAt, DateTime? endAt, String? location, String? errorMessage
 });
 
 
@@ -63,7 +64,7 @@ class _$ScheduleEditStateCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleEditState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? title = freezed,Object? description = freezed,Object? startAt = freezed,Object? endAt = freezed,Object? location = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? title = freezed,Object? description = freezed,Object? startAt = freezed,Object? endAt = freezed,Object? location = freezed,Object? errorMessage = freezed,}) {
   return _then(ScheduleEditState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ScheduleEditStatus,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -71,6 +72,7 @@ as String?,description: freezed == description ? _self.description : description
 as String?,startAt: freezed == startAt ? _self.startAt : startAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,endAt: freezed == endAt ? _self.endAt : endAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
+as String?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -156,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScheduleEditStatus status,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScheduleEditStatus status,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScheduleEditState() when $default != null:
-return $default(_that.status,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
+return $default(_that.status,_that.title,_that.description,_that.startAt,_that.endAt,_that.location,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -177,10 +179,10 @@ return $default(_that.status,_that.title,_that.description,_that.startAt,_that.e
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScheduleEditStatus status,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScheduleEditStatus status,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleEditState():
-return $default(_that.status,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
+return $default(_that.status,_that.title,_that.description,_that.startAt,_that.endAt,_that.location,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +199,10 @@ return $default(_that.status,_that.title,_that.description,_that.startAt,_that.e
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScheduleEditStatus status,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScheduleEditStatus status,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleEditState() when $default != null:
-return $default(_that.status,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
+return $default(_that.status,_that.title,_that.description,_that.startAt,_that.endAt,_that.location,_that.errorMessage);case _:
   return null;
 
 }
@@ -212,7 +214,7 @@ return $default(_that.status,_that.title,_that.description,_that.startAt,_that.e
 
 
 class _ScheduleEditState implements ScheduleEditState {
-  const _ScheduleEditState({this.status = ScheduleEditStatus.initial, this.title, this.description, this.startAt, this.endAt, this.location});
+  const _ScheduleEditState({this.status = ScheduleEditStatus.initial, this.title, this.description, this.startAt, this.endAt, this.location, this.errorMessage});
   
 
 @override@JsonKey() final  ScheduleEditStatus status;
@@ -221,6 +223,8 @@ class _ScheduleEditState implements ScheduleEditState {
 @override final  DateTime? startAt;
 @override final  DateTime? endAt;
 @override final  String? location;
+/// [status] 가 failure 일 때 서버가 보낸 안내 문구입니다. 없으면 화면 기본 문구를 씁니다.
+@override final  String? errorMessage;
 
 /// Create a copy of ScheduleEditState
 /// with the given fields replaced by the non-null parameter values.
@@ -232,16 +236,16 @@ _$ScheduleEditStateCopyWith<_ScheduleEditState> get copyWith => __$ScheduleEditS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleEditState&&(identical(other.status, status) || other.status == status)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.endAt, endAt) || other.endAt == endAt)&&(identical(other.location, location) || other.location == location));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleEditState&&(identical(other.status, status) || other.status == status)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.endAt, endAt) || other.endAt == endAt)&&(identical(other.location, location) || other.location == location)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,title,description,startAt,endAt,location);
+int get hashCode => Object.hash(runtimeType,status,title,description,startAt,endAt,location,errorMessage);
 
 @override
 String toString() {
-  return 'ScheduleEditState(status: $status, title: $title, description: $description, startAt: $startAt, endAt: $endAt, location: $location)';
+  return 'ScheduleEditState(status: $status, title: $title, description: $description, startAt: $startAt, endAt: $endAt, location: $location, errorMessage: $errorMessage)';
 }
 
 
@@ -252,7 +256,7 @@ abstract mixin class _$ScheduleEditStateCopyWith<$Res> implements $ScheduleEditS
   factory _$ScheduleEditStateCopyWith(_ScheduleEditState value, $Res Function(_ScheduleEditState) _then) = __$ScheduleEditStateCopyWithImpl;
 @override @useResult
 $Res call({
- ScheduleEditStatus status, String? title, String? description, DateTime? startAt, DateTime? endAt, String? location
+ ScheduleEditStatus status, String? title, String? description, DateTime? startAt, DateTime? endAt, String? location, String? errorMessage
 });
 
 
@@ -269,7 +273,7 @@ class __$ScheduleEditStateCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleEditState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? title = freezed,Object? description = freezed,Object? startAt = freezed,Object? endAt = freezed,Object? location = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? title = freezed,Object? description = freezed,Object? startAt = freezed,Object? endAt = freezed,Object? location = freezed,Object? errorMessage = freezed,}) {
   return _then(_ScheduleEditState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ScheduleEditStatus,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -277,6 +281,7 @@ as String?,description: freezed == description ? _self.description : description
 as String?,startAt: freezed == startAt ? _self.startAt : startAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,endAt: freezed == endAt ? _self.endAt : endAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
+as String?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
