@@ -4,6 +4,7 @@ import 'package:moamoa/features/schedule/domain/repositories/schedule_repository
 
 /// UpdateSchedule 전용 파라미터입니다.
 /// 바뀐 필드만 값이 있고, null 인 필드는 바꾸지 않습니다.
+/// 설명·장소는 `''` 이면 비우고, 종료 일시는 [clearEndAt] 이 true 이면 비웁니다.
 final class UpdateScheduleParams extends Params {
   const UpdateScheduleParams({
     required this.meetingId,
@@ -13,6 +14,7 @@ final class UpdateScheduleParams extends Params {
     this.startAt,
     this.endAt,
     this.location,
+    this.clearEndAt = false,
   });
 
   final int meetingId;
@@ -22,6 +24,7 @@ final class UpdateScheduleParams extends Params {
   final DateTime? startAt;
   final DateTime? endAt;
   final String? location;
+  final bool clearEndAt;
 
   @override
   List<Object?> get props => [
@@ -32,6 +35,7 @@ final class UpdateScheduleParams extends Params {
     startAt,
     endAt,
     location,
+    clearEndAt,
   ];
 }
 
@@ -57,6 +61,7 @@ final class UpdateScheduleImpl implements UpdateSchedule {
         startAt: params.startAt,
         endAt: params.endAt,
         location: params.location,
+        clearEndAt: params.clearEndAt,
       ),
     );
   }
