@@ -68,28 +68,31 @@ void main() {
         );
       });
     }
-    for (final entry in <bool?, CurrentSettlementApplication>{
-      true: CurrentSettlementApplication.applied,
-      false: CurrentSettlementApplication.notApplied,
-      null: CurrentSettlementApplication.unknown,
-    }.entries) {
-      test('서버 반영 응답 ${entry.key} 을 ${entry.value.name} 상태로 유지한다', () async {
-        repo.onUpdateRegularDue = (_, _, _) async => entry.key;
-        container.listen(regularDueActionsProvider(7), (_, _) {});
-        await container
-            .read(regularDueActionsProvider(7).notifier)
-            .update(
-              9,
-              const RegularDueUpdate(
-                amount: 20000,
-                applyToCurrentSettlement: true,
-              ),
-            );
-        expect(
-          container.read(regularDueActionsProvider(7)).application,
-          entry.value,
-        );
-      });
+    for (final application in [
+      CurrentSettlementApplication.applied,
+      CurrentSettlementApplication.notApplied,
+      CurrentSettlementApplication.unknown,
+    ]) {
+      test(
+        'Repository 반영 결과 ${application.name} 을 ${application.name} 상태로 유지한다',
+        () async {
+          repo.onUpdateRegularDue = (_, _, _) async => application;
+          container.listen(regularDueActionsProvider(7), (_, _) {});
+          await container
+              .read(regularDueActionsProvider(7).notifier)
+              .update(
+                9,
+                const RegularDueUpdate(
+                  amount: 20000,
+                  applyToCurrentSettlement: true,
+                ),
+              );
+          expect(
+            container.read(regularDueActionsProvider(7)).application,
+            application,
+          );
+        },
+      );
     }
     test('중복 등록은 처리 중 한 번만 실행한다', () async {
       final response = Completer<CreatedRegularDue>();

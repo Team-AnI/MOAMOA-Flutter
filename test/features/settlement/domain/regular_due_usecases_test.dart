@@ -103,39 +103,43 @@ void main() {
     });
   });
   group(UpdateRegularDue, () {
-    for (final entry in <bool?, CurrentSettlementApplication>{
-      true: CurrentSettlementApplication.applied,
-      false: CurrentSettlementApplication.notApplied,
-      null: CurrentSettlementApplication.unknown,
-    }.entries) {
-      test('이번 회차 반영 응답 ${entry.key}을 ${entry.value.name}으로 해석한다', () async {
-        repo.onUpdateRegularDue = (meeting, id, changes) async {
-          expect((meeting, id), (7, 9));
-          expect(changes.title, '변경 회비');
-          expect(changes.postNotice, isFalse);
-          expect(changes.dueDays, 0);
-          expect(changes.amount, isNull);
-          return entry.key;
-        };
-        expect(
-          await UpdateRegularDueImpl(settlementRepository: repo)(
-            const UpdateRegularDueParams(
-              meetingId: 7,
-              regularDuesId: 9,
-              changes: RegularDueUpdate(
-                title: ' 변경 회비 ',
-                postNotice: false,
-                dueDays: 0,
-                applyToCurrentSettlement: true,
+    for (final application in [
+      CurrentSettlementApplication.applied,
+      CurrentSettlementApplication.notApplied,
+      CurrentSettlementApplication.unknown,
+    ]) {
+      test(
+        'Repository 반영 결과 ${application.name}을 ${application.name}으로 해석한다',
+        () async {
+          repo.onUpdateRegularDue = (meeting, id, changes) async {
+            expect((meeting, id), (7, 9));
+            expect(changes.title, '변경 회비');
+            expect(changes.postNotice, isFalse);
+            expect(changes.dueDays, 0);
+            expect(changes.amount, isNull);
+            return application;
+          };
+          expect(
+            await UpdateRegularDueImpl(settlementRepository: repo)(
+              const UpdateRegularDueParams(
+                meetingId: 7,
+                regularDuesId: 9,
+                changes: RegularDueUpdate(
+                  title: ' 변경 회비 ',
+                  postNotice: false,
+                  dueDays: 0,
+                  applyToCurrentSettlement: true,
+                ),
               ),
             ),
-          ),
-          entry.value,
-        );
-      });
+            application,
+          );
+        },
+      );
     }
     test('이번 회차 반영을 요청하지 않으면 notRequested로 구분한다', () async {
-      repo.onUpdateRegularDue = (_, _, _) async => null;
+      repo.onUpdateRegularDue = (_, _, _) async =>
+          CurrentSettlementApplication.notRequested;
       expect(
         await UpdateRegularDueImpl(settlementRepository: repo)(
           const UpdateRegularDueParams(

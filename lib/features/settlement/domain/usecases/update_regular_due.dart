@@ -42,22 +42,15 @@ final class UpdateRegularDueImpl implements UpdateRegularDue {
       accountHolder: v.accountHolder,
     );
     final result = await _settlementRepository.updateRegularDue(
-      params.meetingId,
-      params.regularDuesId,
-      v.copyWith(
+      meetingId: params.meetingId,
+      regularDuesId: params.regularDuesId,
+      changes: v.copyWith(
         title: v.title?.trim(),
         bankName: v.bankName?.trim(),
         accountNumber: v.accountNumber?.trim(),
         accountHolder: v.accountHolder?.trim(),
       ),
     );
-    if (!v.applyToCurrentSettlement) {
-      return CurrentSettlementApplication.notRequested;
-    }
-    return switch (result) {
-      true => CurrentSettlementApplication.applied,
-      false => CurrentSettlementApplication.notApplied,
-      null => CurrentSettlementApplication.unknown,
-    };
+    return result;
   }
 }

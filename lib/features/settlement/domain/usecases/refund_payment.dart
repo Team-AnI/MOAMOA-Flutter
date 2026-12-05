@@ -23,9 +23,9 @@ final class RefundPaymentImpl implements RefundPayment {
   @override
   Future<void> call(RefundPaymentParams params) async {
     return _settlementRepository.refundPayment(
-      params.meetingId,
-      params.settlementId,
-      params.paymentId,
+      meetingId: params.meetingId,
+      settlementId: params.settlementId,
+      paymentId: params.paymentId,
     );
   }
 }
