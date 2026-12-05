@@ -6,6 +6,7 @@ import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_s
 import 'package:moamoa/features/schedule/data/models/create_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedules_request.dart';
+import 'package:moamoa/features/schedule/data/models/update_schedule_request.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
@@ -209,6 +210,24 @@ void main() {
         dataSource.fetchSchedule(detailRequest),
         throwsA(isA<DioException>()),
       );
+    });
+  });
+
+  group('2-4 일정 수정', () {
+    test('일정 경로로 받은 본문을 그대로 PATCH 한다 (null 은 값 비우기)', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await dataSource.updateSchedule(
+        const UpdateScheduleRequest(
+          meetingId: 1,
+          scheduleId: 20,
+          body: {'title': '11월 정기 러닝', 'endAt': null},
+        ),
+      );
+
+      expect(adapter.request!.method, 'PATCH');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/20');
+      expect(adapter.request!.data, {'title': '11월 정기 러닝', 'endAt': null});
     });
   });
 }

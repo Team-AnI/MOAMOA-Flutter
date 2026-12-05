@@ -2,6 +2,7 @@ import '../models/create_schedule_request.dart';
 import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
+import '../models/update_schedule_request.dart';
 
 /// 일정 API 호출 (API 명세 2장)
 abstract interface class ScheduleRemoteDataSource {
@@ -13,4 +14,7 @@ abstract interface class ScheduleRemoteDataSource {
 
   /// GET /v1/meetings/{meetingId}/schedules/{scheduleId}
   Future<ScheduleModel> fetchSchedule(FetchScheduleRequest request);
+
+  /// PATCH /v1/meetings/{meetingId}/schedules/{scheduleId}
+  Future<void> updateSchedule(UpdateScheduleRequest request);
 }
