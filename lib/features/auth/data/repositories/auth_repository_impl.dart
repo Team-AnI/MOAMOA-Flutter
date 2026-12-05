@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/errors/dio_exception_mapper.dart';
@@ -20,6 +21,19 @@ class AuthRepositoryImpl implements AuthRepository {
 
   final AuthRemoteDataSource _authRemoteDataSource;
   final TokenStorage _tokenStorage;
+
+  @override
+  Future<void> signUp({
+    required String name,
+    required String email,
+    required String password,
+    String? phone,
+    required bool agreedToTerms,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> updateProfileColor(ProfileColor color) =>
+      throw UnimplementedError();
 
   @override
   Future<void> login({required String email, required String password}) async {
