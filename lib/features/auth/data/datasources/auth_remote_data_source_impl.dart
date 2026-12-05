@@ -3,6 +3,8 @@ import 'package:moamoa/core/network/auth_interceptor.dart';
 
 import '../models/jwt_model.dart';
 import '../models/login_request.dart';
+import '../models/password_reset_mail_request.dart';
+import '../models/password_reset_request.dart';
 import 'auth_remote_data_source.dart';
 
 /// 회원·인증 API 를 Dio 로 호출합니다.
@@ -24,6 +26,26 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       options: _noAuth,
     );
     return JwtModel.fromJson(_data(response));
+  }
+
+  @override
+  Future<void> requestPasswordResetMail(
+    PasswordResetMailRequest request,
+  ) async {
+    await _dio.post<Map<String, dynamic>>(
+      '/v1/auth/password-reset-requests',
+      data: request.toJson(),
+      options: _noAuth,
+    );
+  }
+
+  @override
+  Future<void> resetPassword(PasswordResetRequest request) async {
+    await _dio.post<Map<String, dynamic>>(
+      '/v1/auth/password-resets',
+      data: request.toJson(),
+      options: _noAuth,
+    );
   }
 
   /// 공통 응답 { success, data, error, timestamp } 에서 data 를 꺼냅니다.
