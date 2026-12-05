@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../domain/entities/vote_candidate.dart';
+
 part 'vote_candidate_model.freezed.dart';
 part 'vote_candidate_model.g.dart';
 
@@ -15,4 +17,13 @@ abstract class VoteCandidateModel with _$VoteCandidateModel {
 
   factory VoteCandidateModel.fromJson(Map<String, dynamic> json) =>
       _$VoteCandidateModelFromJson(json);
+}
+
+/// 응답 모델을 도메인 Entity 로 바꿉니다.
+extension VoteCandidateModelX on VoteCandidateModel {
+  VoteCandidate toEntity() => VoteCandidate(
+    meetingTime: DateTime.parse(meetingTime).toLocal(),
+    availableCount: availableCount,
+    selectedByMe: selectedByMe,
+  );
 }

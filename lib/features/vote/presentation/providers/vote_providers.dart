@@ -2,6 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 
+import '../../../../core/network/dio_provider.dart';
+import '../../data/datasources/vote_remote_data_source.dart';
+import '../../data/datasources/vote_remote_data_source_impl.dart';
+import '../../data/repositories/vote_repository_impl.dart';
 import '../../domain/entities/vote.dart';
 import '../../domain/entities/vote_responses.dart';
 import '../../domain/repositories/vote_repository.dart';
@@ -18,12 +22,16 @@ import '../viewmodels/vote_submit_state.dart';
 import '../viewmodels/vote_submit_view_model.dart';
 import '../vote_id.dart';
 
-// Repository
+// DataSource → Repository
 
-/// TODO: API 연동 시 실제 API 를 호출하는 구현체로 교체합니다.
-/// 그 전까지는 override 하지 않으면 읽을 수 없습니다. (테스트는 Fake 를 주입)
+final voteRemoteDataSourceProvider = Provider<VoteRemoteDataSource>(
+  (ref) => VoteRemoteDataSourceImpl(dio: ref.watch(dioProvider)),
+);
+
 final voteRepositoryProvider = Provider<VoteRepository>(
-  (ref) => throw UnimplementedError('API 연동 시 구현체를 연결합니다.'),
+  (ref) => VoteRepositoryImpl(
+    voteRemoteDataSource: ref.watch(voteRemoteDataSourceProvider),
+  ),
 );
 
 // UseCase
