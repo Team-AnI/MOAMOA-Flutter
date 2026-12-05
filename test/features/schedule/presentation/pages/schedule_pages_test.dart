@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_create_page.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_detail_page.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_list_page.dart';
@@ -61,6 +62,20 @@ void main() {
       expect(find.textContaining('19:00'), findsOneWidget); // 요일과 함께 표시
     });
 
+    testWidgets('투표 중 일정은 날짜 대신 투표 배지와 투표 중 라벨을 보여주고 임시 시작 시각은 숨긴다', (
+      tester,
+    ) async {
+      repository.schedules = [run.copyWith(status: ScheduleStatus.voting)];
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      expect(find.text('투표'), findsOneWidget);
+      expect(find.text('투표 중'), findsOneWidget);
+      expect(find.text('확정'), findsNothing);
+      expect(find.text('${today7pm.day}'), findsNothing);
+      expect(find.textContaining('19:00'), findsNothing);
+      expect(find.text('반포 한강공원'), findsOneWidget);
+    });
+
     testWidgets('일정이 없으면 안내 문구를 보여준다', (tester) async {
       repository.schedules = [];
 
@@ -112,6 +127,49 @@ void main() {
 
       expect(find.text('선택한 날짜에 일정이 없어요'), findsOneWidget);
     });
+
+    testWidgets('캘린더는 투표 중이거나 취소된 일정만 있는 날짜에 점을 찍지 않는다', (tester) async {
+      repository.schedules = [
+        run.copyWith(status: ScheduleStatus.voting),
+        run.copyWith(id: 21, status: ScheduleStatus.canceled),
+      ];
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      await tester.tap(find.text('캘린더'));
+      await tester.pumpAndSettle();
+
+      final calendar = tester.widget<ScheduleCalendar>(
+        find.byType(ScheduleCalendar),
+      );
+      expect(calendar.markedDays, isEmpty);
+    });
+
+    testWidgets('캘린더에서 선택한 날짜에 투표 중이거나 취소된 일정만 있으면 일정이 없다고 안내한다', (
+      tester,
+    ) async {
+      repository.schedules = [
+        run.copyWith(status: ScheduleStatus.voting),
+        run.copyWith(id: 21, status: ScheduleStatus.canceled),
+      ];
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      await tester.tap(find.text('캘린더'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('10월 정기 러닝'), findsNothing);
+      expect(find.text('선택한 날짜에 일정이 없어요'), findsOneWidget);
+    });
+
+    testWidgets('캘린더는 투표로 확정한 일정을 선택한 날짜 아래에 보여준다', (tester) async {
+      repository.schedules = [run.copyWith(status: ScheduleStatus.confirmed)];
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      await tester.tap(find.text('캘린더'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('10월 정기 러닝'), findsOneWidget);
+    });
+
     testWidgets('캘린더에서 월을 바꾸면 선택 날짜도 그 달로 옮긴다', (tester) async {
       await pumpPage(tester, const ScheduleListPage(meetingId: 1));
       await tester.tap(find.text('캘린더'));
