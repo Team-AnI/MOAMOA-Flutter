@@ -71,9 +71,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     schedules = _Schedules()
-      ..schedules = [
-        Schedule(id: 31, title: '연결된 일정', startAt: DateTime.now()),
-      ];
+      ..schedules = [Schedule(id: 31, title: '연결된 일정', startAt: DateTime.now())]
+      ..error = scheduleFailure ? Exception('일정 조회 실패') : null;
     notices = _Notices()..notices.add(buildNotice(41, title: '연결된 공지'));
     final group = makeGroup(role);
     final groups = FakeGroupRepository()
@@ -87,8 +86,7 @@ void main() {
       retry: (_, _) => null,
       overrides: [
         groupRepositoryProvider.overrideWithValue(groups),
-        if (!scheduleFailure)
-          scheduleRepositoryProvider.overrideWithValue(schedules),
+        scheduleRepositoryProvider.overrideWithValue(schedules),
         noticeRepositoryProvider.overrideWithValue(notices),
       ],
     );
@@ -205,7 +203,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('일정 API 연결이 없으면 기존 오류 화면을 표시하고 홈으로 돌아온다', (tester) async {
+    testWidgets('일정을 불러오지 못하면 기존 오류 화면을 표시하고 홈으로 돌아온다', (tester) async {
       await open(tester, scheduleFailure: true);
       await tester.tap(find.text('일정'));
       await tester.pumpAndSettle();
