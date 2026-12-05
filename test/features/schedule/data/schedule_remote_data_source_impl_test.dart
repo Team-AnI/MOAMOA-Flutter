@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source_impl.dart';
 import 'package:moamoa/features/schedule/data/models/create_schedule_request.dart';
+import 'package:moamoa/features/schedule/data/models/fetch_schedules_request.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
@@ -114,6 +115,63 @@ void main() {
         ),
         throwsA(isA<DioException>()),
       );
+    });
+  });
+
+  group('2-2 일정 목록 조회', () {
+    const listRequest = FetchSchedulesRequest(
+      meetingId: 1,
+      from: '2026-10-01',
+      to: '2026-10-31',
+    );
+
+    test('기간(from·to)을 붙여 GET 하고, 일정마다 상태까지 읽는다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"schedules": [
+           {"scheduleId": 20, "title": "10월 정기 러닝",
+            "startAt": "2026-10-11T07:00:00+09:00", "endAt": null,
+            "location": "반포 한강공원", "status": "SCHEDULED"},
+           {"scheduleId": 21, "title": "10월 정기 모임",
+            "startAt": "2026-10-24T19:00:00+09:00", "endAt": null,
+            "location": "", "status": "VOTING"}
+         ]}}
+      ''');
+
+      final schedules = await dataSource.fetchSchedules(listRequest);
+
+      expect(adapter.request!.method, 'GET');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules');
+      expect(adapter.request!.queryParameters, {
+        'from': '2026-10-01',
+        'to': '2026-10-31',
+      });
+      expect(schedules.map((s) => s.id), [20, 21]);
+      expect(schedules.map((s) => s.status), ['SCHEDULED', 'VOTING']);
+      expect(schedules.first.description, '');
+      expect(schedules.first.location, '반포 한강공원');
+    });
+
+    test('응답에 status 가 없으면 바로 만든 일정(SCHEDULED)으로 읽는다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"schedules": [
+           {"scheduleId": 20, "title": "정모", "startAt": "2026-10-11T07:00:00+09:00"}
+         ]}}
+      ''');
+
+      final schedules = await dataSource.fetchSchedules(listRequest);
+
+      expect(schedules.single.status, 'SCHEDULED');
+    });
+
+    test('일정이 없으면 빈 목록을 돌려준다', () async {
+      respond(
+        200,
+        '{"success": true, "error": null, "data": {"schedules": []}}',
+      );
+
+      expect(await dataSource.fetchSchedules(listRequest), isEmpty);
     });
   });
 }
