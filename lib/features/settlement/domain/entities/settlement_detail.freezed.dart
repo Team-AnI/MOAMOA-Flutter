@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SettlementDetail {
 
- int get id; String get title; int? get scheduleId; String? get scheduleTitle; DateTime? get scheduleStartAt; int get totalAmount; String get bankName; String get accountNumber; String get accountHolder; DateTime get dueAt; SettlementStatus get status; int? get noticeId; DateTime? get canceledAt; String? get cancelReason; int? get replacesSettlementId; int? get replacedBySettlementId; SettlementPayment? get myPayment; SettlementSummary get summary; List<SettlementPayment> get payments;
+ int get id; String get title; int? get scheduleId; String? get scheduleTitle; DateTime? get scheduleStartAt; int get totalAmount; String get bankName; String get accountNumber; String get accountHolder; DateTime get dueAt; SettlementStatus get status; SettlementType get settlementType; int? get noticeId; DateTime? get canceledAt; String? get cancelReason; int? get replacesSettlementId; int? get replacedBySettlementId; SettlementPayment? get myPayment; SettlementSummary get summary; List<SettlementPayment> get payments;
 /// Create a copy of SettlementDetail
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +26,16 @@ $SettlementDetailCopyWith<SettlementDetail> get copyWith => _$SettlementDetailCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettlementDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.scheduleTitle, scheduleTitle) || other.scheduleTitle == scheduleTitle)&&(identical(other.scheduleStartAt, scheduleStartAt) || other.scheduleStartAt == scheduleStartAt)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.bankName, bankName) || other.bankName == bankName)&&(identical(other.accountNumber, accountNumber) || other.accountNumber == accountNumber)&&(identical(other.accountHolder, accountHolder) || other.accountHolder == accountHolder)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.noticeId, noticeId) || other.noticeId == noticeId)&&(identical(other.canceledAt, canceledAt) || other.canceledAt == canceledAt)&&(identical(other.cancelReason, cancelReason) || other.cancelReason == cancelReason)&&(identical(other.replacesSettlementId, replacesSettlementId) || other.replacesSettlementId == replacesSettlementId)&&(identical(other.replacedBySettlementId, replacedBySettlementId) || other.replacedBySettlementId == replacedBySettlementId)&&(identical(other.myPayment, myPayment) || other.myPayment == myPayment)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other.payments, payments));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettlementDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.scheduleTitle, scheduleTitle) || other.scheduleTitle == scheduleTitle)&&(identical(other.scheduleStartAt, scheduleStartAt) || other.scheduleStartAt == scheduleStartAt)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.bankName, bankName) || other.bankName == bankName)&&(identical(other.accountNumber, accountNumber) || other.accountNumber == accountNumber)&&(identical(other.accountHolder, accountHolder) || other.accountHolder == accountHolder)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.settlementType, settlementType) || other.settlementType == settlementType)&&(identical(other.noticeId, noticeId) || other.noticeId == noticeId)&&(identical(other.canceledAt, canceledAt) || other.canceledAt == canceledAt)&&(identical(other.cancelReason, cancelReason) || other.cancelReason == cancelReason)&&(identical(other.replacesSettlementId, replacesSettlementId) || other.replacesSettlementId == replacesSettlementId)&&(identical(other.replacedBySettlementId, replacedBySettlementId) || other.replacedBySettlementId == replacedBySettlementId)&&(identical(other.myPayment, myPayment) || other.myPayment == myPayment)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other.payments, payments));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,title,scheduleId,scheduleTitle,scheduleStartAt,totalAmount,bankName,accountNumber,accountHolder,dueAt,status,noticeId,canceledAt,cancelReason,replacesSettlementId,replacedBySettlementId,myPayment,summary,const DeepCollectionEquality().hash(payments)]);
+int get hashCode => Object.hashAll([runtimeType,id,title,scheduleId,scheduleTitle,scheduleStartAt,totalAmount,bankName,accountNumber,accountHolder,dueAt,status,settlementType,noticeId,canceledAt,cancelReason,replacesSettlementId,replacedBySettlementId,myPayment,summary,const DeepCollectionEquality().hash(payments)]);
 
 @override
 String toString() {
-  return 'SettlementDetail(id: $id, title: $title, scheduleId: $scheduleId, scheduleTitle: $scheduleTitle, scheduleStartAt: $scheduleStartAt, totalAmount: $totalAmount, bankName: $bankName, accountNumber: $accountNumber, accountHolder: $accountHolder, dueAt: $dueAt, status: $status, noticeId: $noticeId, canceledAt: $canceledAt, cancelReason: $cancelReason, replacesSettlementId: $replacesSettlementId, replacedBySettlementId: $replacedBySettlementId, myPayment: $myPayment, summary: $summary, payments: $payments)';
+  return 'SettlementDetail(id: $id, title: $title, scheduleId: $scheduleId, scheduleTitle: $scheduleTitle, scheduleStartAt: $scheduleStartAt, totalAmount: $totalAmount, bankName: $bankName, accountNumber: $accountNumber, accountHolder: $accountHolder, dueAt: $dueAt, status: $status, settlementType: $settlementType, noticeId: $noticeId, canceledAt: $canceledAt, cancelReason: $cancelReason, replacesSettlementId: $replacesSettlementId, replacedBySettlementId: $replacedBySettlementId, myPayment: $myPayment, summary: $summary, payments: $payments)';
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $SettlementDetailCopyWith<$Res>  {
   factory $SettlementDetailCopyWith(SettlementDetail value, $Res Function(SettlementDetail) _then) = _$SettlementDetailCopyWithImpl;
 @useResult
 $Res call({
- int id, String title, int? scheduleId, String? scheduleTitle, DateTime? scheduleStartAt, int totalAmount, String bankName, String accountNumber, String accountHolder, DateTime dueAt, SettlementStatus status, int? noticeId, DateTime? canceledAt, String? cancelReason, int? replacesSettlementId, int? replacedBySettlementId, SettlementPayment? myPayment, SettlementSummary summary, List<SettlementPayment> payments
+ int id, String title, int? scheduleId, String? scheduleTitle, DateTime? scheduleStartAt, int totalAmount, String bankName, String accountNumber, String accountHolder, DateTime dueAt, SettlementStatus status, SettlementType settlementType, int? noticeId, DateTime? canceledAt, String? cancelReason, int? replacesSettlementId, int? replacedBySettlementId, SettlementPayment? myPayment, SettlementSummary summary, List<SettlementPayment> payments
 });
 
 
@@ -63,7 +63,7 @@ class _$SettlementDetailCopyWithImpl<$Res>
 
 /// Create a copy of SettlementDetail
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? scheduleId = freezed,Object? scheduleTitle = freezed,Object? scheduleStartAt = freezed,Object? totalAmount = null,Object? bankName = null,Object? accountNumber = null,Object? accountHolder = null,Object? dueAt = null,Object? status = null,Object? noticeId = freezed,Object? canceledAt = freezed,Object? cancelReason = freezed,Object? replacesSettlementId = freezed,Object? replacedBySettlementId = freezed,Object? myPayment = freezed,Object? summary = null,Object? payments = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? scheduleId = freezed,Object? scheduleTitle = freezed,Object? scheduleStartAt = freezed,Object? totalAmount = null,Object? bankName = null,Object? accountNumber = null,Object? accountHolder = null,Object? dueAt = null,Object? status = null,Object? settlementType = null,Object? noticeId = freezed,Object? canceledAt = freezed,Object? cancelReason = freezed,Object? replacesSettlementId = freezed,Object? replacedBySettlementId = freezed,Object? myPayment = freezed,Object? summary = null,Object? payments = null,}) {
   return _then(SettlementDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,8 @@ as String,accountNumber: null == accountNumber ? _self.accountNumber : accountNu
 as String,accountHolder: null == accountHolder ? _self.accountHolder : accountHolder // ignore: cast_nullable_to_non_nullable
 as String,dueAt: null == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as SettlementStatus,noticeId: freezed == noticeId ? _self.noticeId : noticeId // ignore: cast_nullable_to_non_nullable
+as SettlementStatus,settlementType: null == settlementType ? _self.settlementType : settlementType // ignore: cast_nullable_to_non_nullable
+as SettlementType,noticeId: freezed == noticeId ? _self.noticeId : noticeId // ignore: cast_nullable_to_non_nullable
 as int?,canceledAt: freezed == canceledAt ? _self.canceledAt : canceledAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,cancelReason: freezed == cancelReason ? _self.cancelReason : cancelReason // ignore: cast_nullable_to_non_nullable
 as String?,replacesSettlementId: freezed == replacesSettlementId ? _self.replacesSettlementId : replacesSettlementId // ignore: cast_nullable_to_non_nullable
@@ -190,10 +191,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String title,  int? scheduleId,  String? scheduleTitle,  DateTime? scheduleStartAt,  int totalAmount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  SettlementStatus status,  int? noticeId,  DateTime? canceledAt,  String? cancelReason,  int? replacesSettlementId,  int? replacedBySettlementId,  SettlementPayment? myPayment,  SettlementSummary summary,  List<SettlementPayment> payments)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String title,  int? scheduleId,  String? scheduleTitle,  DateTime? scheduleStartAt,  int totalAmount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  SettlementStatus status,  SettlementType settlementType,  int? noticeId,  DateTime? canceledAt,  String? cancelReason,  int? replacesSettlementId,  int? replacedBySettlementId,  SettlementPayment? myPayment,  SettlementSummary summary,  List<SettlementPayment> payments)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettlementDetail() when $default != null:
-return $default(_that.id,_that.title,_that.scheduleId,_that.scheduleTitle,_that.scheduleStartAt,_that.totalAmount,_that.bankName,_that.accountNumber,_that.accountHolder,_that.dueAt,_that.status,_that.noticeId,_that.canceledAt,_that.cancelReason,_that.replacesSettlementId,_that.replacedBySettlementId,_that.myPayment,_that.summary,_that.payments);case _:
+return $default(_that.id,_that.title,_that.scheduleId,_that.scheduleTitle,_that.scheduleStartAt,_that.totalAmount,_that.bankName,_that.accountNumber,_that.accountHolder,_that.dueAt,_that.status,_that.settlementType,_that.noticeId,_that.canceledAt,_that.cancelReason,_that.replacesSettlementId,_that.replacedBySettlementId,_that.myPayment,_that.summary,_that.payments);case _:
   return orElse();
 
 }
@@ -211,10 +212,10 @@ return $default(_that.id,_that.title,_that.scheduleId,_that.scheduleTitle,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String title,  int? scheduleId,  String? scheduleTitle,  DateTime? scheduleStartAt,  int totalAmount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  SettlementStatus status,  int? noticeId,  DateTime? canceledAt,  String? cancelReason,  int? replacesSettlementId,  int? replacedBySettlementId,  SettlementPayment? myPayment,  SettlementSummary summary,  List<SettlementPayment> payments)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String title,  int? scheduleId,  String? scheduleTitle,  DateTime? scheduleStartAt,  int totalAmount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  SettlementStatus status,  SettlementType settlementType,  int? noticeId,  DateTime? canceledAt,  String? cancelReason,  int? replacesSettlementId,  int? replacedBySettlementId,  SettlementPayment? myPayment,  SettlementSummary summary,  List<SettlementPayment> payments)  $default,) {final _that = this;
 switch (_that) {
 case _SettlementDetail():
-return $default(_that.id,_that.title,_that.scheduleId,_that.scheduleTitle,_that.scheduleStartAt,_that.totalAmount,_that.bankName,_that.accountNumber,_that.accountHolder,_that.dueAt,_that.status,_that.noticeId,_that.canceledAt,_that.cancelReason,_that.replacesSettlementId,_that.replacedBySettlementId,_that.myPayment,_that.summary,_that.payments);case _:
+return $default(_that.id,_that.title,_that.scheduleId,_that.scheduleTitle,_that.scheduleStartAt,_that.totalAmount,_that.bankName,_that.accountNumber,_that.accountHolder,_that.dueAt,_that.status,_that.settlementType,_that.noticeId,_that.canceledAt,_that.cancelReason,_that.replacesSettlementId,_that.replacedBySettlementId,_that.myPayment,_that.summary,_that.payments);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -231,10 +232,10 @@ return $default(_that.id,_that.title,_that.scheduleId,_that.scheduleTitle,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String title,  int? scheduleId,  String? scheduleTitle,  DateTime? scheduleStartAt,  int totalAmount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  SettlementStatus status,  int? noticeId,  DateTime? canceledAt,  String? cancelReason,  int? replacesSettlementId,  int? replacedBySettlementId,  SettlementPayment? myPayment,  SettlementSummary summary,  List<SettlementPayment> payments)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String title,  int? scheduleId,  String? scheduleTitle,  DateTime? scheduleStartAt,  int totalAmount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  SettlementStatus status,  SettlementType settlementType,  int? noticeId,  DateTime? canceledAt,  String? cancelReason,  int? replacesSettlementId,  int? replacedBySettlementId,  SettlementPayment? myPayment,  SettlementSummary summary,  List<SettlementPayment> payments)?  $default,) {final _that = this;
 switch (_that) {
 case _SettlementDetail() when $default != null:
-return $default(_that.id,_that.title,_that.scheduleId,_that.scheduleTitle,_that.scheduleStartAt,_that.totalAmount,_that.bankName,_that.accountNumber,_that.accountHolder,_that.dueAt,_that.status,_that.noticeId,_that.canceledAt,_that.cancelReason,_that.replacesSettlementId,_that.replacedBySettlementId,_that.myPayment,_that.summary,_that.payments);case _:
+return $default(_that.id,_that.title,_that.scheduleId,_that.scheduleTitle,_that.scheduleStartAt,_that.totalAmount,_that.bankName,_that.accountNumber,_that.accountHolder,_that.dueAt,_that.status,_that.settlementType,_that.noticeId,_that.canceledAt,_that.cancelReason,_that.replacesSettlementId,_that.replacedBySettlementId,_that.myPayment,_that.summary,_that.payments);case _:
   return null;
 
 }
@@ -246,7 +247,7 @@ return $default(_that.id,_that.title,_that.scheduleId,_that.scheduleTitle,_that.
 
 
 class _SettlementDetail implements SettlementDetail {
-  const _SettlementDetail({required this.id, required this.title, this.scheduleId, this.scheduleTitle, this.scheduleStartAt, required this.totalAmount, required this.bankName, required this.accountNumber, required this.accountHolder, required this.dueAt, required this.status, this.noticeId, this.canceledAt, this.cancelReason, this.replacesSettlementId, this.replacedBySettlementId, this.myPayment, required this.summary, required  List<SettlementPayment> payments}): _payments = payments;
+  const _SettlementDetail({required this.id, required this.title, this.scheduleId, this.scheduleTitle, this.scheduleStartAt, required this.totalAmount, required this.bankName, required this.accountNumber, required this.accountHolder, required this.dueAt, required this.status, this.settlementType = SettlementType.unknown, this.noticeId, this.canceledAt, this.cancelReason, this.replacesSettlementId, this.replacedBySettlementId, this.myPayment, required this.summary, required  List<SettlementPayment> payments}): _payments = payments;
   
 
 @override final  int id;
@@ -260,6 +261,7 @@ class _SettlementDetail implements SettlementDetail {
 @override final  String accountHolder;
 @override final  DateTime dueAt;
 @override final  SettlementStatus status;
+@override@JsonKey() final  SettlementType settlementType;
 @override final  int? noticeId;
 @override final  DateTime? canceledAt;
 @override final  String? cancelReason;
@@ -285,16 +287,16 @@ _$SettlementDetailCopyWith<_SettlementDetail> get copyWith => __$SettlementDetai
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettlementDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.scheduleTitle, scheduleTitle) || other.scheduleTitle == scheduleTitle)&&(identical(other.scheduleStartAt, scheduleStartAt) || other.scheduleStartAt == scheduleStartAt)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.bankName, bankName) || other.bankName == bankName)&&(identical(other.accountNumber, accountNumber) || other.accountNumber == accountNumber)&&(identical(other.accountHolder, accountHolder) || other.accountHolder == accountHolder)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.noticeId, noticeId) || other.noticeId == noticeId)&&(identical(other.canceledAt, canceledAt) || other.canceledAt == canceledAt)&&(identical(other.cancelReason, cancelReason) || other.cancelReason == cancelReason)&&(identical(other.replacesSettlementId, replacesSettlementId) || other.replacesSettlementId == replacesSettlementId)&&(identical(other.replacedBySettlementId, replacedBySettlementId) || other.replacedBySettlementId == replacedBySettlementId)&&(identical(other.myPayment, myPayment) || other.myPayment == myPayment)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other._payments, _payments));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettlementDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.scheduleTitle, scheduleTitle) || other.scheduleTitle == scheduleTitle)&&(identical(other.scheduleStartAt, scheduleStartAt) || other.scheduleStartAt == scheduleStartAt)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.bankName, bankName) || other.bankName == bankName)&&(identical(other.accountNumber, accountNumber) || other.accountNumber == accountNumber)&&(identical(other.accountHolder, accountHolder) || other.accountHolder == accountHolder)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.settlementType, settlementType) || other.settlementType == settlementType)&&(identical(other.noticeId, noticeId) || other.noticeId == noticeId)&&(identical(other.canceledAt, canceledAt) || other.canceledAt == canceledAt)&&(identical(other.cancelReason, cancelReason) || other.cancelReason == cancelReason)&&(identical(other.replacesSettlementId, replacesSettlementId) || other.replacesSettlementId == replacesSettlementId)&&(identical(other.replacedBySettlementId, replacedBySettlementId) || other.replacedBySettlementId == replacedBySettlementId)&&(identical(other.myPayment, myPayment) || other.myPayment == myPayment)&&(identical(other.summary, summary) || other.summary == summary)&&const DeepCollectionEquality().equals(other._payments, _payments));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,title,scheduleId,scheduleTitle,scheduleStartAt,totalAmount,bankName,accountNumber,accountHolder,dueAt,status,noticeId,canceledAt,cancelReason,replacesSettlementId,replacedBySettlementId,myPayment,summary,const DeepCollectionEquality().hash(_payments)]);
+int get hashCode => Object.hashAll([runtimeType,id,title,scheduleId,scheduleTitle,scheduleStartAt,totalAmount,bankName,accountNumber,accountHolder,dueAt,status,settlementType,noticeId,canceledAt,cancelReason,replacesSettlementId,replacedBySettlementId,myPayment,summary,const DeepCollectionEquality().hash(_payments)]);
 
 @override
 String toString() {
-  return 'SettlementDetail(id: $id, title: $title, scheduleId: $scheduleId, scheduleTitle: $scheduleTitle, scheduleStartAt: $scheduleStartAt, totalAmount: $totalAmount, bankName: $bankName, accountNumber: $accountNumber, accountHolder: $accountHolder, dueAt: $dueAt, status: $status, noticeId: $noticeId, canceledAt: $canceledAt, cancelReason: $cancelReason, replacesSettlementId: $replacesSettlementId, replacedBySettlementId: $replacedBySettlementId, myPayment: $myPayment, summary: $summary, payments: $payments)';
+  return 'SettlementDetail(id: $id, title: $title, scheduleId: $scheduleId, scheduleTitle: $scheduleTitle, scheduleStartAt: $scheduleStartAt, totalAmount: $totalAmount, bankName: $bankName, accountNumber: $accountNumber, accountHolder: $accountHolder, dueAt: $dueAt, status: $status, settlementType: $settlementType, noticeId: $noticeId, canceledAt: $canceledAt, cancelReason: $cancelReason, replacesSettlementId: $replacesSettlementId, replacedBySettlementId: $replacedBySettlementId, myPayment: $myPayment, summary: $summary, payments: $payments)';
 }
 
 
@@ -305,7 +307,7 @@ abstract mixin class _$SettlementDetailCopyWith<$Res> implements $SettlementDeta
   factory _$SettlementDetailCopyWith(_SettlementDetail value, $Res Function(_SettlementDetail) _then) = __$SettlementDetailCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String title, int? scheduleId, String? scheduleTitle, DateTime? scheduleStartAt, int totalAmount, String bankName, String accountNumber, String accountHolder, DateTime dueAt, SettlementStatus status, int? noticeId, DateTime? canceledAt, String? cancelReason, int? replacesSettlementId, int? replacedBySettlementId, SettlementPayment? myPayment, SettlementSummary summary, List<SettlementPayment> payments
+ int id, String title, int? scheduleId, String? scheduleTitle, DateTime? scheduleStartAt, int totalAmount, String bankName, String accountNumber, String accountHolder, DateTime dueAt, SettlementStatus status, SettlementType settlementType, int? noticeId, DateTime? canceledAt, String? cancelReason, int? replacesSettlementId, int? replacedBySettlementId, SettlementPayment? myPayment, SettlementSummary summary, List<SettlementPayment> payments
 });
 
 
@@ -322,7 +324,7 @@ class __$SettlementDetailCopyWithImpl<$Res>
 
 /// Create a copy of SettlementDetail
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? scheduleId = freezed,Object? scheduleTitle = freezed,Object? scheduleStartAt = freezed,Object? totalAmount = null,Object? bankName = null,Object? accountNumber = null,Object? accountHolder = null,Object? dueAt = null,Object? status = null,Object? noticeId = freezed,Object? canceledAt = freezed,Object? cancelReason = freezed,Object? replacesSettlementId = freezed,Object? replacedBySettlementId = freezed,Object? myPayment = freezed,Object? summary = null,Object? payments = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? scheduleId = freezed,Object? scheduleTitle = freezed,Object? scheduleStartAt = freezed,Object? totalAmount = null,Object? bankName = null,Object? accountNumber = null,Object? accountHolder = null,Object? dueAt = null,Object? status = null,Object? settlementType = null,Object? noticeId = freezed,Object? canceledAt = freezed,Object? cancelReason = freezed,Object? replacesSettlementId = freezed,Object? replacedBySettlementId = freezed,Object? myPayment = freezed,Object? summary = null,Object? payments = null,}) {
   return _then(_SettlementDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -335,7 +337,8 @@ as String,accountNumber: null == accountNumber ? _self.accountNumber : accountNu
 as String,accountHolder: null == accountHolder ? _self.accountHolder : accountHolder // ignore: cast_nullable_to_non_nullable
 as String,dueAt: null == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as SettlementStatus,noticeId: freezed == noticeId ? _self.noticeId : noticeId // ignore: cast_nullable_to_non_nullable
+as SettlementStatus,settlementType: null == settlementType ? _self.settlementType : settlementType // ignore: cast_nullable_to_non_nullable
+as SettlementType,noticeId: freezed == noticeId ? _self.noticeId : noticeId // ignore: cast_nullable_to_non_nullable
 as int?,canceledAt: freezed == canceledAt ? _self.canceledAt : canceledAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,cancelReason: freezed == cancelReason ? _self.cancelReason : cancelReason // ignore: cast_nullable_to_non_nullable
 as String?,replacesSettlementId: freezed == replacesSettlementId ? _self.replacesSettlementId : replacesSettlementId // ignore: cast_nullable_to_non_nullable
