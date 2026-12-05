@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
 
 part 'schedule_model.freezed.dart';
 part 'schedule_model.g.dart';
@@ -32,5 +33,15 @@ extension ScheduleModelX on ScheduleModel {
     startAt: startAt,
     endAt: endAt,
     location: location,
+    status: _status,
   );
+
+  /// 모르는 상태 값이면 FormatException 을 던집니다. (투표 상태와 같은 방식)
+  ScheduleStatus get _status => switch (status) {
+    'SCHEDULED' => ScheduleStatus.scheduled,
+    'VOTING' => ScheduleStatus.voting,
+    'CONFIRMED' => ScheduleStatus.confirmed,
+    'CANCELED' => ScheduleStatus.canceled,
+    _ => throw FormatException('알 수 없는 일정 상태입니다: $status'),
+  };
 }
