@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
 
 import '../providers/schedule_providers.dart';
 import '../schedule_format.dart';
@@ -23,6 +24,28 @@ ScheduleListRequest _monthRequest(int meetingId, DateTime month) =>
       startDate: month,
       endDate: DateTime(month.year, month.month + 1, 0),
     );
+
+/// 캘린더에 보여줄 일정입니다. 바로 만든 일정과 투표로 확정한 일정만 보여줍니다.
+/// 투표 중이거나 취소된 일정은 캘린더에 표시하지 않습니다. (PRD 8.3)
+/// 투표 중 일정의 시작 일시에는 가장 이른 후보 시간이 임시로 들어 있어, 넣으면 일정이 없는 날에 점이 찍힙니다.
+extension _CalendarSchedulesX on List<Schedule> {
+  Iterable<Schedule> get _shown => where(
+    (s) => switch (s.status) {
+      ScheduleStatus.scheduled || ScheduleStatus.confirmed => true,
+      ScheduleStatus.voting || ScheduleStatus.canceled => false,
+    },
+  );
+
+  /// 달력에 점을 찍을 날짜(시각 제외)입니다.
+  Set<DateTime> get calendarDays => {
+    for (final s in _shown) DateUtils.dateOnly(s.startAt.toLocal()),
+  };
+
+  /// [day] 아래에 보여줄 일정입니다.
+  List<Schedule> calendarEventsOn(DateTime day) => _shown
+      .where((s) => DateUtils.isSameDay(s.startAt.toLocal(), day))
+      .toList();
+}
 
 /// 일정 탭 화면. 위에서부터 다음 순서로 구성됩니다.
 ///
@@ -123,7 +146,7 @@ class _ListTab extends ConsumerWidget {
 }
 
 /// 캘린더 탭: 보고 있는 달의 일정을 조회해서 달력에 점으로 표시하고,
-/// 선택한 날짜의 일정을 아래에 보여줍니다.
+/// 선택한 날짜의 일정을 아래에 보여줍니다. 투표 중·취소된 일정은 빼고 보여줍니다. ([_CalendarSchedulesX])
 ///
 /// 보고 있는 달과 선택 날짜는 [scheduleCalendarProvider] 에서 읽고, 월 이동/날짜 선택은
 /// 그 ViewModel 의 메서드로 바꿉니다. 이 위젯은 값을 들고 있지 않습니다.
@@ -139,10 +162,6 @@ class _CalendarTab extends ConsumerWidget {
     final schedules = ref.watch(
       scheduleListProvider(_monthRequest(meetingId, calendar.month)),
     );
-    final marked = {
-      for (final s in schedules.value ?? const <Schedule>[])
-        DateUtils.dateOnly(s.startAt.toLocal()),
-    };
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -150,7 +169,7 @@ class _CalendarTab extends ConsumerWidget {
         ScheduleCalendar(
           month: calendar.month,
           selected: calendar.selected,
-          markedDays: marked,
+          markedDays: (schedules.value ?? const <Schedule>[]).calendarDays,
           onMonthChanged: viewModel.changeMonth,
           onSelected: viewModel.select,
         ),
@@ -200,11 +219,9 @@ class _SelectedDaySchedules extends ConsumerWidget {
       );
     }
 
-    final events = (state.value ?? const <Schedule>[])
-        .where(
-          (s) => DateUtils.isSameDay(s.startAt.toLocal(), calendar.selected),
-        )
-        .toList();
+    final events = (state.value ?? const <Schedule>[]).calendarEventsOn(
+      calendar.selected,
+    );
     if (events.isEmpty) {
       return const Padding(
         padding: padding,
