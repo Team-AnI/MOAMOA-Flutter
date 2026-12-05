@@ -8,6 +8,8 @@ import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 import '../models/jwt_model.dart';
 import '../models/login_request.dart';
+import '../models/password_reset_mail_request.dart';
+import '../models/password_reset_request.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl({
@@ -30,14 +32,25 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> requestPasswordResetEmail({required String email}) =>
-      throw UnimplementedError();
+  Future<void> requestPasswordResetEmail({required String email}) {
+    return _guard(
+      () => _authRemoteDataSource.requestPasswordResetMail(
+        PasswordResetMailRequest(email: email),
+      ),
+    );
+  }
 
   @override
   Future<void> resetPassword({
     required String token,
     required String newPassword,
-  }) => throw UnimplementedError();
+  }) {
+    return _guard(
+      () => _authRemoteDataSource.resetPassword(
+        PasswordResetRequest(token: token, newPassword: newPassword),
+      ),
+    );
+  }
 
   /// Dio 오류와 응답 해석 실패를 공통 예외 ApiException 으로 바꿉니다.
   ///
