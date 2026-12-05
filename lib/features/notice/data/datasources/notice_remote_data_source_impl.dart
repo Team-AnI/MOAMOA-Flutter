@@ -8,6 +8,8 @@ import '../models/fetch_notices_request.dart';
 import '../models/mark_notice_read_request.dart';
 import '../models/notice_list_model.dart';
 import '../models/notice_model.dart';
+import '../models/notice_reads_info.dart';
+import '../models/read_notice_request.dart';
 import '../models/update_notice_request.dart';
 import 'notice_remote_data_source.dart';
 
@@ -72,5 +74,13 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
     await _dio.put<Map<String, dynamic>>(
       '/v1/meetings/$meetingId/notices/$noticeId/reads/me',
     );
+  }
+
+  @override
+  Future<NoticeReadsInfo> readNotice(ReadNoticeRequest request) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/v1/meetings/${request.meetingId}/notices/${request.noticeId}/reads',
+    );
+    return NoticeReadsInfo.fromJson(response.data!);
   }
 }
