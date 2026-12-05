@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../models/approve_payment_request.dart';
 import '../models/payment_action_model.dart';
 import '../models/settlement_create_model.dart';
 import '../models/settlement_create_request.dart';
@@ -46,6 +47,14 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
   ) => _request(
     'POST',
     '/v1/meetings/${request.meetingId}/settlements/${request.settlementId}/payments/me/submissions',
+    PaymentActionModel.fromJson,
+  );
+  @override
+  Future<SettlementResponseModel<PaymentActionModel>> approvePayment(
+    ApprovePaymentRequest request,
+  ) => _request(
+    'POST',
+    '/v1/meetings/${request.meetingId}/settlements/${request.settlementId}/payments/${request.paymentId}/approval',
     PaymentActionModel.fromJson,
   );
 
