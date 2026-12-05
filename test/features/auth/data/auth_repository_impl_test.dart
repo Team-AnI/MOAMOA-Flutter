@@ -211,5 +211,48 @@ void main() {
         throwsA(const ApiException(code: ApiErrorCode.network)),
       );
     });
+
+    test('재설정 메일 요청은 이메일을 담아 POST .../password-reset-requests 로 보낸다', () async {
+      final repository = repositoryWith(200, _ok);
+
+      await repository.requestPasswordResetEmail(email: 'moa@example.com');
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/v1/auth/password-reset-requests');
+      expect(request.data, {'email': 'moa@example.com'});
+    });
+
+    test('새 비밀번호 설정은 토큰과 새 비밀번호를 담아 POST .../password-resets 로 보낸다', () async {
+      final repository = repositoryWith(200, _ok);
+
+      await repository.resetPassword(token: 'abc', newPassword: 'moamoa123');
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/v1/auth/password-resets');
+      expect(request.data, {'token': 'abc', 'newPassword': 'moamoa123'});
+    });
+
+    test('링크가 만료되면 서버의 코드와 문구를 담은 ApiException 예외가 발생한다', () async {
+      final repository = repositoryWith(
+        400,
+        jsonEncode({
+          'success': false,
+          'data': null,
+          'error': {'code': 'VALIDATION_ERROR', 'message': '유효하지 않은 링크입니다.'},
+        }),
+      );
+
+      await expectLater(
+        repository.resetPassword(token: 'old', newPassword: 'moamoa123'),
+        throwsA(
+          const ApiException(
+            code: ApiErrorCode.validation,
+            message: '유효하지 않은 링크입니다.',
+          ),
+        ),
+      );
+    });
   });
 }
