@@ -11,6 +11,9 @@ import '../models/jwt_model.dart';
 import '../models/login_request.dart';
 import '../models/password_reset_mail_request.dart';
 import '../models/password_reset_request.dart';
+import '../models/profile_color_json.dart';
+import '../models/sign_up_request.dart';
+import '../models/update_me_request.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl({
@@ -29,11 +32,29 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     String? phone,
     required bool agreedToTerms,
-  }) => throw UnimplementedError();
+  }) async {
+    final tokens = await _guard(
+      () => _authRemoteDataSource.signUp(
+        SignUpRequest(
+          name: name,
+          email: email,
+          password: password,
+          phone: phone,
+          agreedToTerms: agreedToTerms,
+        ),
+      ),
+    );
+    await _tokenStorage.save(tokens.toEntity());
+  }
 
   @override
-  Future<void> updateProfileColor(ProfileColor color) =>
-      throw UnimplementedError();
+  Future<void> updateProfileColor(ProfileColor color) {
+    return _guard(
+      () => _authRemoteDataSource.updateMe(
+        UpdateMeRequest(profileColor: color.serverValue),
+      ),
+    );
+  }
 
   @override
   Future<void> login({required String email, required String password}) async {
@@ -58,12 +79,14 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> resetPassword({
     required String token,
     required String newPassword,
-  }) {
-    return _guard(
+  }) async {
+    await _guard(
       () => _authRemoteDataSource.resetPassword(
         PasswordResetRequest(token: token, newPassword: newPassword),
       ),
     );
+    // 새 비밀번호로 다시 로그인하도록, 이 기기에 로그인해 있었으면 토큰을 지웁니다.
+    await _tokenStorage.clear();
   }
 
   /// Dio 오류와 응답 해석 실패를 공통 예외 ApiException 으로 바꿉니다.
