@@ -13,7 +13,9 @@ import 'package:moamoa/features/auth/domain/usecases/login_with_email.dart';
 import 'package:moamoa/features/auth/domain/usecases/request_password_reset.dart';
 import 'package:moamoa/features/auth/domain/usecases/reset_password.dart';
 import 'package:moamoa/features/auth/domain/usecases/sign_up_with_email.dart';
+import 'package:moamoa/features/auth/domain/usecases/update_my_profile.dart';
 import 'package:moamoa/features/auth/domain/usecases/update_profile_color.dart';
+import 'package:moamoa/features/auth/domain/usecases/login_with_email.dart';
 
 import '../fakes/fake_auth_repository.dart';
 
@@ -283,6 +285,22 @@ void main() {
     });
   });
 
+  group(LoginWithEmail, () {
+    test('이메일과 비밀번호를 그대로 로그인을 요청한다', () async {
+      final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
+
+      await loginWithEmail(
+        const LoginWithEmailParams(
+          email: 'moa@example.com',
+          password: ' moamoa123',
+        ),
+      );
+
+      expect(repository.logins, [
+        (email: 'moa@example.com', password: ' moamoa123'),
+      ]);
+    });
+  });
   group(SignUpWithEmail, () {
     SignUpWithEmailParams params({
       String name = '이서연',
@@ -341,6 +359,37 @@ void main() {
       );
 
       expect(repository.profileColors, [ProfileColor.blue]);
+    });
+  });
+  group(UpdateMyProfile, () {
+    test('입력한 이름·휴대폰·프로필 색으로 프로필 편집을 요청한다', () async {
+      final updateMyProfile = UpdateMyProfileImpl(authRepository: repository);
+
+      await updateMyProfile(
+        const UpdateMyProfileParams(
+          name: '이서연',
+          phone: '010-1234-5678',
+          color: ProfileColor.gray,
+        ),
+      );
+
+      expect(repository.profileUpdates, [
+        (name: '이서연', phone: '010-1234-5678', color: ProfileColor.gray),
+      ]);
+    });
+
+    test('휴대폰을 비웠으면 휴대폰 번호를 지우도록 null 로 요청한다', () async {
+      final updateMyProfile = UpdateMyProfileImpl(authRepository: repository);
+
+      await updateMyProfile(
+        const UpdateMyProfileParams(
+          name: '이서연',
+          phone: '',
+          color: ProfileColor.gray,
+        ),
+      );
+
+      expect(repository.profileUpdates.single.phone, isNull);
     });
   });
 }

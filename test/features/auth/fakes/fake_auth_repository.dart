@@ -153,6 +153,9 @@ class FakeAuthRepository implements AuthRepository {
     if (error != null) throw error!;
   }
 
+  /// 로그인을 요청한 이메일·비밀번호 (호출 순서대로)
+  final List<({String email, String password})> logins = [];
+
   @override
   Future<void> resetPassword({
     required String token,
