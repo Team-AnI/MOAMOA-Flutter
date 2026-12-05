@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 
 import '../models/create_vote_request.dart';
+import '../models/fetch_vote_request.dart';
+import '../models/vote_model.dart';
 import 'vote_remote_data_source.dart';
 
 /// 투표 API 를 Dio 로 호출합니다.
@@ -18,6 +20,14 @@ class VoteRemoteDataSourceImpl implements VoteRemoteDataSource {
       data: request.toJson(),
     );
     return _data(response)['scheduleId'] as int;
+  }
+
+  @override
+  Future<VoteModel> fetchVote(FetchVoteRequest request) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/v1/meetings/${request.meetingId}/schedules/${request.scheduleId}/candidates',
+    );
+    return VoteModel.fromJson(_data(response));
   }
 
   /// 공통 응답 { success, data, error, timestamp } 에서 data 를 꺼냅니다.
