@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ScheduleUpdateRequest {
 
- int get meetingId; int get scheduleId; String? get title; String? get description; DateTime? get startAt; DateTime? get endAt; String? get location;
+ int get meetingId; int get scheduleId; String? get title; String? get description; DateTime? get startAt; DateTime? get endAt; String? get location; bool get clearEndAt;
 /// Create a copy of ScheduleUpdateRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +26,16 @@ $ScheduleUpdateRequestCopyWith<ScheduleUpdateRequest> get copyWith => _$Schedule
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleUpdateRequest&&(identical(other.meetingId, meetingId) || other.meetingId == meetingId)&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.endAt, endAt) || other.endAt == endAt)&&(identical(other.location, location) || other.location == location));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleUpdateRequest&&(identical(other.meetingId, meetingId) || other.meetingId == meetingId)&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.endAt, endAt) || other.endAt == endAt)&&(identical(other.location, location) || other.location == location)&&(identical(other.clearEndAt, clearEndAt) || other.clearEndAt == clearEndAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,meetingId,scheduleId,title,description,startAt,endAt,location);
+int get hashCode => Object.hash(runtimeType,meetingId,scheduleId,title,description,startAt,endAt,location,clearEndAt);
 
 @override
 String toString() {
-  return 'ScheduleUpdateRequest(meetingId: $meetingId, scheduleId: $scheduleId, title: $title, description: $description, startAt: $startAt, endAt: $endAt, location: $location)';
+  return 'ScheduleUpdateRequest(meetingId: $meetingId, scheduleId: $scheduleId, title: $title, description: $description, startAt: $startAt, endAt: $endAt, location: $location, clearEndAt: $clearEndAt)';
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $ScheduleUpdateRequestCopyWith<$Res>  {
   factory $ScheduleUpdateRequestCopyWith(ScheduleUpdateRequest value, $Res Function(ScheduleUpdateRequest) _then) = _$ScheduleUpdateRequestCopyWithImpl;
 @useResult
 $Res call({
- int meetingId, int scheduleId, String? title, String? description, DateTime? startAt, DateTime? endAt, String? location
+ int meetingId, int scheduleId, String? title, String? description, DateTime? startAt, DateTime? endAt, String? location, bool clearEndAt
 });
 
 
@@ -63,7 +63,7 @@ class _$ScheduleUpdateRequestCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleUpdateRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? meetingId = null,Object? scheduleId = null,Object? title = freezed,Object? description = freezed,Object? startAt = freezed,Object? endAt = freezed,Object? location = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? meetingId = null,Object? scheduleId = null,Object? title = freezed,Object? description = freezed,Object? startAt = freezed,Object? endAt = freezed,Object? location = freezed,Object? clearEndAt = null,}) {
   return _then(ScheduleUpdateRequest(
 meetingId: null == meetingId ? _self.meetingId : meetingId // ignore: cast_nullable_to_non_nullable
 as int,scheduleId: null == scheduleId ? _self.scheduleId : scheduleId // ignore: cast_nullable_to_non_nullable
@@ -72,7 +72,8 @@ as String?,description: freezed == description ? _self.description : description
 as String?,startAt: freezed == startAt ? _self.startAt : startAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,endAt: freezed == endAt ? _self.endAt : endAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,clearEndAt: null == clearEndAt ? _self.clearEndAt : clearEndAt // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int meetingId,  int scheduleId,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int meetingId,  int scheduleId,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location,  bool clearEndAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScheduleUpdateRequest() when $default != null:
-return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
+return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location,_that.clearEndAt);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int meetingId,  int scheduleId,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int meetingId,  int scheduleId,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location,  bool clearEndAt)  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleUpdateRequest():
-return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
+return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location,_that.clearEndAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int meetingId,  int scheduleId,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int meetingId,  int scheduleId,  String? title,  String? description,  DateTime? startAt,  DateTime? endAt,  String? location,  bool clearEndAt)?  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleUpdateRequest() when $default != null:
-return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
+return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location,_that.clearEndAt);case _:
   return null;
 
 }
@@ -213,7 +214,7 @@ return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_
 
 
 class _ScheduleUpdateRequest implements ScheduleUpdateRequest {
-  const _ScheduleUpdateRequest({required this.meetingId, required this.scheduleId, this.title, this.description, this.startAt, this.endAt, this.location});
+  const _ScheduleUpdateRequest({required this.meetingId, required this.scheduleId, this.title, this.description, this.startAt, this.endAt, this.location, this.clearEndAt = false});
   
 
 @override final  int meetingId;
@@ -223,6 +224,7 @@ class _ScheduleUpdateRequest implements ScheduleUpdateRequest {
 @override final  DateTime? startAt;
 @override final  DateTime? endAt;
 @override final  String? location;
+@override@JsonKey() final  bool clearEndAt;
 
 /// Create a copy of ScheduleUpdateRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -234,16 +236,16 @@ _$ScheduleUpdateRequestCopyWith<_ScheduleUpdateRequest> get copyWith => __$Sched
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleUpdateRequest&&(identical(other.meetingId, meetingId) || other.meetingId == meetingId)&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.endAt, endAt) || other.endAt == endAt)&&(identical(other.location, location) || other.location == location));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleUpdateRequest&&(identical(other.meetingId, meetingId) || other.meetingId == meetingId)&&(identical(other.scheduleId, scheduleId) || other.scheduleId == scheduleId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.endAt, endAt) || other.endAt == endAt)&&(identical(other.location, location) || other.location == location)&&(identical(other.clearEndAt, clearEndAt) || other.clearEndAt == clearEndAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,meetingId,scheduleId,title,description,startAt,endAt,location);
+int get hashCode => Object.hash(runtimeType,meetingId,scheduleId,title,description,startAt,endAt,location,clearEndAt);
 
 @override
 String toString() {
-  return 'ScheduleUpdateRequest(meetingId: $meetingId, scheduleId: $scheduleId, title: $title, description: $description, startAt: $startAt, endAt: $endAt, location: $location)';
+  return 'ScheduleUpdateRequest(meetingId: $meetingId, scheduleId: $scheduleId, title: $title, description: $description, startAt: $startAt, endAt: $endAt, location: $location, clearEndAt: $clearEndAt)';
 }
 
 
@@ -254,7 +256,7 @@ abstract mixin class _$ScheduleUpdateRequestCopyWith<$Res> implements $ScheduleU
   factory _$ScheduleUpdateRequestCopyWith(_ScheduleUpdateRequest value, $Res Function(_ScheduleUpdateRequest) _then) = __$ScheduleUpdateRequestCopyWithImpl;
 @override @useResult
 $Res call({
- int meetingId, int scheduleId, String? title, String? description, DateTime? startAt, DateTime? endAt, String? location
+ int meetingId, int scheduleId, String? title, String? description, DateTime? startAt, DateTime? endAt, String? location, bool clearEndAt
 });
 
 
@@ -271,7 +273,7 @@ class __$ScheduleUpdateRequestCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleUpdateRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? meetingId = null,Object? scheduleId = null,Object? title = freezed,Object? description = freezed,Object? startAt = freezed,Object? endAt = freezed,Object? location = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? meetingId = null,Object? scheduleId = null,Object? title = freezed,Object? description = freezed,Object? startAt = freezed,Object? endAt = freezed,Object? location = freezed,Object? clearEndAt = null,}) {
   return _then(_ScheduleUpdateRequest(
 meetingId: null == meetingId ? _self.meetingId : meetingId // ignore: cast_nullable_to_non_nullable
 as int,scheduleId: null == scheduleId ? _self.scheduleId : scheduleId // ignore: cast_nullable_to_non_nullable
@@ -280,7 +282,8 @@ as String?,description: freezed == description ? _self.description : description
 as String?,startAt: freezed == startAt ? _self.startAt : startAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,endAt: freezed == endAt ? _self.endAt : endAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,clearEndAt: null == clearEndAt ? _self.clearEndAt : clearEndAt // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
