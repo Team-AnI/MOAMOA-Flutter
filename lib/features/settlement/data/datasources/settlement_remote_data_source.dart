@@ -1,5 +1,6 @@
 import '../models/approve_payment_request.dart';
 import '../models/payment_action_model.dart';
+import '../models/refund_payment_request.dart';
 import '../models/regular_due_create_model.dart';
 import '../models/regular_due_create_request.dart';
 import '../models/regular_due_delete_model.dart';
@@ -58,5 +59,8 @@ abstract interface class SettlementRemoteDataSource {
   );
   Future<SettlementResponseModel<SettlementCanceledModel>> cancelSettlement(
     SettlementCancelRequest request,
+  );
+  Future<SettlementResponseModel<PaymentActionModel>> refundPayment(
+    RefundPaymentRequest request,
   );
 }

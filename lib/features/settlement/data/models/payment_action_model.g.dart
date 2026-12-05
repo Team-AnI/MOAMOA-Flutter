@@ -16,6 +16,9 @@ _PaymentActionModel _$PaymentActionModelFromJson(Map<String, dynamic> json) =>
       confirmedAt: json['confirmedAt'] == null
           ? null
           : DateTime.parse(json['confirmedAt'] as String),
+      refundedAt: json['refundedAt'] == null
+          ? null
+          : DateTime.parse(json['refundedAt'] as String),
       rejectionReason: json['rejectionReason'] as String?,
     );
 
@@ -25,5 +28,6 @@ Map<String, dynamic> _$PaymentActionModelToJson(_PaymentActionModel instance) =>
       'status': instance.status,
       'submittedAt': instance.submittedAt?.toIso8601String(),
       'confirmedAt': instance.confirmedAt?.toIso8601String(),
+      'refundedAt': instance.refundedAt?.toIso8601String(),
       'rejectionReason': instance.rejectionReason,
     };
