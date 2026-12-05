@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../models/create_vote_request.dart';
 import '../models/fetch_vote_request.dart';
+import '../models/submit_my_vote_request.dart';
 import '../models/vote_model.dart';
 import 'vote_remote_data_source.dart';
 
@@ -28,6 +29,14 @@ class VoteRemoteDataSourceImpl implements VoteRemoteDataSource {
       '/v1/meetings/${request.meetingId}/schedules/${request.scheduleId}/candidates',
     );
     return VoteModel.fromJson(_data(response));
+  }
+
+  @override
+  Future<void> submitMyVote(SubmitMyVoteRequest request) async {
+    await _dio.put<Map<String, dynamic>>(
+      '/v1/meetings/${request.meetingId}/schedules/${request.scheduleId}/votes/me',
+      data: request.toJson(),
+    );
   }
 
   /// 공통 응답 { success, data, error, timestamp } 에서 data 를 꺼냅니다.
