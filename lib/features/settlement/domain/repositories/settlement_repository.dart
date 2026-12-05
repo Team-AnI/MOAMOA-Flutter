@@ -1,3 +1,4 @@
+import '../entities/current_settlement_application.dart';
 import '../entities/create_settlement_input.dart';
 import '../entities/created_regular_due.dart';
 import '../entities/payment_action.dart';
@@ -10,43 +11,56 @@ import '../entities/settlement_edit_input.dart';
 
 /// 정산·회비 조회와 명령의 계약입니다. HTTP 호출과 화면 판단은 포함하지 않습니다.
 abstract interface class SettlementRepository {
-  Future<int> createSettlement(CreateSettlementInput input);
-  Future<List<Settlement>> getSettlements(int meetingId);
-  Future<SettlementDetail> getSettlement(int meetingId, int settlementId);
-  Future<PaymentAction> submitPayment(int meetingId, int settlementId);
-  Future<PaymentAction> approvePayment(
-    int meetingId,
-    int settlementId,
-    int paymentId,
-  );
-  Future<PaymentAction> rejectPayment(
-    int meetingId,
-    int settlementId,
-    int paymentId, {
+  Future<int> createSettlement({required CreateSettlementInput input});
+  Future<List<Settlement>> getSettlements({required int meetingId});
+  Future<SettlementDetail> getSettlement({
+    required int meetingId,
+    required int settlementId,
+  });
+  Future<PaymentAction> submitPayment({
+    required int meetingId,
+    required int settlementId,
+  });
+  Future<PaymentAction> approvePayment({
+    required int meetingId,
+    required int settlementId,
+    required int paymentId,
+  });
+  Future<PaymentAction> rejectPayment({
+    required int meetingId,
+    required int settlementId,
+    required int paymentId,
     String? reason,
   });
-  Future<List<RegularDue>> getRegularDues(int meetingId);
-  Future<CreatedRegularDue> createRegularDue(
-    int meetingId,
-    RegularDueInput input,
-  );
+  Future<List<RegularDue>> getRegularDues({required int meetingId});
+  Future<CreatedRegularDue> createRegularDue({
+    required int meetingId,
+    required RegularDueInput input,
+  });
 
-  /// 이번 회차 반영: true는 반영, false는 미반영, null은 미요청 또는 회차 없음입니다.
-  Future<bool?> updateRegularDue(
-    int meetingId,
-    int regularDuesId,
-    RegularDueUpdate changes,
-  );
-  Future<void> deleteRegularDue(int meetingId, int regularDuesId);
-  Future<void> updateSettlement(
-    int meetingId,
-    int settlementId,
-    SettlementEditInput input,
-  );
-  Future<void> cancelSettlement(
-    int meetingId,
-    int settlementId, {
+  /// 이번 회차 반영 결과를 구분합니다. 미요청과 요청했지만 응답이 없는 경우는 다릅니다.
+  Future<CurrentSettlementApplication> updateRegularDue({
+    required int meetingId,
+    required int regularDuesId,
+    required RegularDueUpdate changes,
+  });
+  Future<void> deleteRegularDue({
+    required int meetingId,
+    required int regularDuesId,
+  });
+  Future<void> updateSettlement({
+    required int meetingId,
+    required int settlementId,
+    required SettlementEditInput input,
+  });
+  Future<void> cancelSettlement({
+    required int meetingId,
+    required int settlementId,
     String? reason,
   });
-  Future<void> refundPayment(int meetingId, int settlementId, int paymentId);
+  Future<void> refundPayment({
+    required int meetingId,
+    required int settlementId,
+    required int paymentId,
+  });
 }

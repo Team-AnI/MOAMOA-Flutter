@@ -23,8 +23,8 @@ final class SubmitPaymentImpl implements SubmitPayment {
   @override
   Future<PaymentAction> call(SubmitPaymentParams params) {
     return _settlementRepository.submitPayment(
-      params.meetingId,
-      params.settlementId,
+      meetingId: params.meetingId,
+      settlementId: params.settlementId,
     );
   }
 }

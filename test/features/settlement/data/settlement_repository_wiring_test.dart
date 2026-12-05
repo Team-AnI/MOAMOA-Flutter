@@ -1,3 +1,5 @@
+import 'package:moamoa/features/settlement/domain/entities/current_settlement_application.dart';
+
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -41,7 +43,7 @@ void main() {
     test('생성 입력을 공통 Dio에 전달하고 정산 식별자를 반환한다', () async {
       final repo = container.read(settlementRepositoryProvider);
       final id = await repo.createSettlement(
-        CreateSettlementInput(
+        input: CreateSettlementInput(
           meetingId: 7,
           title: '식비',
           totalAmount: 45000,
@@ -62,36 +64,57 @@ void main() {
     test('조회 결과를 도메인 목록·상세·회비 값으로 변환한다', () async {
       final repo = container.read(settlementRepositoryProvider);
       adapter.envelope = Map<String, dynamic>.from(fixtures['2'] as Map);
-      expect((await repo.getSettlements(7)).single.id, 40);
+      expect((await repo.getSettlements(meetingId: 7)).single.id, 40);
       adapter.envelope = Map<String, dynamic>.from(fixtures['3'] as Map);
       expect(
-        (await repo.getSettlement(7, 40)).settlementType,
+        (await repo.getSettlement(
+          meetingId: 7,
+          settlementId: 40,
+        )).settlementType,
         SettlementType.general,
       );
       adapter.envelope = Map<String, dynamic>.from(fixtures['8'] as Map);
-      expect((await repo.getRegularDues(7)).single.cycle, DuesCycle.monthly);
+      expect(
+        (await repo.getRegularDues(meetingId: 7)).single.cycle,
+        DuesCycle.monthly,
+      );
     });
     test('납부 제출·승인·반려·환불의 전용 요청 식별자를 연결한다', () async {
       final repo = container.read(settlementRepositoryProvider);
       adapter.envelope = Map<String, dynamic>.from(fixtures['4'] as Map);
-      expect((await repo.submitPayment(7, 40)).paymentId, 81);
+      expect(
+        (await repo.submitPayment(meetingId: 7, settlementId: 40)).paymentId,
+        81,
+      );
       adapter.envelope = Map<String, dynamic>.from(fixtures['5'] as Map);
-      expect((await repo.approvePayment(7, 40, 81)).confirmedAt, isNotNull);
+      expect(
+        (await repo.approvePayment(
+          meetingId: 7,
+          settlementId: 40,
+          paymentId: 81,
+        )).confirmedAt,
+        isNotNull,
+      );
       adapter.envelope = Map<String, dynamic>.from(fixtures['6'] as Map);
       expect(
-        (await repo.rejectPayment(7, 40, 81, reason: '미확인')).rejectionReason,
+        (await repo.rejectPayment(
+          meetingId: 7,
+          settlementId: 40,
+          paymentId: 81,
+          reason: '미확인',
+        )).rejectionReason,
         isNotEmpty,
       );
       adapter.envelope = Map<String, dynamic>.from(fixtures['13'] as Map);
-      await repo.refundPayment(7, 40, 81);
+      await repo.refundPayment(meetingId: 7, settlementId: 40, paymentId: 81);
       expect(adapter.requests.last.uri.path, endsWith('/payments/81/refund'));
     });
     test('회비 생성은 요청 여부로 실제 청구 결과를 추정하지 않는다', () async {
       final repo = container.read(settlementRepositoryProvider);
       adapter.envelope = Map<String, dynamic>.from(fixtures['7'] as Map);
       final result = await repo.createRegularDue(
-        7,
-        const RegularDueInput(
+        meetingId: 7,
+        input: const RegularDueInput(
           title: '회비',
           amount: 10000,
           cycle: DuesCycle.monthly,
@@ -121,16 +144,20 @@ void main() {
         };
         expect(
           await repo.updateRegularDue(
-            7,
-            7,
-            const RegularDueUpdate(
+            meetingId: 7,
+            regularDuesId: 7,
+            changes: const RegularDueUpdate(
               dueDays: 0,
               isActive: false,
               postNotice: false,
               applyToCurrentSettlement: true,
             ),
           ),
-          flag,
+          switch (flag) {
+            true => CurrentSettlementApplication.applied,
+            false => CurrentSettlementApplication.notApplied,
+            null => CurrentSettlementApplication.unknown,
+          },
         );
       }
       expect(adapter.requests.last.data, {
@@ -140,20 +167,40 @@ void main() {
         'applyToCurrentSettlement': true,
       });
     });
+    test('미요청을 서버의 반영 응답과 구분한다', () async {
+      final repo = container.read(settlementRepositoryProvider);
+      final data = Map<String, dynamic>.from(
+        (fixtures['9'] as Map)['data'] as Map,
+      );
+      adapter.envelope = {
+        'success': true,
+        'data': {...data, 'currentSettlementApplied': true},
+      };
+      final result = await repo.updateRegularDue(
+        meetingId: 7,
+        regularDuesId: 7,
+        changes: const RegularDueUpdate(title: '다음 회차 제목'),
+      );
+      expect(result, CurrentSettlementApplication.notRequested);
+      expect(
+        adapter.requests.single.data.containsKey('applyToCurrentSettlement'),
+        isFalse,
+      );
+    });
     test('정산 변경은 변경 필드만 보내고 취소·회비 삭제도 연결한다', () async {
       final repo = container.read(settlementRepositoryProvider);
       adapter.envelope = Map<String, dynamic>.from(fixtures['11'] as Map);
       await repo.updateSettlement(
-        7,
-        40,
-        const SettlementEditInput(title: '변경', unlinkSchedule: true),
+        meetingId: 7,
+        settlementId: 40,
+        input: const SettlementEditInput(title: '변경', unlinkSchedule: true),
       );
       expect(adapter.requests.last.data, {'title': '변경', 'scheduleId': null});
       adapter.envelope = Map<String, dynamic>.from(fixtures['12'] as Map);
-      await repo.cancelSettlement(7, 40, reason: '중복');
+      await repo.cancelSettlement(meetingId: 7, settlementId: 40, reason: '중복');
       expect(adapter.requests.last.data, {'reason': '중복'});
       adapter.envelope = Map<String, dynamic>.from(fixtures['10'] as Map);
-      await repo.deleteRegularDue(7, 7);
+      await repo.deleteRegularDue(meetingId: 7, regularDuesId: 7);
       expect(adapter.requests.last.uri.path, endsWith('/regular-dues/7'));
     });
     test('공통 Dio의 실패 code·message를 공통 예외로 변환한다', () async {
@@ -164,7 +211,9 @@ void main() {
         'error': {'code': 'FORBIDDEN', 'message': '권한 없음'},
       };
       await expectLater(
-        container.read(settlementRepositoryProvider).getSettlements(7),
+        container
+            .read(settlementRepositoryProvider)
+            .getSettlements(meetingId: 7),
         throwsA(
           isA<ApiException>()
               .having((e) => e.code, 'code', ApiErrorCode.forbidden)
@@ -179,7 +228,7 @@ void main() {
       )..['settlementId'] = 40.5;
       adapter.envelope = {'success': true, 'data': data};
       await expectLater(
-        repo.getSettlement(7, 40),
+        repo.getSettlement(meetingId: 7, settlementId: 40),
         throwsA(
           isA<ApiException>().having(
             (e) => e.code,
@@ -190,7 +239,7 @@ void main() {
       );
       adapter.envelope = {'success': true, 'data': null};
       await expectLater(
-        repo.getSettlement(7, 40),
+        repo.getSettlement(meetingId: 7, settlementId: 40),
         throwsA(
           isA<ApiException>().having(
             (e) => e.code,
@@ -214,7 +263,9 @@ void main() {
         },
       };
       expect(
-        (await container.read(settlementRepositoryProvider).getSettlements(7))
+        (await container
+                .read(settlementRepositoryProvider)
+                .getSettlements(meetingId: 7))
             .single
             .memberCount,
         -1,
