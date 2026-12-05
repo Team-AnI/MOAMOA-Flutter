@@ -1,5 +1,7 @@
 import '../models/approve_payment_request.dart';
 import '../models/payment_action_model.dart';
+import '../models/regular_due_create_model.dart';
+import '../models/regular_due_create_request.dart';
 import '../models/reject_payment_request.dart';
 import '../models/settlement_create_model.dart';
 import '../models/settlement_create_request.dart';
@@ -28,5 +30,8 @@ abstract interface class SettlementRemoteDataSource {
   );
   Future<SettlementResponseModel<PaymentActionModel>> rejectPayment(
     RejectPaymentRequest request,
+  );
+  Future<SettlementResponseModel<RegularDueCreateModel>> createRegularDue(
+    RegularDueCreateRequest request,
   );
 }

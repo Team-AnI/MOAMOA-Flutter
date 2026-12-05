@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 
 import '../models/approve_payment_request.dart';
 import '../models/payment_action_model.dart';
+import '../models/regular_due_create_model.dart';
+import '../models/regular_due_create_request.dart';
 import '../models/reject_payment_request.dart';
 import '../models/settlement_create_model.dart';
 import '../models/settlement_create_request.dart';
@@ -65,6 +67,15 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
     'POST',
     '/v1/meetings/${request.meetingId}/settlements/${request.settlementId}/payments/${request.paymentId}/rejection',
     PaymentActionModel.fromJson,
+    body: request.toJson(),
+  );
+  @override
+  Future<SettlementResponseModel<RegularDueCreateModel>> createRegularDue(
+    RegularDueCreateRequest request,
+  ) => _request(
+    'POST',
+    '/v1/meetings/${request.meetingId}/regular-dues',
+    RegularDueCreateModel.fromJson,
     body: request.toJson(),
   );
 
