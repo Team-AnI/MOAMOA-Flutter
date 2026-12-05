@@ -35,9 +35,9 @@ final class RejectPaymentImpl implements RejectPayment {
       );
     }
     return _settlementRepository.rejectPayment(
-      params.meetingId,
-      params.settlementId,
-      params.paymentId,
+      meetingId: params.meetingId,
+      settlementId: params.settlementId,
+      paymentId: params.paymentId,
       reason: params.reason?.trim().isEmpty == true
           ? null
           : params.reason?.trim(),
