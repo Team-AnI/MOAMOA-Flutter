@@ -22,8 +22,8 @@ final class DeleteRegularDueImpl implements DeleteRegularDue {
   @override
   Future<void> call(DeleteRegularDueParams params) async {
     return _settlementRepository.deleteRegularDue(
-      params.meetingId,
-      params.regularDuesId,
+      meetingId: params.meetingId,
+      regularDuesId: params.regularDuesId,
     );
   }
 }

@@ -18,5 +18,5 @@ final class GetSettlementsImpl implements GetSettlements {
   final SettlementRepository _settlementRepository;
   @override
   Future<List<Settlement>> call(GetSettlementsParams params) =>
-      _settlementRepository.getSettlements(params.meetingId);
+      _settlementRepository.getSettlements(meetingId: params.meetingId);
 }
