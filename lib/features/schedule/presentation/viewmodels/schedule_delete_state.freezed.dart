@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ScheduleDeleteState {
 
- ScheduleDeleteStatus get status;
+ ScheduleDeleteStatus get status;/// [status] 가 failure 일 때 서버가 보낸 안내 문구입니다. 없으면 화면 기본 문구를 씁니다.
+ String? get errorMessage;
 /// Create a copy of ScheduleDeleteState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +27,16 @@ $ScheduleDeleteStateCopyWith<ScheduleDeleteState> get copyWith => _$ScheduleDele
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleDeleteState&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScheduleDeleteState&&(identical(other.status, status) || other.status == status)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status);
+int get hashCode => Object.hash(runtimeType,status,errorMessage);
 
 @override
 String toString() {
-  return 'ScheduleDeleteState(status: $status)';
+  return 'ScheduleDeleteState(status: $status, errorMessage: $errorMessage)';
 }
 
 
@@ -46,7 +47,7 @@ abstract mixin class $ScheduleDeleteStateCopyWith<$Res>  {
   factory $ScheduleDeleteStateCopyWith(ScheduleDeleteState value, $Res Function(ScheduleDeleteState) _then) = _$ScheduleDeleteStateCopyWithImpl;
 @useResult
 $Res call({
- ScheduleDeleteStatus status
+ ScheduleDeleteStatus status, String? errorMessage
 });
 
 
@@ -63,10 +64,11 @@ class _$ScheduleDeleteStateCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleDeleteState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? errorMessage = freezed,}) {
   return _then(ScheduleDeleteState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ScheduleDeleteStatus,
+as ScheduleDeleteStatus,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -151,10 +153,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScheduleDeleteStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScheduleDeleteStatus status,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ScheduleDeleteState() when $default != null:
-return $default(_that.status);case _:
+return $default(_that.status,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -172,10 +174,10 @@ return $default(_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScheduleDeleteStatus status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScheduleDeleteStatus status,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleDeleteState():
-return $default(_that.status);case _:
+return $default(_that.status,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -192,10 +194,10 @@ return $default(_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScheduleDeleteStatus status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScheduleDeleteStatus status,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _ScheduleDeleteState() when $default != null:
-return $default(_that.status);case _:
+return $default(_that.status,_that.errorMessage);case _:
   return null;
 
 }
@@ -207,10 +209,12 @@ return $default(_that.status);case _:
 
 
 class _ScheduleDeleteState implements ScheduleDeleteState {
-  const _ScheduleDeleteState({this.status = ScheduleDeleteStatus.initial});
+  const _ScheduleDeleteState({this.status = ScheduleDeleteStatus.initial, this.errorMessage});
   
 
 @override@JsonKey() final  ScheduleDeleteStatus status;
+/// [status] 가 failure 일 때 서버가 보낸 안내 문구입니다. 없으면 화면 기본 문구를 씁니다.
+@override final  String? errorMessage;
 
 /// Create a copy of ScheduleDeleteState
 /// with the given fields replaced by the non-null parameter values.
@@ -222,16 +226,16 @@ _$ScheduleDeleteStateCopyWith<_ScheduleDeleteState> get copyWith => __$ScheduleD
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleDeleteState&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScheduleDeleteState&&(identical(other.status, status) || other.status == status)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status);
+int get hashCode => Object.hash(runtimeType,status,errorMessage);
 
 @override
 String toString() {
-  return 'ScheduleDeleteState(status: $status)';
+  return 'ScheduleDeleteState(status: $status, errorMessage: $errorMessage)';
 }
 
 
@@ -242,7 +246,7 @@ abstract mixin class _$ScheduleDeleteStateCopyWith<$Res> implements $ScheduleDel
   factory _$ScheduleDeleteStateCopyWith(_ScheduleDeleteState value, $Res Function(_ScheduleDeleteState) _then) = __$ScheduleDeleteStateCopyWithImpl;
 @override @useResult
 $Res call({
- ScheduleDeleteStatus status
+ ScheduleDeleteStatus status, String? errorMessage
 });
 
 
@@ -259,10 +263,11 @@ class __$ScheduleDeleteStateCopyWithImpl<$Res>
 
 /// Create a copy of ScheduleDeleteState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? errorMessage = freezed,}) {
   return _then(_ScheduleDeleteState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ScheduleDeleteStatus,
+as ScheduleDeleteStatus,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

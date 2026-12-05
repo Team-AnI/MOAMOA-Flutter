@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/features/schedule/domain/usecases/update_schedule.dart';
 
 import '../providers/schedule_providers.dart';
@@ -42,6 +43,7 @@ class ScheduleEditViewModel extends Notifier<ScheduleEditState> {
     final keepAliveLink = ref.keepAlive();
 
     ScheduleEditStatus result;
+    String? errorMessage;
     try {
       await ref.read(updateScheduleProvider)(
         UpdateScheduleParams(
@@ -55,6 +57,9 @@ class ScheduleEditViewModel extends Notifier<ScheduleEditState> {
         ),
       );
       result = ScheduleEditStatus.success;
+    } on ApiException catch (e) {
+      result = ScheduleEditStatus.failure;
+      errorMessage = e.userMessage;
     } catch (_) {
       result = ScheduleEditStatus.failure;
     }
@@ -64,7 +69,7 @@ class ScheduleEditViewModel extends Notifier<ScheduleEditState> {
       ref.invalidate(scheduleDetailProvider);
       ref.invalidate(scheduleListProvider);
     }
-    state = state.copyWith(status: result);
+    state = state.copyWith(status: result, errorMessage: errorMessage);
     keepAliveLink.close();
   }
 }
