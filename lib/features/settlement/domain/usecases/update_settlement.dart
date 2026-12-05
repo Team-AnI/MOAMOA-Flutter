@@ -87,9 +87,9 @@ final class UpdateSettlementImpl implements UpdateSettlement {
       );
     }
     return _settlementRepository.updateSettlement(
-      params.meetingId,
-      params.settlementId,
-      v,
+      meetingId: params.meetingId,
+      settlementId: params.settlementId,
+      input: v,
     );
   }
 }

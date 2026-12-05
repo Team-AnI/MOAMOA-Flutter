@@ -23,7 +23,7 @@ final class GetSettlementImpl implements GetSettlement {
   @override
   Future<SettlementDetail> call(GetSettlementParams params) =>
       _settlementRepository.getSettlement(
-        params.meetingId,
-        params.settlementId,
+        meetingId: params.meetingId,
+        settlementId: params.settlementId,
       );
 }
