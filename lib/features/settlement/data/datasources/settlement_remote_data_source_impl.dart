@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 
 import '../models/settlement_create_model.dart';
 import '../models/settlement_create_request.dart';
+import '../models/settlement_list_model.dart';
+import '../models/settlement_list_request.dart';
 import '../models/settlement_response_model.dart';
 
 import 'settlement_remote_data_source.dart';
@@ -17,6 +19,14 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
     '/v1/meetings/${request.meetingId}/settlements',
     SettlementCreateModel.fromJson,
     body: request.toJson(),
+  );
+  @override
+  Future<SettlementResponseModel<SettlementListModel>> getSettlements(
+    SettlementListRequest request,
+  ) => _request(
+    'GET',
+    '/v1/meetings/${request.meetingId}/settlements',
+    SettlementListModel.fromJson,
   );
 
   Future<SettlementResponseModel<T>> _request<T>(
