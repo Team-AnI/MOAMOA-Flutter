@@ -9,12 +9,12 @@ part of 'settlement_create_model.dart';
 _SettlementCreateModel _$SettlementCreateModelFromJson(
   Map<String, dynamic> json,
 ) => _SettlementCreateModel(
-  settlementId: (json['settlementId'] as num).toInt(),
+  settlementId: readSettlementId(json['settlementId']),
   title: json['title'] as String,
   totalAmount: (json['totalAmount'] as num).toInt(),
   memberCount: (json['memberCount'] as num).toInt(),
   status: json['status'] as String,
-  noticeId: (json['noticeId'] as num?)?.toInt(),
+  noticeId: readOptionalSettlementId(json['noticeId']),
 );
 
 Map<String, dynamic> _$SettlementCreateModelToJson(

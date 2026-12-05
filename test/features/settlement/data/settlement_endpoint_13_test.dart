@@ -74,7 +74,7 @@ void main() {
       };
       await expectLater(
         source.refundPayment(request),
-        throwsA(isA<TypeError>()),
+        throwsA(anyOf(isA<TypeError>(), isA<FormatException>())),
       );
     });
   });

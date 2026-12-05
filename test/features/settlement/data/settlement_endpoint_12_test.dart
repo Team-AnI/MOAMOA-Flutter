@@ -74,7 +74,7 @@ void main() {
       };
       await expectLater(
         source.cancelSettlement(request),
-        throwsA(isA<TypeError>()),
+        throwsA(anyOf(isA<TypeError>(), isA<FormatException>())),
       );
     });
   });

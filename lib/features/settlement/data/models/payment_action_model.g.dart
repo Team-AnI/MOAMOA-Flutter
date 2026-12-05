@@ -8,7 +8,7 @@ part of 'payment_action_model.dart';
 
 _PaymentActionModel _$PaymentActionModelFromJson(Map<String, dynamic> json) =>
     _PaymentActionModel(
-      paymentId: (json['paymentId'] as num).toInt(),
+      paymentId: readSettlementId(json['paymentId']),
       status: json['status'] as String,
       submittedAt: json['submittedAt'] == null
           ? null

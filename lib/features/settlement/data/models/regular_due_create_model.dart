@@ -1,12 +1,14 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'settlement_id_json.dart';
+
 part 'regular_due_create_model.freezed.dart';
 part 'regular_due_create_model.g.dart';
 
 @freezed
 abstract class RegularDueCreateModel with _$RegularDueCreateModel {
   const factory RegularDueCreateModel({
-    required int regularDuesId,
+    @JsonKey(fromJson: readSettlementId) required int regularDuesId,
     required String title,
     required bool isActive,
     required bool currentPeriodBilled,

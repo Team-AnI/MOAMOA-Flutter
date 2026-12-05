@@ -75,7 +75,7 @@ void main() {
       };
       await expectLater(
         source.updateRegularDue(request),
-        throwsA(isA<TypeError>()),
+        throwsA(anyOf(isA<TypeError>(), isA<FormatException>())),
       );
     });
     test('4-9: false와0은 보내고 null 항목은 생략한다', () async {
