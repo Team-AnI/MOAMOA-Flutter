@@ -1,0 +1,171 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/features/vote/data/datasources/vote_remote_data_source_impl.dart';
+import 'package:moamoa/features/vote/data/models/create_vote_request.dart';
+import 'package:moamoa/features/vote/data/models/fetch_vote_request.dart';
+import 'package:moamoa/features/vote/data/models/submit_my_vote_request.dart';
+import 'package:moamoa/features/vote/data/models/vote_candidate_model.dart';
+
+/// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
+class _StubAdapter implements HttpClientAdapter {
+  _StubAdapter(this.statusCode, this.body);
+
+  final int statusCode;
+  final String body;
+  RequestOptions? request;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    request = options;
+    return ResponseBody.fromString(
+      body,
+      statusCode,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+void main() {
+  late _StubAdapter adapter;
+  late VoteRemoteDataSourceImpl dataSource;
+
+  void respond(int statusCode, String body) {
+    adapter = _StubAdapter(statusCode, body);
+    dataSource = VoteRemoteDataSourceImpl(
+      dio: Dio()..httpClientAdapter = adapter,
+    );
+  }
+
+  const request = CreateVoteRequest(
+    meetingId: 1,
+    title: '10월 정기 모임',
+    voteDeadlineAt: '2026-10-22T14:59:00.000Z',
+    meetingTimes: ['2026-10-24T10:00:00.000Z'],
+  );
+
+  group('5-1 투표 만들기', () {
+    test('모임 경로로 제목·마감·후보 시각을 POST 하고, 만든 일정 id 를 돌려준다', () async {
+      respond(201, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 21, "title": "10월 정기 모임",
+                  "voteDeadlineAt": "2026-10-22T23:59:00+09:00",
+                  "meetingTimes": ["2026-10-24T19:00:00+09:00"]}}
+      ''');
+
+      final scheduleId = await dataSource.createVote(request);
+
+      expect(scheduleId, 21);
+      expect(adapter.request!.method, 'POST');
+      expect(adapter.request!.path, '/v1/meetings/1/schedule-votes');
+      expect(adapter.request!.data, {
+        'title': '10월 정기 모임',
+        'voteDeadlineAt': '2026-10-22T14:59:00.000Z',
+        'meetingTimes': ['2026-10-24T10:00:00.000Z'],
+      });
+    });
+
+    test('응답에 data 가 없으면 DioException 을 던진다', () async {
+      respond(201, '{"success": true, "error": null, "data": null}');
+
+      await expectLater(
+        dataSource.createVote(request),
+        throwsA(isA<DioException>()),
+      );
+    });
+  });
+
+  group('5-2 투표 조회', () {
+    const fetchRequest = FetchVoteRequest(meetingId: 1, scheduleId: 21);
+
+    test('투표 후보 경로를 GET 하고, 상태·마감·후보 목록을 모델로 돌려준다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 21, "title": "10월 정기 모임", "status": "VOTING",
+                  "voteDeadlineAt": "2026-10-22T23:59:00+09:00", "votingOpen": true,
+                  "memberCount": 8, "respondedCount": 5, "myResponded": true,
+                  "candidates": [
+                    {"meetingTime": "2026-10-24T19:00:00+09:00", "availableCount": 3, "selectedByMe": true},
+                    {"meetingTime": "2026-10-25T14:00:00+09:00", "availableCount": 5, "selectedByMe": false}
+                  ]}}
+      ''');
+
+      final vote = await dataSource.fetchVote(fetchRequest);
+
+      expect(adapter.request!.method, 'GET');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/21/candidates');
+      expect(vote.scheduleId, 21);
+      expect(vote.status, 'VOTING');
+      expect(vote.voteDeadlineAt, '2026-10-22T23:59:00+09:00');
+      expect(vote.votingOpen, isTrue);
+      expect(vote.memberCount, 8);
+      expect(vote.respondedCount, 5);
+      expect(vote.myResponded, isTrue);
+      expect(vote.candidates, const [
+        VoteCandidateModel(
+          meetingTime: '2026-10-24T19:00:00+09:00',
+          availableCount: 3,
+          selectedByMe: true,
+        ),
+        VoteCandidateModel(
+          meetingTime: '2026-10-25T14:00:00+09:00',
+          availableCount: 5,
+          selectedByMe: false,
+        ),
+      ]);
+    });
+
+    test('응답에 data 가 없으면 DioException 을 던진다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await expectLater(
+        dataSource.fetchVote(fetchRequest),
+        throwsA(isA<DioException>()),
+      );
+    });
+  });
+
+  group('5-3 내 투표 제출·수정', () {
+    test('내 투표 경로로 고른 후보 시각을 PUT 한다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await dataSource.submitMyVote(
+        const SubmitMyVoteRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTimes: ['2026-10-24T10:00:00.000Z'],
+        ),
+      );
+
+      expect(adapter.request!.method, 'PUT');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/21/votes/me');
+      expect(adapter.request!.data, {
+        'meetingTimes': ['2026-10-24T10:00:00.000Z'],
+      });
+    });
+
+    test('가능한 시간이 없으면 빈 목록을 보낸다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await dataSource.submitMyVote(
+        const SubmitMyVoteRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTimes: [],
+        ),
+      );
+
+      expect(adapter.request!.data, {'meetingTimes': <String>[]});
+    });
+  });
+}
