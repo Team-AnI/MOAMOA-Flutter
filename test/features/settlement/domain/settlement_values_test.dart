@@ -1,0 +1,101 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/features/settlement/domain/entities/dues_cycle.dart';
+import 'package:moamoa/features/settlement/domain/entities/payment_status.dart';
+import 'package:moamoa/features/settlement/domain/entities/regular_due_update.dart';
+import 'package:moamoa/features/settlement/domain/entities/settlement_status.dart';
+
+void main() {
+  group(SettlementStatus, () {
+    for (final entry in {
+      'IN_PROGRESS': SettlementStatus.inProgress,
+      'COMPLETED': SettlementStatus.completed,
+      'CANCELED': SettlementStatus.canceled,
+    }.entries) {
+      test('${entry.key} 응답을 ${entry.value.name} 상태로 해석한다', () {
+        expect(SettlementStatus.fromServer(entry.key), entry.value);
+      });
+    }
+
+    test('알 수 없거나 없는 응답은 진행 중으로 추정하지 않고 unknown으로 해석한다', () {
+      expect(
+        SettlementStatus.fromServer('FUTURE_STATUS'),
+        SettlementStatus.unknown,
+      );
+      expect(SettlementStatus.fromServer(null), SettlementStatus.unknown);
+    });
+  });
+
+  group(PaymentStatus, () {
+    for (final entry in {
+      'UNPAID': PaymentStatus.unpaid,
+      'PENDING': PaymentStatus.pending,
+      'PAID': PaymentStatus.paid,
+      'REFUNDED': PaymentStatus.refunded,
+    }.entries) {
+      test('${entry.key} 응답을 ${entry.value.name} 상태로 해석한다', () {
+        expect(PaymentStatus.fromServer(entry.key), entry.value);
+      });
+    }
+
+    test('알 수 없거나 없는 응답은 미납으로 추정하지 않고 unknown으로 해석한다', () {
+      expect(PaymentStatus.fromServer('FUTURE_STATUS'), PaymentStatus.unknown);
+      expect(PaymentStatus.fromServer(null), PaymentStatus.unknown);
+    });
+  });
+
+  group(DuesCycle, () {
+    for (final entry in {
+      'WEEKLY': DuesCycle.weekly,
+      'MONTHLY': DuesCycle.monthly,
+    }.entries) {
+      test('${entry.key} 주기를 해석하고 같은 서버 값으로 표현한다', () {
+        final cycle = DuesCycle.fromServer(entry.key);
+
+        expect(cycle, entry.value);
+        expect(cycle.serverValue, entry.key);
+      });
+    }
+
+    test('알 수 없거나 없는 응답은 월간으로 추정하지 않고 unknown으로 해석한다', () {
+      expect(DuesCycle.fromServer('YEARLY'), DuesCycle.unknown);
+      expect(DuesCycle.fromServer(null), DuesCycle.unknown);
+    });
+  });
+
+  group(RegularDueUpdate, () {
+    test('변경할 항목과 이번 회차 반영 요청이 없으면 빈 변경으로 판단한다', () {
+      expect(const RegularDueUpdate().isEmpty, isTrue);
+    });
+
+    test('활성 여부 false는 변경하지 않는 null과 구분한다', () {
+      const change = RegularDueUpdate(isActive: false);
+
+      expect(change.isEmpty, isFalse);
+      expect(change.isActive, isFalse);
+      expect(change.postNotice, isNull);
+    });
+
+    test('공지 여부 false는 변경하지 않는 null과 구분한다', () {
+      const change = RegularDueUpdate(postNotice: false);
+
+      expect(change.isEmpty, isFalse);
+      expect(change.postNotice, isFalse);
+      expect(change.isActive, isNull);
+    });
+
+    test('납부 기한 0일은 변경하지 않는 null과 구분한다', () {
+      const change = RegularDueUpdate(dueDays: 0);
+
+      expect(change.isEmpty, isFalse);
+      expect(change.dueDays, 0);
+      expect(change.amount, isNull);
+    });
+
+    test('이번 회차 반영을 요청하면 빈 변경으로 판단하지 않는다', () {
+      expect(
+        const RegularDueUpdate(applyToCurrentSettlement: true).isEmpty,
+        isFalse,
+      );
+    });
+  });
+}
