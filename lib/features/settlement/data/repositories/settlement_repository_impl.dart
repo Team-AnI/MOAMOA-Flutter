@@ -1,3 +1,5 @@
+import '../../domain/entities/current_settlement_application.dart';
+
 import 'package:dio/dio.dart';
 
 import '../../../../core/errors/api_error_code.dart';
@@ -61,52 +63,59 @@ class SettlementRepositoryImpl implements SettlementRepository {
   }
 
   @override
-  Future<int> createSettlement(CreateSettlementInput input) => _read(() async {
-    final data = await _settlementRemoteDataSource.createSettlement(
-      SettlementCreateRequest(
-        meetingId: input.meetingId,
-        scheduleId: input.scheduleId,
-        title: input.title,
-        totalAmount: input.totalAmount,
-        memberIds: input.memberIds,
-        bankName: input.bankName,
-        accountNumber: input.accountNumber,
-        accountHolder: input.accountHolder,
-        dueAt: input.dueAt.toUtc(),
-        postNotice: input.postNotice,
-        replacesSettlementId: input.replacesSettlementId,
-      ),
-    );
-    return _data(data).settlementId;
-  });
-
-  @override
-  Future<List<Settlement>> getSettlements(int meetingId) => _read(() async {
-    final data = _data(
-      await _settlementRemoteDataSource.getSettlements(
-        SettlementListRequest(meetingId: meetingId),
-      ),
-    );
-    return data.settlements
-        .map((model) => model.toEntity())
-        .toList(growable: false);
-  });
-
-  @override
-  Future<SettlementDetail> getSettlement(int meetingId, int settlementId) =>
-      _read(
-        () async => _data(
-          await _settlementRemoteDataSource.getSettlement(
-            SettlementDetailApiRequest(
-              meetingId: meetingId,
-              settlementId: settlementId,
-            ),
+  Future<int> createSettlement({required CreateSettlementInput input}) =>
+      _read(() async {
+        final data = await _settlementRemoteDataSource.createSettlement(
+          SettlementCreateRequest(
+            meetingId: input.meetingId,
+            scheduleId: input.scheduleId,
+            title: input.title,
+            totalAmount: input.totalAmount,
+            memberIds: input.memberIds,
+            bankName: input.bankName,
+            accountNumber: input.accountNumber,
+            accountHolder: input.accountHolder,
+            dueAt: input.dueAt.toUtc(),
+            postNotice: input.postNotice,
+            replacesSettlementId: input.replacesSettlementId,
           ),
-        ).toEntity(),
-      );
+        );
+        return _data(data).settlementId;
+      });
 
   @override
-  Future<PaymentAction> submitPayment(int meetingId, int settlementId) => _read(
+  Future<List<Settlement>> getSettlements({required int meetingId}) =>
+      _read(() async {
+        final data = _data(
+          await _settlementRemoteDataSource.getSettlements(
+            SettlementListRequest(meetingId: meetingId),
+          ),
+        );
+        return data.settlements
+            .map((model) => model.toEntity())
+            .toList(growable: false);
+      });
+
+  @override
+  Future<SettlementDetail> getSettlement({
+    required int meetingId,
+    required int settlementId,
+  }) => _read(
+    () async => _data(
+      await _settlementRemoteDataSource.getSettlement(
+        SettlementDetailApiRequest(
+          meetingId: meetingId,
+          settlementId: settlementId,
+        ),
+      ),
+    ).toEntity(),
+  );
+
+  @override
+  Future<PaymentAction> submitPayment({
+    required int meetingId,
+    required int settlementId,
+  }) => _read(
     () async => _data(
       await _settlementRemoteDataSource.submitPayment(
         SubmitPaymentRequest(meetingId: meetingId, settlementId: settlementId),
@@ -115,11 +124,11 @@ class SettlementRepositoryImpl implements SettlementRepository {
   );
 
   @override
-  Future<PaymentAction> approvePayment(
-    int meetingId,
-    int settlementId,
-    int paymentId,
-  ) => _read(
+  Future<PaymentAction> approvePayment({
+    required int meetingId,
+    required int settlementId,
+    required int paymentId,
+  }) => _read(
     () async => _data(
       await _settlementRemoteDataSource.approvePayment(
         ApprovePaymentRequest(
@@ -132,10 +141,10 @@ class SettlementRepositoryImpl implements SettlementRepository {
   );
 
   @override
-  Future<PaymentAction> rejectPayment(
-    int meetingId,
-    int settlementId,
-    int paymentId, {
+  Future<PaymentAction> rejectPayment({
+    required int meetingId,
+    required int settlementId,
+    required int paymentId,
     String? reason,
   }) => _read(
     () async => _data(
@@ -151,21 +160,22 @@ class SettlementRepositoryImpl implements SettlementRepository {
   );
 
   @override
-  Future<List<RegularDue>> getRegularDues(int meetingId) => _read(() async {
-    final response = _data(
-      await _settlementRemoteDataSource.getRegularDues(
-        RegularDuesListRequest(meetingId: meetingId),
-      ),
-    );
-    return response.regularDues
-        .map((model) => model.toEntity())
-        .toList(growable: false);
-  });
+  Future<List<RegularDue>> getRegularDues({required int meetingId}) =>
+      _read(() async {
+        final response = _data(
+          await _settlementRemoteDataSource.getRegularDues(
+            RegularDuesListRequest(meetingId: meetingId),
+          ),
+        );
+        return response.regularDues
+            .map((model) => model.toEntity())
+            .toList(growable: false);
+      });
   @override
-  Future<CreatedRegularDue> createRegularDue(
-    int meetingId,
-    RegularDueInput input,
-  ) => _read(() async {
+  Future<CreatedRegularDue> createRegularDue({
+    required int meetingId,
+    required RegularDueInput input,
+  }) => _read(() async {
     final data = _data(
       await _settlementRemoteDataSource.createRegularDue(
         RegularDueCreateRequest(
@@ -190,12 +200,12 @@ class SettlementRepositoryImpl implements SettlementRepository {
     );
   });
   @override
-  Future<bool?> updateRegularDue(
-    int meetingId,
-    int regularDuesId,
-    RegularDueUpdate changes,
-  ) => _read(
-    () async => _data(
+  Future<CurrentSettlementApplication> updateRegularDue({
+    required int meetingId,
+    required int regularDuesId,
+    required RegularDueUpdate changes,
+  }) => _read(() async {
+    final data = _data(
       await _settlementRemoteDataSource.updateRegularDue(
         RegularDueUpdateRequest(
           meetingId: meetingId,
@@ -216,26 +226,36 @@ class SettlementRepositoryImpl implements SettlementRepository {
               : null,
         ),
       ),
-    ).currentSettlementApplied,
-  );
+    );
+    if (!changes.applyToCurrentSettlement) {
+      return CurrentSettlementApplication.notRequested;
+    }
+    return switch (data.currentSettlementApplied) {
+      true => CurrentSettlementApplication.applied,
+      false => CurrentSettlementApplication.notApplied,
+      null => CurrentSettlementApplication.unknown,
+    };
+  });
   @override
-  Future<void> deleteRegularDue(int meetingId, int regularDuesId) =>
-      _read(() async {
-        _data(
-          await _settlementRemoteDataSource.deleteRegularDue(
-            RegularDueDeleteRequest(
-              meetingId: meetingId,
-              regularDuesId: regularDuesId,
-            ),
-          ),
-        );
-      });
+  Future<void> deleteRegularDue({
+    required int meetingId,
+    required int regularDuesId,
+  }) => _read(() async {
+    _data(
+      await _settlementRemoteDataSource.deleteRegularDue(
+        RegularDueDeleteRequest(
+          meetingId: meetingId,
+          regularDuesId: regularDuesId,
+        ),
+      ),
+    );
+  });
   @override
-  Future<void> updateSettlement(
-    int meetingId,
-    int settlementId,
-    SettlementEditInput input,
-  ) => _read(() async {
+  Future<void> updateSettlement({
+    required int meetingId,
+    required int settlementId,
+    required SettlementEditInput input,
+  }) => _read(() async {
     _data(
       await _settlementRemoteDataSource.updateSettlement(
         SettlementEditRequest(
@@ -254,9 +274,9 @@ class SettlementRepositoryImpl implements SettlementRepository {
     );
   });
   @override
-  Future<void> cancelSettlement(
-    int meetingId,
-    int settlementId, {
+  Future<void> cancelSettlement({
+    required int meetingId,
+    required int settlementId,
     String? reason,
   }) => _read(() async {
     _data(
@@ -270,16 +290,19 @@ class SettlementRepositoryImpl implements SettlementRepository {
     );
   });
   @override
-  Future<void> refundPayment(int meetingId, int settlementId, int paymentId) =>
-      _read(() async {
-        _data(
-          await _settlementRemoteDataSource.refundPayment(
-            RefundPaymentRequest(
-              meetingId: meetingId,
-              settlementId: settlementId,
-              paymentId: paymentId,
-            ),
-          ),
-        );
-      });
+  Future<void> refundPayment({
+    required int meetingId,
+    required int settlementId,
+    required int paymentId,
+  }) => _read(() async {
+    _data(
+      await _settlementRemoteDataSource.refundPayment(
+        RefundPaymentRequest(
+          meetingId: meetingId,
+          settlementId: settlementId,
+          paymentId: paymentId,
+        ),
+      ),
+    );
+  });
 }
