@@ -18,6 +18,6 @@ final class GetRegularDuesImpl implements GetRegularDues {
   final SettlementRepository _settlementRepository;
   @override
   Future<List<RegularDue>> call(GetRegularDuesParams params) async {
-    return _settlementRepository.getRegularDues(params.meetingId);
+    return _settlementRepository.getRegularDues(meetingId: params.meetingId);
   }
 }
