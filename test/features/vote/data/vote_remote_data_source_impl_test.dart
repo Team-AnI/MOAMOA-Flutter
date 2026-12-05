@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/vote/data/datasources/vote_remote_data_source_impl.dart';
 import 'package:moamoa/features/vote/data/models/create_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/fetch_vote_request.dart';
+import 'package:moamoa/features/vote/data/models/fetch_vote_responses_request.dart';
 import 'package:moamoa/features/vote/data/models/submit_my_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/vote_candidate_model.dart';
+import 'package:moamoa/features/vote/data/models/vote_member_response_model.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
@@ -166,6 +168,57 @@ void main() {
       );
 
       expect(adapter.request!.data, {'meetingTimes': <String>[]});
+    });
+  });
+
+  group('5-4 투표 참여 현황', () {
+    const responsesRequest = FetchVoteResponsesRequest(
+      meetingId: 1,
+      scheduleId: 21,
+    );
+
+    test('참여 현황 경로를 GET 하고, 구성원별 응답 여부를 모델로 돌려준다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"memberCount": 2, "respondedCount": 1,
+                  "members": [
+                    {"memberId": 3, "userName": "민지", "profileColor": "BLUE",
+                     "responded": true, "submittedAt": "2026-10-20T10:00:00+09:00"},
+                    {"memberId": 4, "userName": "현우", "responded": false, "submittedAt": null}
+                  ]}}
+      ''');
+
+      final responses = await dataSource.fetchVoteResponses(responsesRequest);
+
+      expect(adapter.request!.method, 'GET');
+      expect(
+        adapter.request!.path,
+        '/v1/meetings/1/schedules/21/vote-responses',
+      );
+      expect(responses.memberCount, 2);
+      expect(responses.respondedCount, 1);
+      expect(responses.members, const [
+        VoteMemberResponseModel(
+          memberId: 3,
+          userName: '민지',
+          profileColor: 'BLUE',
+          responded: true,
+          submittedAt: '2026-10-20T10:00:00+09:00',
+        ),
+        VoteMemberResponseModel(memberId: 4, userName: '현우', responded: false),
+      ]);
+    });
+
+    test('배포 서버가 userName 대신 nickname 으로 보내도 이름을 읽는다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"memberCount": 1, "respondedCount": 0,
+                  "members": [{"memberId": 3, "nickname": "민지", "responded": false}]}}
+      ''');
+
+      final responses = await dataSource.fetchVoteResponses(responsesRequest);
+
+      expect(responses.members.single.userName, '민지');
     });
   });
 }
