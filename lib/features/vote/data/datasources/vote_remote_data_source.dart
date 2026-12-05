@@ -1,3 +1,4 @@
+import '../models/confirm_schedule_request.dart';
 import '../models/create_vote_request.dart';
 import '../models/fetch_vote_request.dart';
 import '../models/fetch_vote_responses_request.dart';
@@ -20,4 +21,7 @@ abstract interface class VoteRemoteDataSource {
   Future<VoteResponsesModel> fetchVoteResponses(
     FetchVoteResponsesRequest request,
   );
+
+  /// POST /v1/meetings/{meetingId}/schedules/{scheduleId}/confirmation
+  Future<void> confirmSchedule(ConfirmScheduleRequest request);
 }

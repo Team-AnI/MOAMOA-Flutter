@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/vote/data/datasources/vote_remote_data_source_impl.dart';
+import 'package:moamoa/features/vote/data/models/confirm_schedule_request.dart';
 import 'package:moamoa/features/vote/data/models/create_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/fetch_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/fetch_vote_responses_request.dart';
@@ -219,6 +220,26 @@ void main() {
       final responses = await dataSource.fetchVoteResponses(responsesRequest);
 
       expect(responses.members.single.userName, '민지');
+    });
+  });
+
+  group('5-5 일정 확정', () {
+    test('확정 경로로 고른 후보 시각을 POST 한다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await dataSource.confirmSchedule(
+        const ConfirmScheduleRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTime: '2026-10-24T10:00:00.000Z',
+        ),
+      );
+
+      expect(adapter.request!.method, 'POST');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/21/confirmation');
+      expect(adapter.request!.data, {
+        'meetingTime': '2026-10-24T10:00:00.000Z',
+      });
     });
   });
 }
