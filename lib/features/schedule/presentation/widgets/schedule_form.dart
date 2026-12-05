@@ -8,7 +8,7 @@ import '../schedule_format.dart';
 
 /// 일정 만들기/수정 화면이 함께 쓰는 입력 폼입니다. 입력 → 제출 순서로 동작합니다.
 ///
-/// - 입력: 이름, 시작 일시(필수), 종료 일시(선택), 장소(선택), 설명(선택)
+/// - 입력: 이름, 시작 일시(필수), 종료 일시(선택), 장소(선택), 설명(선택). 종료 일시는 고른 뒤 지울 수 있습니다.
 /// - 제출: 아래 버튼. 이름이나 시작 일시가 비어 있거나, 입력 오류가 있거나, [isSubmitting] 이면 비활성화됩니다.
 /// - 입력 오류(서버가 400 으로 거절하는 조건, API 2-1·2-4): 시작 일시가 지금보다 이름, 종료 일시가 시작 일시보다 이름.
 ///   이름은 50자를 넘겨 입력할 수 없습니다.
@@ -35,6 +35,7 @@ class ScheduleForm extends StatefulWidget {
        _onDescriptionChanged = null,
        _onStartAtChanged = null,
        _onEndAtChanged = null,
+       _onClearEndAtChanged = null,
        _onLocationChanged = null,
        initial = null;
 
@@ -42,6 +43,7 @@ class ScheduleForm extends StatefulWidget {
   ///
   /// 입력이 바뀔 때마다 해당 속성의 콜백(예: [onTitleChanged])을 바뀐 값으로 호출합니다.
   /// 원래 값과 같아지면 null 로 호출합니다. 버튼을 누르면 [onSubmit] 이 호출됩니다.
+  /// 원래 있던 종료 일시를 지우면 [onClearEndAtChanged] 를 true 로, 다시 고르면 false 로 호출합니다.
   const ScheduleForm.edit({
     super.key,
     required this.submitLabel,
@@ -51,12 +53,14 @@ class ScheduleForm extends StatefulWidget {
     required ValueChanged<String?> onDescriptionChanged,
     required ValueChanged<DateTime?> onStartAtChanged,
     required ValueChanged<DateTime?> onEndAtChanged,
+    required ValueChanged<bool> onClearEndAtChanged,
     required ValueChanged<String?> onLocationChanged,
     required VoidCallback onSubmit,
   }) : _onTitleChanged = onTitleChanged,
        _onDescriptionChanged = onDescriptionChanged,
        _onStartAtChanged = onStartAtChanged,
        _onEndAtChanged = onEndAtChanged,
+       _onClearEndAtChanged = onClearEndAtChanged,
        _onLocationChanged = onLocationChanged,
        _onEditSubmit = onSubmit,
        _onCreate = null,
@@ -78,6 +82,7 @@ class ScheduleForm extends StatefulWidget {
   final ValueChanged<String?>? _onDescriptionChanged;
   final ValueChanged<DateTime?>? _onStartAtChanged;
   final ValueChanged<DateTime?>? _onEndAtChanged;
+  final ValueChanged<bool>? _onClearEndAtChanged;
   final ValueChanged<String?>? _onLocationChanged;
   final VoidCallback? _onEditSubmit;
 
@@ -109,6 +114,9 @@ class _ScheduleFormState extends State<ScheduleForm> {
       _changedTime(_startAt, widget.initial?.startAt);
   DateTime? get _changedEndAt => _changedTime(_endAt, widget.initial?.endAt);
 
+  /// 수정 폼에서 원래 있던 종료 일시를 지웠는지
+  bool get _endAtCleared => widget.initial?.endAt != null && _endAt == null;
+
   /// 만들기 폼은 항상 true, 수정 폼은 바뀐 값이 하나라도 있을 때 true 입니다.
   bool get _hasChanges =>
       widget.initial == null ||
@@ -116,7 +124,8 @@ class _ScheduleFormState extends State<ScheduleForm> {
       _changedDescription != null ||
       _changedLocation != null ||
       _changedStartAt != null ||
-      _changedEndAt != null;
+      _changedEndAt != null ||
+      _endAtCleared;
 
   /// 시작 일시가 지금보다 이르면 오류입니다.
   /// 수정 폼은 시작 일시를 바꿨을 때만 봅니다. (서버도 보낸 경우에만 검사합니다)
@@ -188,7 +197,7 @@ class _ScheduleFormState extends State<ScheduleForm> {
 
   /// [value] 가 [original] 과 다른 순간일 때만 돌려줍니다.
   /// 서버 응답은 UTC, 입력 폼은 로컬 시각이라 `==` 대신 같은 순간인지로 비교합니다.
-  /// 종료 일시를 비우는 수정은 아직 지원하지 않아서 [value] 가 null 이면 바꾸지 않습니다.
+  /// [value] 가 null(지움)이면 null 입니다. 지운 것은 [_endAtCleared] 로 따로 알립니다.
   DateTime? _changedTime(DateTime? value, DateTime? original) {
     if (value == null) return null;
     if (original != null && value.isAtSameMomentAs(original)) return null;
@@ -259,6 +268,14 @@ class _ScheduleFormState extends State<ScheduleForm> {
     if (picked == null) return;
     setState(() => _endAt = picked);
     widget._onEndAtChanged?.call(_changedEndAt);
+    widget._onClearEndAtChanged?.call(false);
+  }
+
+  /// 고른 종료 일시를 지웁니다. 수정 폼에서 원래 있던 값을 지웠으면 서버에서도 비웁니다.
+  void _clearEnd() {
+    setState(() => _endAt = null);
+    widget._onEndAtChanged?.call(null);
+    widget._onClearEndAtChanged?.call(_endAtCleared);
   }
 
   @override
@@ -279,6 +296,7 @@ class _ScheduleFormState extends State<ScheduleForm> {
             endAtError: _endAtError,
             onPickStart: _pickStart,
             onPickEnd: _pickEnd,
+            onClearEnd: _clearEnd,
           ),
         ),
         _SubmitButton(
@@ -308,6 +326,7 @@ class _FormFields extends StatelessWidget {
     this.endAtError,
     required this.onPickStart,
     required this.onPickEnd,
+    required this.onClearEnd,
   });
 
   final String? heading;
@@ -322,6 +341,7 @@ class _FormFields extends StatelessWidget {
   final String? endAtError;
   final VoidCallback onPickStart;
   final VoidCallback onPickEnd;
+  final VoidCallback onClearEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -352,6 +372,7 @@ class _FormFields extends StatelessWidget {
             value: endAt,
             error: endAtError,
             onTap: onPickEnd,
+            onClear: endAt == null ? null : onClearEnd,
           ),
           _TextFormField(
             label: '장소 (선택)',
@@ -420,18 +441,21 @@ class _TextFormField extends StatelessWidget {
 }
 
 /// 라벨과 날짜/시간 선택 상자입니다. [error] 가 있으면 상자 아래에 빨간 문구를 붙입니다.
+/// [onClear] 가 있으면 오른쪽에 지우기 버튼을 보여줍니다.
 class _PickerField extends StatelessWidget {
   const _PickerField({
     required this.label,
     required this.value,
     required this.onTap,
     this.error,
+    this.onClear,
   });
 
   final String label;
   final DateTime? value;
   final VoidCallback onTap;
   final String? error;
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -445,6 +469,7 @@ class _PickerField extends StatelessWidget {
             value: value,
             placeholder: '날짜와 시간을 선택해 주세요',
             onTap: onTap,
+            onClear: onClear,
           ),
           if (error case final message?) _FieldError(message),
         ],
@@ -531,11 +556,19 @@ class _Field extends StatelessWidget {
 
 /// 회색 둥근 입력 상자입니다. (Figma "Input")
 class _InputBox extends StatelessWidget {
-  const _InputBox({required this.child, this.icon, this.showCaret = false});
+  const _InputBox({
+    required this.child,
+    this.icon,
+    this.showCaret = false,
+    this.trailing,
+  });
 
   final Widget child;
   final String? icon;
   final bool showCaret;
+
+  /// 오른쪽 끝에 붙는 위젯 (예: 지우기 버튼)
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -552,23 +585,26 @@ class _InputBox extends StatelessWidget {
           if (icon != null) SvgPicture.asset('assets/icons/$icon.svg'),
           Expanded(child: child),
           if (showCaret) SvgPicture.asset('assets/icons/caret_right.svg'),
+          ?trailing,
         ],
       ),
     );
   }
 }
 
-/// 눌러서 날짜/시간을 고르는 입력 상자입니다.
+/// 눌러서 날짜/시간을 고르는 입력 상자입니다. [onClear] 가 있으면 화살표 대신 지우기 버튼을 보여줍니다.
 class _PickerBox extends StatelessWidget {
   const _PickerBox({
     required this.value,
     required this.placeholder,
     required this.onTap,
+    this.onClear,
   });
 
   final DateTime? value;
   final String placeholder;
   final VoidCallback onTap;
+  final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -577,7 +613,28 @@ class _PickerBox extends StatelessWidget {
       onTap: onTap,
       child: _InputBox(
         icon: 'clock_field',
-        showCaret: true,
+        showCaret: onClear == null,
+        trailing: onClear == null
+            ? null
+            // 화살표(16)와 같은 크기로 오른쪽 끝을 맞춥니다. IconButton 은 48 크기라 상자가 높아져서 쓰지 않습니다.
+            : Tooltip(
+                message: '지우기',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onClear,
+                  child: SizedBox.square(
+                    dimension: 24,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: SvgPicture.asset(
+                        'assets/icons/x.svg',
+                        width: 16,
+                        height: 16,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
         child: Text(
           value?.fieldLabel ?? placeholder,
           style: MoaText.body.copyWith(
