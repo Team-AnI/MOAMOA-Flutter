@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/payment_status.dart';
 import '../../domain/entities/settlement_payment.dart';
+import 'settlement_id_json.dart';
 
 part 'settlement_payment_model.freezed.dart';
 part 'settlement_payment_model.g.dart';
@@ -9,10 +10,10 @@ part 'settlement_payment_model.g.dart';
 @freezed
 abstract class SettlementPaymentModel with _$SettlementPaymentModel {
   const factory SettlementPaymentModel({
-    required int paymentId,
+    @JsonKey(fromJson: readSettlementId) required int paymentId,
     required int amount,
     required String status,
-    int? memberId,
+    @JsonKey(fromJson: readOptionalSettlementId) int? memberId,
     String? userName,
     DateTime? submittedAt,
     DateTime? refundedAt,

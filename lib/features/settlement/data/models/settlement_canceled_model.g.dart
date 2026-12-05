@@ -9,11 +9,11 @@ part of 'settlement_canceled_model.dart';
 _SettlementCanceledModel _$SettlementCanceledModelFromJson(
   Map<String, dynamic> json,
 ) => _SettlementCanceledModel(
-  settlementId: (json['settlementId'] as num).toInt(),
+  settlementId: readSettlementId(json['settlementId']),
   status: json['status'] as String,
   canceledAt: DateTime.parse(json['canceledAt'] as String),
   cancelReason: json['cancelReason'] as String?,
-  noticeId: (json['noticeId'] as num?)?.toInt(),
+  noticeId: readOptionalSettlementId(json['noticeId']),
 );
 
 Map<String, dynamic> _$SettlementCanceledModelToJson(

@@ -9,9 +9,9 @@ part of 'settlement_detail_model.dart';
 _SettlementDetailModel _$SettlementDetailModelFromJson(
   Map<String, dynamic> json,
 ) => _SettlementDetailModel(
-  settlementId: (json['settlementId'] as num).toInt(),
+  settlementId: readSettlementId(json['settlementId']),
   title: json['title'] as String,
-  scheduleId: (json['scheduleId'] as num?)?.toInt(),
+  scheduleId: readOptionalSettlementId(json['scheduleId']),
   scheduleTitle: json['scheduleTitle'] as String?,
   scheduleStartAt: json['scheduleStartAt'] == null
       ? null
@@ -23,13 +23,15 @@ _SettlementDetailModel _$SettlementDetailModelFromJson(
   dueAt: DateTime.parse(json['dueAt'] as String),
   status: json['status'] as String,
   settlementType: json['settlementType'] as String?,
-  noticeId: (json['noticeId'] as num?)?.toInt(),
+  noticeId: readOptionalSettlementId(json['noticeId']),
   canceledAt: json['canceledAt'] == null
       ? null
       : DateTime.parse(json['canceledAt'] as String),
   cancelReason: json['cancelReason'] as String?,
-  replacesSettlementId: (json['replacesSettlementId'] as num?)?.toInt(),
-  replacedBySettlementId: (json['replacedBySettlementId'] as num?)?.toInt(),
+  replacesSettlementId: readOptionalSettlementId(json['replacesSettlementId']),
+  replacedBySettlementId: readOptionalSettlementId(
+    json['replacedBySettlementId'],
+  ),
   myPayment: json['myPayment'] == null
       ? null
       : SettlementPaymentModel.fromJson(

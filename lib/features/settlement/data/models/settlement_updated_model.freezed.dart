@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SettlementUpdatedModel {
 
- int get settlementId; String get title; int? get scheduleId; int get totalAmount; int get memberCount; String get bankName; String get accountNumber; String get accountHolder; DateTime get dueAt; String get status; int? get noticeId;
+@JsonKey(fromJson: readSettlementId) int get settlementId; String get title;@JsonKey(fromJson: readOptionalSettlementId) int? get scheduleId; int get totalAmount; int get memberCount; String get bankName; String get accountNumber; String get accountHolder; DateTime get dueAt; String get status;@JsonKey(fromJson: readOptionalSettlementId) int? get noticeId;
 /// Create a copy of SettlementUpdatedModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $SettlementUpdatedModelCopyWith<$Res>  {
   factory $SettlementUpdatedModelCopyWith(SettlementUpdatedModel value, $Res Function(SettlementUpdatedModel) _then) = _$SettlementUpdatedModelCopyWithImpl;
 @useResult
 $Res call({
- int settlementId, String title, int? scheduleId, int totalAmount, int memberCount, String bankName, String accountNumber, String accountHolder, DateTime dueAt, String status, int? noticeId
+@JsonKey(fromJson: readSettlementId) int settlementId, String title,@JsonKey(fromJson: readOptionalSettlementId) int? scheduleId, int totalAmount, int memberCount, String bankName, String accountNumber, String accountHolder, DateTime dueAt, String status,@JsonKey(fromJson: readOptionalSettlementId) int? noticeId
 });
 
 
@@ -164,7 +164,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int settlementId,  String title,  int? scheduleId,  int totalAmount,  int memberCount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  String status,  int? noticeId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int settlementId,  String title, @JsonKey(fromJson: readOptionalSettlementId)  int? scheduleId,  int totalAmount,  int memberCount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  String status, @JsonKey(fromJson: readOptionalSettlementId)  int? noticeId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettlementUpdatedModel() when $default != null:
 return $default(_that.settlementId,_that.title,_that.scheduleId,_that.totalAmount,_that.memberCount,_that.bankName,_that.accountNumber,_that.accountHolder,_that.dueAt,_that.status,_that.noticeId);case _:
@@ -185,7 +185,7 @@ return $default(_that.settlementId,_that.title,_that.scheduleId,_that.totalAmoun
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int settlementId,  String title,  int? scheduleId,  int totalAmount,  int memberCount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  String status,  int? noticeId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int settlementId,  String title, @JsonKey(fromJson: readOptionalSettlementId)  int? scheduleId,  int totalAmount,  int memberCount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  String status, @JsonKey(fromJson: readOptionalSettlementId)  int? noticeId)  $default,) {final _that = this;
 switch (_that) {
 case _SettlementUpdatedModel():
 return $default(_that.settlementId,_that.title,_that.scheduleId,_that.totalAmount,_that.memberCount,_that.bankName,_that.accountNumber,_that.accountHolder,_that.dueAt,_that.status,_that.noticeId);case _:
@@ -205,7 +205,7 @@ return $default(_that.settlementId,_that.title,_that.scheduleId,_that.totalAmoun
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int settlementId,  String title,  int? scheduleId,  int totalAmount,  int memberCount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  String status,  int? noticeId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: readSettlementId)  int settlementId,  String title, @JsonKey(fromJson: readOptionalSettlementId)  int? scheduleId,  int totalAmount,  int memberCount,  String bankName,  String accountNumber,  String accountHolder,  DateTime dueAt,  String status, @JsonKey(fromJson: readOptionalSettlementId)  int? noticeId)?  $default,) {final _that = this;
 switch (_that) {
 case _SettlementUpdatedModel() when $default != null:
 return $default(_that.settlementId,_that.title,_that.scheduleId,_that.totalAmount,_that.memberCount,_that.bankName,_that.accountNumber,_that.accountHolder,_that.dueAt,_that.status,_that.noticeId);case _:
@@ -220,12 +220,12 @@ return $default(_that.settlementId,_that.title,_that.scheduleId,_that.totalAmoun
 @JsonSerializable()
 
 class _SettlementUpdatedModel implements SettlementUpdatedModel {
-  const _SettlementUpdatedModel({required this.settlementId, required this.title, this.scheduleId, required this.totalAmount, required this.memberCount, required this.bankName, required this.accountNumber, required this.accountHolder, required this.dueAt, required this.status, this.noticeId});
+  const _SettlementUpdatedModel({@JsonKey(fromJson: readSettlementId) required this.settlementId, required this.title, @JsonKey(fromJson: readOptionalSettlementId) this.scheduleId, required this.totalAmount, required this.memberCount, required this.bankName, required this.accountNumber, required this.accountHolder, required this.dueAt, required this.status, @JsonKey(fromJson: readOptionalSettlementId) this.noticeId});
   factory _SettlementUpdatedModel.fromJson(Map<String, dynamic> json) => _$SettlementUpdatedModelFromJson(json);
 
-@override final  int settlementId;
+@override@JsonKey(fromJson: readSettlementId) final  int settlementId;
 @override final  String title;
-@override final  int? scheduleId;
+@override@JsonKey(fromJson: readOptionalSettlementId) final  int? scheduleId;
 @override final  int totalAmount;
 @override final  int memberCount;
 @override final  String bankName;
@@ -233,7 +233,7 @@ class _SettlementUpdatedModel implements SettlementUpdatedModel {
 @override final  String accountHolder;
 @override final  DateTime dueAt;
 @override final  String status;
-@override final  int? noticeId;
+@override@JsonKey(fromJson: readOptionalSettlementId) final  int? noticeId;
 
 /// Create a copy of SettlementUpdatedModel
 /// with the given fields replaced by the non-null parameter values.
@@ -268,7 +268,7 @@ abstract mixin class _$SettlementUpdatedModelCopyWith<$Res> implements $Settleme
   factory _$SettlementUpdatedModelCopyWith(_SettlementUpdatedModel value, $Res Function(_SettlementUpdatedModel) _then) = __$SettlementUpdatedModelCopyWithImpl;
 @override @useResult
 $Res call({
- int settlementId, String title, int? scheduleId, int totalAmount, int memberCount, String bankName, String accountNumber, String accountHolder, DateTime dueAt, String status, int? noticeId
+@JsonKey(fromJson: readSettlementId) int settlementId, String title,@JsonKey(fromJson: readOptionalSettlementId) int? scheduleId, int totalAmount, int memberCount, String bankName, String accountNumber, String accountHolder, DateTime dueAt, String status,@JsonKey(fromJson: readOptionalSettlementId) int? noticeId
 });
 
 

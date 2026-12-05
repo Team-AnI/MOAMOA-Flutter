@@ -75,7 +75,7 @@ void main() {
       };
       await expectLater(
         source.updateSettlement(request),
-        throwsA(isA<TypeError>()),
+        throwsA(anyOf(isA<TypeError>(), isA<FormatException>())),
       );
     });
     test('4-11: 일정 연결 해제는 명시적 null로 보내고 경로 식별자는 제외한다', () async {

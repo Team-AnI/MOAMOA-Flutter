@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/dues_cycle.dart';
 import '../../domain/entities/regular_due.dart';
+import 'settlement_id_json.dart';
 
 part 'regular_due_model.freezed.dart';
 part 'regular_due_model.g.dart';
@@ -9,7 +10,7 @@ part 'regular_due_model.g.dart';
 @freezed
 abstract class RegularDueModel with _$RegularDueModel {
   const factory RegularDueModel({
-    required int regularDuesId,
+    @JsonKey(fromJson: readSettlementId) required int regularDuesId,
     required String title,
     required int amount,
     required String cycleType,

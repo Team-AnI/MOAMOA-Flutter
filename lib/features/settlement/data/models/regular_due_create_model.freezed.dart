@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RegularDueCreateModel {
 
- int get regularDuesId; String get title; bool get isActive; bool get currentPeriodBilled;
+@JsonKey(fromJson: readSettlementId) int get regularDuesId; String get title; bool get isActive; bool get currentPeriodBilled;
 /// Create a copy of RegularDueCreateModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $RegularDueCreateModelCopyWith<$Res>  {
   factory $RegularDueCreateModelCopyWith(RegularDueCreateModel value, $Res Function(RegularDueCreateModel) _then) = _$RegularDueCreateModelCopyWithImpl;
 @useResult
 $Res call({
- int regularDuesId, String title, bool isActive, bool currentPeriodBilled
+@JsonKey(fromJson: readSettlementId) int regularDuesId, String title, bool isActive, bool currentPeriodBilled
 });
 
 
@@ -157,7 +157,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int regularDuesId,  String title,  bool isActive,  bool currentPeriodBilled)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int regularDuesId,  String title,  bool isActive,  bool currentPeriodBilled)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RegularDueCreateModel() when $default != null:
 return $default(_that.regularDuesId,_that.title,_that.isActive,_that.currentPeriodBilled);case _:
@@ -178,7 +178,7 @@ return $default(_that.regularDuesId,_that.title,_that.isActive,_that.currentPeri
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int regularDuesId,  String title,  bool isActive,  bool currentPeriodBilled)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int regularDuesId,  String title,  bool isActive,  bool currentPeriodBilled)  $default,) {final _that = this;
 switch (_that) {
 case _RegularDueCreateModel():
 return $default(_that.regularDuesId,_that.title,_that.isActive,_that.currentPeriodBilled);case _:
@@ -198,7 +198,7 @@ return $default(_that.regularDuesId,_that.title,_that.isActive,_that.currentPeri
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int regularDuesId,  String title,  bool isActive,  bool currentPeriodBilled)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: readSettlementId)  int regularDuesId,  String title,  bool isActive,  bool currentPeriodBilled)?  $default,) {final _that = this;
 switch (_that) {
 case _RegularDueCreateModel() when $default != null:
 return $default(_that.regularDuesId,_that.title,_that.isActive,_that.currentPeriodBilled);case _:
@@ -213,10 +213,10 @@ return $default(_that.regularDuesId,_that.title,_that.isActive,_that.currentPeri
 @JsonSerializable()
 
 class _RegularDueCreateModel implements RegularDueCreateModel {
-  const _RegularDueCreateModel({required this.regularDuesId, required this.title, required this.isActive, required this.currentPeriodBilled});
+  const _RegularDueCreateModel({@JsonKey(fromJson: readSettlementId) required this.regularDuesId, required this.title, required this.isActive, required this.currentPeriodBilled});
   factory _RegularDueCreateModel.fromJson(Map<String, dynamic> json) => _$RegularDueCreateModelFromJson(json);
 
-@override final  int regularDuesId;
+@override@JsonKey(fromJson: readSettlementId) final  int regularDuesId;
 @override final  String title;
 @override final  bool isActive;
 @override final  bool currentPeriodBilled;
@@ -254,7 +254,7 @@ abstract mixin class _$RegularDueCreateModelCopyWith<$Res> implements $RegularDu
   factory _$RegularDueCreateModelCopyWith(_RegularDueCreateModel value, $Res Function(_RegularDueCreateModel) _then) = __$RegularDueCreateModelCopyWithImpl;
 @override @useResult
 $Res call({
- int regularDuesId, String title, bool isActive, bool currentPeriodBilled
+@JsonKey(fromJson: readSettlementId) int regularDuesId, String title, bool isActive, bool currentPeriodBilled
 });
 
 

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RegularDueUpdateModel {
 
- int get regularDuesId; String get title; int get amount; String get cycleType; String get cycleDay; String get sendTime; int get dueDays; String get bankName; String get accountNumber; String get accountHolder; bool get isActive; bool get postNotice; bool? get currentSettlementApplied;
+@JsonKey(fromJson: readSettlementId) int get regularDuesId; String get title; int get amount; String get cycleType; String get cycleDay; String get sendTime; int get dueDays; String get bankName; String get accountNumber; String get accountHolder; bool get isActive; bool get postNotice; bool? get currentSettlementApplied;
 /// Create a copy of RegularDueUpdateModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $RegularDueUpdateModelCopyWith<$Res>  {
   factory $RegularDueUpdateModelCopyWith(RegularDueUpdateModel value, $Res Function(RegularDueUpdateModel) _then) = _$RegularDueUpdateModelCopyWithImpl;
 @useResult
 $Res call({
- int regularDuesId, String title, int amount, String cycleType, String cycleDay, String sendTime, int dueDays, String bankName, String accountNumber, String accountHolder, bool isActive, bool postNotice, bool? currentSettlementApplied
+@JsonKey(fromJson: readSettlementId) int regularDuesId, String title, int amount, String cycleType, String cycleDay, String sendTime, int dueDays, String bankName, String accountNumber, String accountHolder, bool isActive, bool postNotice, bool? currentSettlementApplied
 });
 
 
@@ -166,7 +166,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int regularDuesId,  String title,  int amount,  String cycleType,  String cycleDay,  String sendTime,  int dueDays,  String bankName,  String accountNumber,  String accountHolder,  bool isActive,  bool postNotice,  bool? currentSettlementApplied)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int regularDuesId,  String title,  int amount,  String cycleType,  String cycleDay,  String sendTime,  int dueDays,  String bankName,  String accountNumber,  String accountHolder,  bool isActive,  bool postNotice,  bool? currentSettlementApplied)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RegularDueUpdateModel() when $default != null:
 return $default(_that.regularDuesId,_that.title,_that.amount,_that.cycleType,_that.cycleDay,_that.sendTime,_that.dueDays,_that.bankName,_that.accountNumber,_that.accountHolder,_that.isActive,_that.postNotice,_that.currentSettlementApplied);case _:
@@ -187,7 +187,7 @@ return $default(_that.regularDuesId,_that.title,_that.amount,_that.cycleType,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int regularDuesId,  String title,  int amount,  String cycleType,  String cycleDay,  String sendTime,  int dueDays,  String bankName,  String accountNumber,  String accountHolder,  bool isActive,  bool postNotice,  bool? currentSettlementApplied)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int regularDuesId,  String title,  int amount,  String cycleType,  String cycleDay,  String sendTime,  int dueDays,  String bankName,  String accountNumber,  String accountHolder,  bool isActive,  bool postNotice,  bool? currentSettlementApplied)  $default,) {final _that = this;
 switch (_that) {
 case _RegularDueUpdateModel():
 return $default(_that.regularDuesId,_that.title,_that.amount,_that.cycleType,_that.cycleDay,_that.sendTime,_that.dueDays,_that.bankName,_that.accountNumber,_that.accountHolder,_that.isActive,_that.postNotice,_that.currentSettlementApplied);case _:
@@ -207,7 +207,7 @@ return $default(_that.regularDuesId,_that.title,_that.amount,_that.cycleType,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int regularDuesId,  String title,  int amount,  String cycleType,  String cycleDay,  String sendTime,  int dueDays,  String bankName,  String accountNumber,  String accountHolder,  bool isActive,  bool postNotice,  bool? currentSettlementApplied)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: readSettlementId)  int regularDuesId,  String title,  int amount,  String cycleType,  String cycleDay,  String sendTime,  int dueDays,  String bankName,  String accountNumber,  String accountHolder,  bool isActive,  bool postNotice,  bool? currentSettlementApplied)?  $default,) {final _that = this;
 switch (_that) {
 case _RegularDueUpdateModel() when $default != null:
 return $default(_that.regularDuesId,_that.title,_that.amount,_that.cycleType,_that.cycleDay,_that.sendTime,_that.dueDays,_that.bankName,_that.accountNumber,_that.accountHolder,_that.isActive,_that.postNotice,_that.currentSettlementApplied);case _:
@@ -222,10 +222,10 @@ return $default(_that.regularDuesId,_that.title,_that.amount,_that.cycleType,_th
 @JsonSerializable()
 
 class _RegularDueUpdateModel implements RegularDueUpdateModel {
-  const _RegularDueUpdateModel({required this.regularDuesId, required this.title, required this.amount, required this.cycleType, required this.cycleDay, required this.sendTime, required this.dueDays, required this.bankName, required this.accountNumber, required this.accountHolder, required this.isActive, required this.postNotice, this.currentSettlementApplied});
+  const _RegularDueUpdateModel({@JsonKey(fromJson: readSettlementId) required this.regularDuesId, required this.title, required this.amount, required this.cycleType, required this.cycleDay, required this.sendTime, required this.dueDays, required this.bankName, required this.accountNumber, required this.accountHolder, required this.isActive, required this.postNotice, this.currentSettlementApplied});
   factory _RegularDueUpdateModel.fromJson(Map<String, dynamic> json) => _$RegularDueUpdateModelFromJson(json);
 
-@override final  int regularDuesId;
+@override@JsonKey(fromJson: readSettlementId) final  int regularDuesId;
 @override final  String title;
 @override final  int amount;
 @override final  String cycleType;
@@ -272,7 +272,7 @@ abstract mixin class _$RegularDueUpdateModelCopyWith<$Res> implements $RegularDu
   factory _$RegularDueUpdateModelCopyWith(_RegularDueUpdateModel value, $Res Function(_RegularDueUpdateModel) _then) = __$RegularDueUpdateModelCopyWithImpl;
 @override @useResult
 $Res call({
- int regularDuesId, String title, int amount, String cycleType, String cycleDay, String sendTime, int dueDays, String bankName, String accountNumber, String accountHolder, bool isActive, bool postNotice, bool? currentSettlementApplied
+@JsonKey(fromJson: readSettlementId) int regularDuesId, String title, int amount, String cycleType, String cycleDay, String sendTime, int dueDays, String bankName, String accountNumber, String accountHolder, bool isActive, bool postNotice, bool? currentSettlementApplied
 });
 
 
