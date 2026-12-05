@@ -5,17 +5,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
 import 'package:moamoa/features/notice/domain/entities/notice.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_detail_request.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
+import 'package:moamoa/features/notice/domain/entities/notice_read_member.dart';
+import 'package:moamoa/features/notice/domain/entities/notice_reads.dart';
 import 'package:moamoa/features/notice/presentation/notice_routes.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_detail_page.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_list_page.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_write_page.dart';
 import 'package:moamoa/features/notice/presentation/providers/notice_providers.dart';
+import 'package:moamoa/features/notice/presentation/widgets/notice_reads_view.dart';
 
 import '../../fakes/fake_group_my_role.dart';
 import '../../fakes/fake_notice_repository.dart';
@@ -177,6 +181,65 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.getNoticesCallCount, 2);
+    });
+
+    testWidgets('관리자에게는 공지마다 읽은 수를 보여준다', (tester) async {
+      await pumpPage(
+        tester,
+        FakeNoticeRepository(
+          notices: [buildNotice(1, readCount: 6, totalCount: 8)],
+        ),
+        page,
+        myRole: FakeGroupMyRole.admin(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('읽음 6/8'), findsOneWidget);
+    });
+
+    testWidgets('일반 구성원에게는 읽은 수를 보여주지 않는다', (tester) async {
+      await pumpPage(
+        tester,
+        FakeNoticeRepository(
+          notices: [buildNotice(1, readCount: 6, totalCount: 8)],
+        ),
+        page,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('읽음 6/8'), findsNothing);
+    });
+
+    testWidgets('아직 안 읽은 구성원이 있으면 읽은 수를 굵은 파란색으로 보여준다', (tester) async {
+      await pumpPage(
+        tester,
+        FakeNoticeRepository(
+          notices: [buildNotice(1, readCount: 6, totalCount: 8)],
+        ),
+        page,
+        myRole: FakeGroupMyRole.admin(),
+      );
+      await tester.pumpAndSettle();
+
+      final text = tester.widget<Text>(find.text('읽음 6/8'));
+      expect(text.style?.color, MoaColors.accentText);
+      expect(text.style?.fontWeight, FontWeight.w600);
+    });
+
+    testWidgets('모두 읽었으면 읽은 수를 회색으로 보여준다', (tester) async {
+      await pumpPage(
+        tester,
+        FakeNoticeRepository(
+          notices: [buildNotice(1, readCount: 8, totalCount: 8)],
+        ),
+        page,
+        myRole: FakeGroupMyRole.admin(),
+      );
+      await tester.pumpAndSettle();
+
+      final text = tester.widget<Text>(find.text('읽음 8/8'));
+      expect(text.style?.color, MoaColors.textTertiary);
+      expect(text.style?.fontWeight, FontWeight.w400);
     });
   });
 
@@ -878,6 +941,288 @@ void main() {
 
       expect(find.byType(MoaProfileAvatar), findsNothing);
       expect(find.text('2026년 9월 12일'), findsOneWidget);
+    });
+
+    group(NoticeReadsView, () {
+      NoticeReadMember reader(int id) =>
+          NoticeReadMember(memberId: id, userName: '구성원$id');
+
+      Finder avatarsInReads() => find.descendant(
+        of: find.byType(NoticeReadsView),
+        matching: find.byType(MoaProfileAvatar),
+      );
+
+      testWidgets('읽은 수와 읽은 구성원 동그라미, 안 읽은 구성원을 보여준다', (tester) async {
+        final repository = FakeNoticeRepository(notices: [buildNotice(1)])
+          ..readsByNoticeId[1] = NoticeReads(
+            readCount: 2,
+            totalCount: 4,
+            readMembers: [reader(3), reader(5)],
+            unreadMembers: const [
+              NoticeReadMember(memberId: 7, userName: '박지훈'),
+              NoticeReadMember(memberId: 8, userName: '최민아'),
+            ],
+          );
+        await pumpPage(tester, repository, page);
+        await tester.pumpAndSettle();
+
+        expect(find.text('읽은 구성원'), findsOneWidget);
+        expect(find.text('2/4'), findsOneWidget);
+        expect(avatarsInReads(), findsNWidgets(2));
+        expect(find.text('박지훈, 최민아 님이 아직 안 읽었어요.'), findsOneWidget);
+      });
+
+      testWidgets('읽은 구성원이 7명이면 동그라미 6개와 +1 을 보여준다', (tester) async {
+        final repository = FakeNoticeRepository(notices: [buildNotice(1)])
+          ..readsByNoticeId[1] = NoticeReads(
+            readCount: 7,
+            totalCount: 7,
+            readMembers: [for (var id = 1; id <= 7; id++) reader(id)],
+            unreadMembers: const [],
+          );
+        await pumpPage(tester, repository, page);
+        await tester.pumpAndSettle();
+
+        expect(avatarsInReads(), findsNWidgets(6));
+        expect(find.text('+1'), findsOneWidget);
+        expect(find.text('모두 읽었어요.'), findsOneWidget);
+      });
+
+      testWidgets('읽음 현황을 불러오지 못해도 공지 내용은 그대로 보여준다', (tester) async {
+        final repository = FakeNoticeRepository(
+          notices: [buildNotice(1, title: '10월 회비 안내')],
+        )..readsError = Exception('시간 초과');
+        await pumpPage(tester, repository, page);
+        await tester.pumpAndSettle();
+
+        expect(find.text('10월 회비 안내'), findsOneWidget);
+        expect(find.text('읽음 현황을 불러오지 못했어요.'), findsOneWidget);
+      });
+
+      testWidgets('읽음 현황을 불러오지 못한 뒤 다시 시도를 누르면 다시 불러와 보여준다', (tester) async {
+        final repository = FakeNoticeRepository(notices: [buildNotice(1)])
+          ..readsError = Exception('시간 초과');
+        await pumpPage(tester, repository, page);
+        await tester.pumpAndSettle();
+
+        repository.readsError = null;
+        await tester.tap(find.text('다시 시도'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('읽음 현황을 불러오지 못했어요.'), findsNothing);
+        expect(find.text('0/0'), findsOneWidget);
+      });
+
+      group('공지 목록의 읽은 수 갱신', () {
+        const readsRequest = NoticeDetailRequest(meetingId: 1, noticeId: 22);
+        const reads = NoticeReads(
+          readCount: 1,
+          totalCount: 2,
+          readMembers: [NoticeReadMember(memberId: 3, userName: '김모아')],
+          unreadMembers: [NoticeReadMember(memberId: 5, userName: '이모아')],
+        );
+
+        late FakeNoticeRepository repository;
+        late ProviderContainer container;
+
+        setUp(() {
+          repository = FakeNoticeRepository(
+            notices: [
+              for (var id = 1; id <= 25; id++)
+                buildNotice(id, readCount: 0, totalCount: 2),
+            ],
+          )..readsByNoticeId[22] = reads;
+          container = ProviderContainer.test(
+            overrides: [noticeRepositoryProvider.overrideWithValue(repository)],
+            retry: (_, _) => null,
+          );
+        });
+
+        /// 같은 컨테이너 위에 [body] 를 띄웁니다. (화면을 바꿔 끼워도 Provider 상태는 유지)
+        Future<void> pumpBody(WidgetTester tester, Widget body) {
+          return tester.pumpWidget(
+            UncontrolledProviderScope(
+              container: container,
+              child: MaterialApp(home: Scaffold(body: body)),
+            ),
+          );
+        }
+
+        /// 공지 목록 화면이 열려 있는 것처럼 구독하고 첫 페이지를 기다립니다.
+        Future<void> openList() async {
+          container.listen(noticeListProvider(1), (_, _) {});
+          await container.read(noticeListProvider(1).future);
+        }
+
+        List<Notice> listedNotices() =>
+            container.read(noticeListProvider(1)).requireValue.notices;
+
+        testWidgets('읽음 현황을 받으면 목록에서 그 공지의 읽은 수만 바꾼다', (tester) async {
+          // 첫 페이지에 있는 공지를 읽는 상황입니다. (22 는 둘째 페이지)
+          repository.readsByNoticeId[3] = reads;
+          await openList();
+
+          await pumpBody(
+            tester,
+            const NoticeReadsView(
+              request: NoticeDetailRequest(meetingId: 1, noticeId: 3),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final notices = listedNotices();
+          expect(notices.firstWhere((notice) => notice.id == 3).readCount, 1);
+          expect(
+            notices.where((notice) => notice.readCount == 0),
+            hasLength(19),
+          );
+        });
+
+        testWidgets('더 불러온 페이지의 공지를 읽어도 불러온 페이지를 유지한다', (tester) async {
+          await openList();
+          await container.read(noticeListProvider(1).notifier).loadMore();
+
+          await pumpBody(tester, const NoticeReadsView(request: readsRequest));
+          await tester.pumpAndSettle();
+
+          expect(repository.getNoticesCallCount, 2);
+          expect(listedNotices(), hasLength(25));
+          expect(
+            listedNotices().firstWhere((notice) => notice.id == 22).readCount,
+            1,
+          );
+        });
+
+        testWidgets('읽음 현황 응답 전에 화면을 닫으면 목록을 바꾸지 않는다', (tester) async {
+          repository.readsGate = Completer<void>();
+          await openList();
+          await container.read(noticeListProvider(1).notifier).loadMore();
+          await pumpBody(tester, const NoticeReadsView(request: readsRequest));
+          await tester.pump();
+
+          await pumpBody(tester, const SizedBox());
+          await tester.pump();
+          repository.readsGate!.complete();
+          await tester.pumpAndSettle();
+
+          expect(
+            listedNotices().every((notice) => notice.readCount == 0),
+            isTrue,
+          );
+        });
+
+        testWidgets('공지 목록이 열려 있지 않으면 읽음 현황을 받아도 목록을 불러오지 않는다', (tester) async {
+          await pumpBody(tester, const NoticeReadsView(request: readsRequest));
+          await tester.pumpAndSettle();
+
+          expect(repository.getNoticesCallCount, 0);
+        });
+
+        testWidgets('목록이 오류 상태면 늦게 온 읽음 현황이 오류를 지우지 않는다', (tester) async {
+          repository.readsGate = Completer<void>();
+          await openList();
+          await container.read(noticeListProvider(1).notifier).loadMore();
+          await pumpBody(tester, const NoticeReadsView(request: readsRequest));
+          await tester.pump();
+
+          // 읽음 현황 응답을 기다리는 사이에 목록 조회가 권한 오류로 실패합니다.
+          repository.error = const NoticeException(
+            '모임 구성원이 아닙니다.',
+            code: 'FORBIDDEN',
+          );
+          container.invalidate(noticeListProvider(1));
+          await tester.pump();
+          await tester.pump();
+          repository.error = null;
+          repository.readsGate!.complete();
+          await tester.pumpAndSettle();
+
+          expect(container.read(noticeListProvider(1)).hasError, isTrue);
+        });
+
+        testWidgets('당겨서 새로고침하는 사이 보낸 읽음 현황의 이전 응답이 최신 읽은 수를 덮지 않는다', (
+          tester,
+        ) async {
+          repository.readsByNoticeId[3] = reads; // 이 요청을 보낼 때의 읽은 수는 1
+          await openList();
+          // 당겨서 새로고침이 진행 중일 때 공지 상세에 들어가 읽음 현황을 요청합니다.
+          repository.pageGates[0] = Completer<void>();
+          repository.notices[2] = buildNotice(3, readCount: 2, totalCount: 2);
+          final refresh = container
+              .read(noticeListProvider(1).notifier)
+              .refresh();
+          await tester.pump();
+          repository.readsGate = Completer<void>();
+          await pumpBody(
+            tester,
+            const NoticeReadsView(
+              request: NoticeDetailRequest(meetingId: 1, noticeId: 3),
+            ),
+          );
+          await tester.pump();
+
+          // 그사이 다른 구성원이 읽어 서버의 읽은 수가 2 가 되고, 새로고침이 끝납니다.
+          repository.readsByNoticeId[3] = const NoticeReads(
+            readCount: 2,
+            totalCount: 2,
+            readMembers: [
+              NoticeReadMember(memberId: 3, userName: '김모아'),
+              NoticeReadMember(memberId: 5, userName: '이모아'),
+            ],
+            unreadMembers: [],
+          );
+          repository.pageGates[0]!.complete();
+          await refresh;
+          await tester.pump();
+
+          repository.readsGate!.complete();
+          await tester.pumpAndSettle();
+
+          expect(
+            listedNotices().firstWhere((notice) => notice.id == 3).readCount,
+            2,
+          );
+        });
+
+        testWidgets('읽음 현황 응답을 기다리는 사이 목록을 새로 불러오면 이전 응답이 최신 읽은 수를 덮지 않는다', (
+          tester,
+        ) async {
+          repository.readsGate = Completer<void>();
+          repository.readsByNoticeId[3] = reads; // 이 요청을 보낼 때의 읽은 수는 1
+          await openList();
+          await pumpBody(
+            tester,
+            const NoticeReadsView(
+              request: NoticeDetailRequest(meetingId: 1, noticeId: 3),
+            ),
+          );
+          await tester.pump();
+
+          // 다른 구성원이 읽어 서버의 읽은 수가 2 가 된 뒤 목록을 새로 불러옵니다.
+          const latestReads = NoticeReads(
+            readCount: 2,
+            totalCount: 2,
+            readMembers: [
+              NoticeReadMember(memberId: 3, userName: '김모아'),
+              NoticeReadMember(memberId: 5, userName: '이모아'),
+            ],
+            unreadMembers: [],
+          );
+          repository.readsByNoticeId[3] = latestReads;
+          repository.notices[2] = buildNotice(3, readCount: 2, totalCount: 2);
+          container.invalidate(noticeListProvider(1));
+          await container.read(noticeListProvider(1).future);
+          await tester.pump();
+
+          repository.readsGate!.complete();
+          await tester.pumpAndSettle();
+
+          expect(
+            listedNotices().firstWhere((notice) => notice.id == 3).readCount,
+            2,
+          );
+        });
+      });
     });
 
     testWidgets('수정 후 상세를 다시 불러오는 동안에도 이전 내용을 그대로 보여준다', (tester) async {

@@ -13,6 +13,8 @@ Notice buildNotice(
   String? title,
   String? content,
   NoticeAuthor? author,
+  int? readCount,
+  int? totalCount,
 }) {
   return Notice(
     id: id,
@@ -20,6 +22,8 @@ Notice buildNotice(
     content: content,
     createdAt: DateTime(2026, 10, 1).add(Duration(days: id)),
     author: author,
+    readCount: readCount,
+    totalCount: totalCount,
   );
 }
 
@@ -40,6 +44,9 @@ class FakeNoticeRepository implements NoticeRepository {
   /// (요청 완료 순서가 뒤바뀌는 상황을 재현할 때 사용)
   final Map<int, Completer<void>> pageGates = {};
 
+  /// 페이지별로 응답 대신 던질 예외. 붙잡아 둔 응답([pageGates])을 풀 때 던집니다.
+  final Map<int, NoticeException> pageErrors = {};
+
   /// 값이 있으면 getNoticeDetail 응답을 complete 될 때까지 붙잡아 둡니다.
   Completer<void>? detailGate;
 
@@ -55,8 +62,17 @@ class FakeNoticeRepository implements NoticeRepository {
   /// 값이 있으면 markNoticeRead 만 이 예외를 던집니다. (상세 조회는 성공하고 읽음만 실패하는 상황)
   Exception? readError;
 
-  /// getNoticeReadsByNoticeId 가 돌려줄 공지별 읽음 현황. 없으면 아무도 읽지 않은 현황을 돌려줍니다.
+  /// getNoticeReadsInfoById 가 돌려줄 공지별 읽음 현황. 없으면 아무도 읽지 않은 현황을 돌려줍니다.
   final Map<int, NoticeReads> readsByNoticeId = {};
+
+  /// 값이 있으면 getNoticeReadsInfoById 만 이 예외를 던집니다. (상세는 보이고 읽음 현황만 실패하는 상황)
+  Exception? readsError;
+
+  /// 값이 있으면 getNoticeReadsInfoById 응답을 complete 될 때까지 붙잡아 둡니다.
+  Completer<void>? readsGate;
+
+  /// getNoticeReadsInfoById 를 요청한 때마다, 그 순간까지 읽음 처리를 요청한 공지 ID
+  final List<List<int>> readNoticeIdsAtReadsRequest = [];
 
   int _nextId = 1000;
 
@@ -90,6 +106,8 @@ class FakeNoticeRepository implements NoticeRepository {
       hasNext: end < notices.length,
     );
     await pageGates[page]?.future;
+    final pageError = pageErrors[page];
+    if (pageError != null) throw pageError;
     return result;
   }
 
@@ -158,18 +176,24 @@ class FakeNoticeRepository implements NoticeRepository {
   }
 
   @override
-  Future<NoticeReads> getNoticeReadsByNoticeId({
+  Future<NoticeReads> getNoticeReadsInfoById({
     required int meetingId,
     required int noticeId,
   }) async {
     _throwIfError();
-    _indexOf(noticeId);
-    return readsByNoticeId[noticeId] ??
+    readNoticeIdsAtReadsRequest.add([...readNoticeIds]);
+    // 요청한 시점의 현황으로 응답을 만들고, 붙잡아 둔 경우 나중에 돌려줍니다.
+    final snapshot =
+        readsByNoticeId[noticeId] ??
         const NoticeReads(
           readCount: 0,
           totalCount: 0,
           readMembers: [],
           unreadMembers: [],
         );
+    await readsGate?.future;
+    if (readsError != null) throw readsError!;
+    _indexOf(noticeId);
+    return snapshot;
   }
 }
