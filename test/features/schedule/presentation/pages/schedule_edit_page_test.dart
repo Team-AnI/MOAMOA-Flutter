@@ -10,7 +10,7 @@ import 'package:moamoa/features/schedule/presentation/schedule_format.dart';
 import '../../fakes/fake_schedule_repository.dart';
 
 void main() {
-  final startAt = DateTime(2026, 10, 20, 19);
+  final startAt = DateTime(2030, 10, 20, 19);
   final run = Schedule(
     id: 20,
     title: '10월 정기 러닝',
@@ -170,14 +170,35 @@ void main() {
     testWidgets('시작 일시만 바꾸면 바뀐 시작 일시만 저장한다', (tester) async {
       await pumpEditPage(tester);
 
-      await pickDay(tester, startAt.fieldLabel, 21);
+      await pickDay(tester, startAt.fieldLabel, 19);
       await tester.tap(find.text('수정 완료'));
       await tester.pumpAndSettle();
 
       final request = repository.updateCalls.single;
-      expect(request.startAt, DateTime(2026, 10, 21, 19));
+      expect(request.startAt, DateTime(2030, 10, 19, 19));
       expect(request.endAt, isNull);
       expect(request.title, isNull);
+    });
+
+    testWidgets('시작 일시를 종료 일시보다 늦게 바꾸면 오류 문구를 보여주고 저장할 수 없다', (tester) async {
+      await pumpEditPage(tester);
+
+      await pickDay(tester, startAt.fieldLabel, 21);
+
+      expect(find.text('종료 일시는 시작 일시 이후로 골라 주세요'), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('지난 일정의 시작 일시를 바꾸지 않으면 다른 값을 고쳐도 저장할 수 있다', (tester) async {
+      final past = DateTime(2020, 10, 20, 19);
+      repository.schedules = [run.copyWith(startAt: past, endAt: null)];
+      await pumpEditPage(tester);
+
+      await tester.enterText(find.widgetWithText(TextField, '10월 정기 러닝'), '러닝');
+      await tester.pump();
+
+      expect(find.text('시작 일시는 지금 이후로 골라 주세요'), findsNothing);
+      expect(submitButton(tester).onPressed, isNotNull);
     });
 
     testWidgets('종료 일시가 없던 일정에 종료 일시를 넣으면 종료 일시를 저장한다', (tester) async {
@@ -189,7 +210,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final request = repository.updateCalls.single;
-      expect(request.endAt, DateTime(2026, 10, 21, 19));
+      expect(request.endAt, DateTime(2030, 10, 21, 19));
       expect(request.startAt, isNull);
     });
 

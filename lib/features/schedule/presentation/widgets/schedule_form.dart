@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
@@ -8,7 +9,9 @@ import '../schedule_format.dart';
 /// 일정 만들기/수정 화면이 함께 쓰는 입력 폼입니다. 입력 → 제출 순서로 동작합니다.
 ///
 /// - 입력: 이름, 시작 일시(필수), 종료 일시(선택), 장소(선택), 설명(선택)
-/// - 제출: 아래 버튼. 이름이나 시작 일시가 비어 있거나 [isSubmitting] 이면 비활성화됩니다.
+/// - 제출: 아래 버튼. 이름이나 시작 일시가 비어 있거나, 입력 오류가 있거나, [isSubmitting] 이면 비활성화됩니다.
+/// - 입력 오류(서버가 400 으로 거절하는 조건, API 2-1·2-4): 시작 일시가 지금보다 이름, 종료 일시가 시작 일시보다 이름.
+///   이름은 50자를 넘겨 입력할 수 없습니다.
 /// - [heading]: 입력 영역 맨 위 제목. 없으면 그리지 않습니다. [submitLabel]: 하단 버튼 글자
 /// - [initial]: 수정할 일정. 수정 폼은 이 값으로 채워서 시작합니다.
 class ScheduleForm extends StatefulWidget {
@@ -82,6 +85,10 @@ class ScheduleForm extends StatefulWidget {
   State<ScheduleForm> createState() => _ScheduleFormState();
 }
 
+/// 서버(2-1·2-4)의 글자 수 제한
+const _titleMaxLength = 50;
+const _locationMaxLength = 255;
+
 /// 글자 입력 컨트롤러 3개와 선택한 시작/종료 일시를 들고 있습니다.
 class _ScheduleFormState extends State<ScheduleForm> {
   late final _title = TextEditingController(text: widget.initial?.title);
@@ -111,11 +118,46 @@ class _ScheduleFormState extends State<ScheduleForm> {
       _changedStartAt != null ||
       _changedEndAt != null;
 
-  /// 이름과 시작 일시가 있고, 바뀐 값이 있고, 제출 중이 아닐 때만 제출할 수 있습니다.
+  /// 시작 일시가 지금보다 이르면 오류입니다.
+  /// 수정 폼은 시작 일시를 바꿨을 때만 봅니다. (서버도 보낸 경우에만 검사합니다)
+  String? get _startAtError {
+    final startAt = _startAt;
+    if (startAt == null) return null;
+    if (widget.initial != null && _changedStartAt == null) return null;
+    return startAt.isBefore(DateTime.now()) ? '시작 일시는 지금 이후로 골라 주세요' : null;
+  }
+
+  /// 종료 일시가 시작 일시보다 이르면 오류입니다. 수정 폼은 바꾸지 않은 값까지 합친 최종 값으로 봅니다.
+  String? get _endAtError {
+    final startAt = _startAt;
+    final endAt = _endAt;
+    if (startAt == null || endAt == null) return null;
+    return endAt.isBefore(startAt) ? '종료 일시는 시작 일시 이후로 골라 주세요' : null;
+  }
+
+  /// 이름이 서버 제한(50자)을 넘으면 오류입니다.
+  ///
+  /// 입력 칸 제한은 화면에 보이는 글자로 세고 서버는 UTF-16 으로 세서(이모지는 2자),
+  /// 이모지가 섞이면 입력 칸을 통과해도 서버에서 400 이 납니다. 그래서 서버와 같은 기준으로 한 번 더 봅니다.
+  String? get _titleError => _title.text.trim().length > _titleMaxLength
+      ? '일정 이름은 $_titleMaxLength자 이하로 입력해 주세요 (이모지는 2자로 셉니다)'
+      : null;
+
+  /// 장소가 서버 제한(255자)을 넘으면 오류입니다. 세는 기준은 [_titleError] 와 같습니다.
+  String? get _locationError =>
+      _location.text.trim().length > _locationMaxLength
+      ? '장소는 $_locationMaxLength자 이하로 입력해 주세요 (이모지는 2자로 셉니다)'
+      : null;
+
+  /// 이름과 시작 일시가 있고, 입력 오류가 없고, 바뀐 값이 있고, 제출 중이 아닐 때만 제출할 수 있습니다.
   bool get _canSubmit =>
       !widget.isSubmitting &&
       _title.text.trim().isNotEmpty &&
+      _titleError == null &&
+      _locationError == null &&
       _startAt != null &&
+      _startAtError == null &&
+      _endAtError == null &&
       _hasChanges;
 
   @override
@@ -231,6 +273,10 @@ class _ScheduleFormState extends State<ScheduleForm> {
             descriptionController: _description,
             startAt: _startAt,
             endAt: _endAt,
+            titleError: _titleError,
+            locationError: _locationError,
+            startAtError: _startAtError,
+            endAtError: _endAtError,
             onPickStart: _pickStart,
             onPickEnd: _pickEnd,
           ),
@@ -256,6 +302,10 @@ class _FormFields extends StatelessWidget {
     required this.descriptionController,
     required this.startAt,
     required this.endAt,
+    this.titleError,
+    this.locationError,
+    this.startAtError,
+    this.endAtError,
     required this.onPickStart,
     required this.onPickEnd,
   });
@@ -266,6 +316,10 @@ class _FormFields extends StatelessWidget {
   final TextEditingController descriptionController;
   final DateTime? startAt;
   final DateTime? endAt;
+  final String? titleError;
+  final String? locationError;
+  final String? startAtError;
+  final String? endAtError;
   final VoidCallback onPickStart;
   final VoidCallback onPickEnd;
 
@@ -279,18 +333,33 @@ class _FormFields extends StatelessWidget {
         spacing: 18,
         children: [
           if (heading != null) Text(heading!, style: MoaText.titleXl),
+          // 서버 제한을 넘겨 입력하지 않게 막고, 이모지로 넘친 경우는 오류 문구로 알립니다.
           _TextFormField(
             label: '일정 이름',
             controller: titleController,
             hint: '일정 이름을 입력해 주세요',
+            maxLength: _titleMaxLength,
+            error: titleError,
           ),
-          _PickerField(label: '시작 일시', value: startAt, onTap: onPickStart),
-          _PickerField(label: '종료 일시 (선택)', value: endAt, onTap: onPickEnd),
+          _PickerField(
+            label: '시작 일시',
+            value: startAt,
+            error: startAtError,
+            onTap: onPickStart,
+          ),
+          _PickerField(
+            label: '종료 일시 (선택)',
+            value: endAt,
+            error: endAtError,
+            onTap: onPickEnd,
+          ),
           _TextFormField(
             label: '장소 (선택)',
             controller: locationController,
             hint: '장소를 입력해 주세요',
             icon: 'map_pin_field',
+            maxLength: _locationMaxLength,
+            error: locationError,
           ),
           _TextFormField(
             label: '설명 (선택)',
@@ -304,7 +373,7 @@ class _FormFields extends StatelessWidget {
   }
 }
 
-/// 라벨과 글자 입력 상자입니다.
+/// 라벨과 글자 입력 상자입니다. [error] 가 있으면 상자 아래에 빨간 문구를 붙입니다.
 class _TextFormField extends StatelessWidget {
   const _TextFormField({
     required this.label,
@@ -312,6 +381,8 @@ class _TextFormField extends StatelessWidget {
     required this.hint,
     this.icon,
     this.maxLines = 1,
+    this.maxLength,
+    this.error,
   });
 
   final String label;
@@ -320,42 +391,81 @@ class _TextFormField extends StatelessWidget {
   final String? icon;
   final int maxLines;
 
+  /// 입력할 수 있는 최대 글자 수. null 이면 제한하지 않습니다.
+  final int? maxLength;
+  final String? error;
+
   @override
   Widget build(BuildContext context) {
     return _Field(
       label: label,
-      child: _InputBox(
-        icon: icon,
-        child: _TextInput(
-          controller: controller,
-          hint: hint,
-          maxLines: maxLines,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          _InputBox(
+            icon: icon,
+            child: _TextInput(
+              controller: controller,
+              hint: hint,
+              maxLines: maxLines,
+              maxLength: maxLength,
+            ),
+          ),
+          if (error case final message?) _FieldError(message),
+        ],
       ),
     );
   }
 }
 
-/// 라벨과 날짜/시간 선택 상자입니다.
+/// 라벨과 날짜/시간 선택 상자입니다. [error] 가 있으면 상자 아래에 빨간 문구를 붙입니다.
 class _PickerField extends StatelessWidget {
   const _PickerField({
     required this.label,
     required this.value,
     required this.onTap,
+    this.error,
   });
 
   final String label;
   final DateTime? value;
   final VoidCallback onTap;
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
     return _Field(
       label: label,
-      child: _PickerBox(
-        value: value,
-        placeholder: '날짜와 시간을 선택해 주세요',
-        onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          _PickerBox(
+            value: value,
+            placeholder: '날짜와 시간을 선택해 주세요',
+            onTap: onTap,
+          ),
+          if (error case final message?) _FieldError(message),
+        ],
+      ),
+    );
+  }
+}
+
+/// 입력 상자 아래의 빨간 오류 문구입니다.
+class _FieldError extends StatelessWidget {
+  const _FieldError(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Text(
+        message,
+        style: MoaText.caption.copyWith(color: MoaColors.error),
       ),
     );
   }
@@ -487,16 +597,21 @@ class _TextInput extends StatelessWidget {
     required this.controller,
     required this.hint,
     this.maxLines = 1,
+    this.maxLength,
   });
 
   final TextEditingController controller;
   final String hint;
   final int maxLines;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      inputFormatters: [
+        if (maxLength case final max?) LengthLimitingTextInputFormatter(max),
+      ],
       maxLines: maxLines,
       minLines: 1,
       style: MoaText.body,
