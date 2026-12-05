@@ -1,0 +1,119 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source_impl.dart';
+import 'package:moamoa/features/schedule/data/models/create_schedule_request.dart';
+
+/// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
+class _StubAdapter implements HttpClientAdapter {
+  _StubAdapter(this.statusCode, this.body);
+
+  final int statusCode;
+  final String body;
+  RequestOptions? request;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    request = options;
+    return ResponseBody.fromString(
+      body,
+      statusCode,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+void main() {
+  late _StubAdapter adapter;
+  late ScheduleRemoteDataSourceImpl dataSource;
+
+  void respond(int statusCode, String body) {
+    adapter = _StubAdapter(statusCode, body);
+    dataSource = ScheduleRemoteDataSourceImpl(
+      dio: Dio()..httpClientAdapter = adapter,
+    );
+  }
+
+  group('2-1 일정 생성', () {
+    test('모임 일정 경로로 POST 하고, 응답의 id·이름·시작 일시를 돌려준다', () async {
+      respond(201, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 20, "title": "10월 정기 러닝",
+                  "startAt": "2026-10-11T07:00:00+09:00"}}
+      ''');
+
+      final created = await dataSource.createSchedule(
+        const CreateScheduleRequest(
+          meetingId: 1,
+          title: '10월 정기 러닝',
+          description: '반포 한강공원 집합',
+          startAt: '2026-10-10T22:00:00.000Z',
+          endAt: '2026-10-11T00:00:00.000Z',
+          location: '반포 한강공원',
+        ),
+      );
+
+      expect(adapter.request!.method, 'POST');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules');
+      expect(adapter.request!.data, {
+        'title': '10월 정기 러닝',
+        'description': '반포 한강공원 집합',
+        'startAt': '2026-10-10T22:00:00.000Z',
+        'endAt': '2026-10-11T00:00:00.000Z',
+        'location': '반포 한강공원',
+      });
+      expect(created.id, 20);
+      expect(created.title, '10월 정기 러닝');
+      expect(
+        created.startAt.isAtSameMomentAs(DateTime.utc(2026, 10, 10, 22)),
+        isTrue,
+      );
+    });
+
+    test('선택 항목(설명·종료 일시·장소)이 없으면 본문에서 뺀다', () async {
+      respond(201, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 20, "title": "정모",
+                  "startAt": "2026-10-11T07:00:00+09:00"}}
+      ''');
+
+      await dataSource.createSchedule(
+        const CreateScheduleRequest(
+          meetingId: 1,
+          title: '정모',
+          startAt: '2026-10-10T22:00:00.000Z',
+        ),
+      );
+
+      expect(adapter.request!.data, {
+        'title': '정모',
+        'startAt': '2026-10-10T22:00:00.000Z',
+      });
+    });
+
+    test('응답에 data 가 없으면 DioException 을 던진다', () async {
+      respond(201, '{"success": true, "error": null, "data": null}');
+
+      await expectLater(
+        dataSource.createSchedule(
+          const CreateScheduleRequest(
+            meetingId: 1,
+            title: '정모',
+            startAt: '2026-10-10T22:00:00.000Z',
+          ),
+        ),
+        throwsA(isA<DioException>()),
+      );
+    });
+  });
+}
