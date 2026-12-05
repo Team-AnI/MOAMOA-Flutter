@@ -13,6 +13,12 @@ class FakeAuthRepository implements AuthRepository {
   /// 새 비밀번호 설정 요청 (호출 순서대로)
   final List<({String token, String newPassword})> resets = [];
 
+  /// 재설정 메일을 요청한 이메일 (호출 순서대로)
+  final List<String> requestedEmails = [];
+
+  /// 새 비밀번호 설정 요청 (호출 순서대로)
+  final List<({String token, String newPassword})> resets = [];
+
   /// 값이 있으면 모든 요청이 이 예외로 실패합니다.
   Exception? error;
 
@@ -138,6 +144,23 @@ class FakeAuthRepository implements AuthRepository {
     await gate?.future;
     if (error != null) throw error!;
     return jwt;
+  }
+
+  @override
+  Future<void> requestPasswordResetEmail({required String email}) async {
+    requestedEmails.add(email);
+    await gate?.future;
+    if (error != null) throw error!;
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    resets.add((token: token, newPassword: newPassword));
+    await gate?.future;
+    if (error != null) throw error!;
   }
 
   @override
