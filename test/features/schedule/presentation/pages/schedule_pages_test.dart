@@ -149,6 +149,19 @@ void main() {
   });
 
   group('일정 만들기', () {
+    /// 시작 일시로 다음 달 15일을 고릅니다. 시작 일시는 지금 이후여야 합니다.
+    Future<void> pickNextMonthStart(WidgetTester tester) async {
+      await tester.tap(find.text('날짜와 시간을 선택해 주세요').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Next month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('15'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('상단 바는 AppBar 를 사용한다', (tester) async {
       await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
 
@@ -169,14 +182,63 @@ void main() {
       await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
 
       await tester.enterText(find.byType(TextField).first, '정모');
+      await pickNextMonthStart(tester);
+
+      expect(submitButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('시작 일시가 지금보다 이르면 오류 문구를 보여주고 만들 수 없다', (tester) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      await tester.enterText(find.byType(TextField).first, '정모');
       await tester.tap(find.text('날짜와 시간을 선택해 주세요').first);
       await tester.pumpAndSettle();
+      // 오늘 날짜 + 지금 시각(분 단위)은 이미 지난 시각입니다.
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 
-      expect(submitButton(tester).onPressed, isNotNull);
+      expect(find.text('시작 일시는 지금 이후로 골라 주세요'), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('일정 이름은 50자를 넘겨 입력할 수 없다', (tester) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      await tester.enterText(find.byType(TextField).first, '가' * 60);
+      await tester.pump();
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        '가' * 50,
+      );
+    });
+
+    testWidgets('이모지로 서버 기준 50자를 넘는 일정 이름은 오류 문구를 보여주고 만들 수 없다', (
+      tester,
+    ) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      // 화면 글자로는 50자라 입력 칸 제한을 통과하지만, 서버(UTF-16)로는 52자입니다.
+      await tester.enterText(find.byType(TextField).first, '${'가' * 48}🎉🎉');
+      await pickNextMonthStart(tester);
+
+      expect(find.textContaining('일정 이름은 50자 이하로'), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('이모지로 서버 기준 255자를 넘는 장소는 오류 문구를 보여주고 만들 수 없다', (tester) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      await tester.enterText(find.byType(TextField).first, '정모');
+      await pickNextMonthStart(tester);
+      // 화면 글자로는 255자라 입력 칸 제한을 통과하지만, 서버(UTF-16)로는 256자입니다.
+      await tester.enterText(find.byType(TextField).at(1), '${'가' * 254}🎉');
+      await tester.pump();
+
+      expect(find.textContaining('장소는 255자 이하로'), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
     });
   });
 
