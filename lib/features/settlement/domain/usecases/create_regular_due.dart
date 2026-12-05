@@ -35,8 +35,8 @@ final class CreateRegularDueImpl implements CreateRegularDue {
       accountHolder: v.accountHolder,
     );
     return _settlementRepository.createRegularDue(
-      params.meetingId,
-      v.copyWith(
+      meetingId: params.meetingId,
+      input: v.copyWith(
         title: v.title.trim(),
         bankName: v.bankName.trim(),
         accountNumber: v.accountNumber.trim(),

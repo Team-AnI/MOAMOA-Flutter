@@ -87,7 +87,7 @@ final class CreateSettlementImpl implements CreateSettlement {
       );
     }
     return _settlementRepository.createSettlement(
-      CreateSettlementInput(
+      input: CreateSettlementInput(
         meetingId: params.meetingId,
         replacesSettlementId: params.replacesSettlementId,
         scheduleId: params.scheduleId,
