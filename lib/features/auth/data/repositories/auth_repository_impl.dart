@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/features/auth/domain/entities/my_account.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/errors/dio_exception_mapper.dart';
@@ -48,7 +49,20 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> updateProfileColor(ProfileColor color) {
+  Future<void> logout() => throw UnimplementedError();
+
+  @override
+  Future<MyAccount> getMyAccount() => throw UnimplementedError();
+
+  @override
+  Future<MyAccount> updateMyProfile({
+    required String name,
+    required String? phone,
+    required ProfileColor color,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> updateProfileColor({required ProfileColor color}) {
     return _guard(
       () => _authRemoteDataSource.updateMe(
         UpdateMeRequest(profileColor: color.serverValue),
