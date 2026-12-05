@@ -6,6 +6,7 @@ part 'schedule_model.g.dart';
 
 /// 일정 목록/상세 응답. 일시는 ISO=8601 문자열이 DateTime으로 변환됩니다.
 /// 목록 응답에는 description이 없습니다
+/// status 가 없으면 직접 만든 일정(SCHEDULED)으로 봅니다.
 @freezed
 abstract class ScheduleModel with _$ScheduleModel {
   const factory ScheduleModel({
@@ -15,6 +16,7 @@ abstract class ScheduleModel with _$ScheduleModel {
     required DateTime startAt,
     DateTime? endAt,
     @Default('') String location,
+    @Default('SCHEDULED') String status,
   }) = _ScheduleModel;
 
   factory ScheduleModel.fromJson(Map<String, dynamic> json) =>
