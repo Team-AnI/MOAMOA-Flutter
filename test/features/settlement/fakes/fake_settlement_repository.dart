@@ -1,3 +1,4 @@
+import 'package:moamoa/features/settlement/domain/entities/current_settlement_application.dart';
 import 'package:moamoa/features/settlement/domain/entities/create_settlement_input.dart';
 import 'package:moamoa/features/settlement/domain/entities/created_regular_due.dart';
 import 'package:moamoa/features/settlement/domain/entities/payment_action.dart';
@@ -19,78 +20,89 @@ class FakeSettlementRepository implements SettlementRepository {
   Future<PaymentAction> Function(int, int, int, String?)? onReject;
 
   @override
-  Future<int> createSettlement(CreateSettlementInput input) =>
+  Future<int> createSettlement({required CreateSettlementInput input}) =>
       onCreate?.call(input) ?? (throw UnimplementedError('createSettlement'));
 
   @override
-  Future<List<Settlement>> getSettlements(int meetingId) =>
+  Future<List<Settlement>> getSettlements({required int meetingId}) =>
       onList?.call(meetingId) ?? (throw UnimplementedError('getSettlements'));
 
   @override
-  Future<SettlementDetail> getSettlement(int meetingId, int settlementId) =>
+  Future<SettlementDetail> getSettlement({
+    required int meetingId,
+    required int settlementId,
+  }) =>
       onDetail?.call(meetingId, settlementId) ??
       (throw UnimplementedError('getSettlement'));
 
   @override
-  Future<PaymentAction> submitPayment(int meetingId, int settlementId) =>
+  Future<PaymentAction> submitPayment({
+    required int meetingId,
+    required int settlementId,
+  }) =>
       onSubmit?.call(meetingId, settlementId) ??
       (throw UnimplementedError('submitPayment'));
 
   @override
-  Future<PaymentAction> approvePayment(
-    int meetingId,
-    int settlementId,
-    int paymentId,
-  ) =>
+  Future<PaymentAction> approvePayment({
+    required int meetingId,
+    required int settlementId,
+    required int paymentId,
+  }) =>
       onApprove?.call(meetingId, settlementId, paymentId) ??
       (throw UnimplementedError('approvePayment'));
 
   @override
-  Future<PaymentAction> rejectPayment(
-    int meetingId,
-    int settlementId,
-    int paymentId, {
+  Future<PaymentAction> rejectPayment({
+    required int meetingId,
+    required int settlementId,
+    required int paymentId,
     String? reason,
   }) =>
       onReject?.call(meetingId, settlementId, paymentId, reason) ??
       (throw UnimplementedError('rejectPayment'));
 
   @override
-  Future<List<RegularDue>> getRegularDues(int meetingId) =>
+  Future<List<RegularDue>> getRegularDues({required int meetingId}) =>
       throw UnimplementedError('getRegularDues');
 
   @override
-  Future<CreatedRegularDue> createRegularDue(
-    int meetingId,
-    RegularDueInput input,
-  ) => throw UnimplementedError('createRegularDue');
+  Future<CreatedRegularDue> createRegularDue({
+    required int meetingId,
+    required RegularDueInput input,
+  }) => throw UnimplementedError('createRegularDue');
 
   @override
-  Future<bool?> updateRegularDue(
-    int meetingId,
-    int regularDuesId,
-    RegularDueUpdate changes,
-  ) => throw UnimplementedError('updateRegularDue');
+  Future<CurrentSettlementApplication> updateRegularDue({
+    required int meetingId,
+    required int regularDuesId,
+    required RegularDueUpdate changes,
+  }) => throw UnimplementedError('updateRegularDue');
 
   @override
-  Future<void> deleteRegularDue(int meetingId, int regularDuesId) =>
-      throw UnimplementedError('deleteRegularDue');
+  Future<void> deleteRegularDue({
+    required int meetingId,
+    required int regularDuesId,
+  }) => throw UnimplementedError('deleteRegularDue');
 
   @override
-  Future<void> updateSettlement(
-    int meetingId,
-    int settlementId,
-    SettlementEditInput input,
-  ) => throw UnimplementedError('updateSettlement');
+  Future<void> updateSettlement({
+    required int meetingId,
+    required int settlementId,
+    required SettlementEditInput input,
+  }) => throw UnimplementedError('updateSettlement');
 
   @override
-  Future<void> cancelSettlement(
-    int meetingId,
-    int settlementId, {
+  Future<void> cancelSettlement({
+    required int meetingId,
+    required int settlementId,
     String? reason,
   }) => throw UnimplementedError('cancelSettlement');
 
   @override
-  Future<void> refundPayment(int meetingId, int settlementId, int paymentId) =>
-      throw UnimplementedError('refundPayment');
+  Future<void> refundPayment({
+    required int meetingId,
+    required int settlementId,
+    required int paymentId,
+  }) => throw UnimplementedError('refundPayment');
 }
