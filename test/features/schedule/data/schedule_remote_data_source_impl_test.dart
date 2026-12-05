@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source_impl.dart';
 import 'package:moamoa/features/schedule/data/models/create_schedule_request.dart';
+import 'package:moamoa/features/schedule/data/models/delete_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedules_request.dart';
 import 'package:moamoa/features/schedule/data/models/update_schedule_request.dart';
@@ -228,6 +229,19 @@ void main() {
       expect(adapter.request!.method, 'PATCH');
       expect(adapter.request!.path, '/v1/meetings/1/schedules/20');
       expect(adapter.request!.data, {'title': '11월 정기 러닝', 'endAt': null});
+    });
+  });
+
+  group('2-5 일정 삭제', () {
+    test('일정 경로로 DELETE 한다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await dataSource.deleteSchedule(
+        const DeleteScheduleRequest(meetingId: 1, scheduleId: 20),
+      );
+
+      expect(adapter.request!.method, 'DELETE');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/20');
     });
   });
 }

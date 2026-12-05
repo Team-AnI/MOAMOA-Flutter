@@ -1,4 +1,5 @@
 import '../models/create_schedule_request.dart';
+import '../models/delete_schedule_request.dart';
 import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
@@ -17,4 +18,7 @@ abstract interface class ScheduleRemoteDataSource {
 
   /// PATCH /v1/meetings/{meetingId}/schedules/{scheduleId}
   Future<void> updateSchedule(UpdateScheduleRequest request);
+
+  /// DELETE /v1/meetings/{meetingId}/schedules/{scheduleId}
+  Future<void> deleteSchedule(DeleteScheduleRequest request);
 }

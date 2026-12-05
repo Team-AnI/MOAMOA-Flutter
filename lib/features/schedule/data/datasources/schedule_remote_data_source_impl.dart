@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../models/create_schedule_request.dart';
+import '../models/delete_schedule_request.dart';
 import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
@@ -54,6 +55,13 @@ class ScheduleRemoteDataSourceImpl implements ScheduleRemoteDataSource {
     await _dio.patch<Map<String, dynamic>>(
       '${_schedulesPath(request.meetingId)}/${request.scheduleId}',
       data: request.body,
+    );
+  }
+
+  @override
+  Future<void> deleteSchedule(DeleteScheduleRequest request) async {
+    await _dio.delete<Map<String, dynamic>>(
+      '${_schedulesPath(request.meetingId)}/${request.scheduleId}',
     );
   }
 
