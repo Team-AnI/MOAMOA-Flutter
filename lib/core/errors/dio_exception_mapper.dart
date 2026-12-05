@@ -23,12 +23,27 @@ extension DioExceptionMapperX on DioException {
     final errorBody = body is Map ? body['error'] : null;
     final code = errorBody is Map ? errorBody['code'] : null;
     final message = errorBody is Map ? errorBody['message'] : null;
+    final details = errorBody is Map ? errorBody['details'] : null;
     return ApiException(
       // 실패 응답에 code 가 없으면 HTTP 상태 코드로 보완합니다.
       code: code != null
           ? ApiErrorCode.fromServer(code)
           : ApiErrorCode.fromStatusCode(response.statusCode),
       message: message is String ? message : null,
+      details: _fieldErrors(details),
     );
   }
+
+  /// error.details 를 항목별 이유로 바꿉니다. 없거나(키가 빠짐) 형식이 다른 항목은 건너뜁니다.
+  List<ApiFieldError> _fieldErrors(Object? details) => [
+    if (details is List)
+      for (final detail in details)
+        if (detail is Map &&
+            detail['field'] is String &&
+            detail['reason'] is String)
+          ApiFieldError(
+            field: detail['field'] as String,
+            reason: detail['reason'] as String,
+          ),
+  ];
 }
