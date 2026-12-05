@@ -29,6 +29,16 @@ class AuthRepositoryImpl implements AuthRepository {
     await _tokenStorage.save(tokens.toEntity());
   }
 
+  @override
+  Future<void> requestPasswordResetEmail({required String email}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) => throw UnimplementedError();
+
   /// Dio 오류와 응답 해석 실패를 공통 예외 ApiException 으로 바꿉니다.
   ///
   /// 성공 응답의 필드가 빠졌거나 타입이 다르면 fromJson 이 TypeError·FormatException 을 던지므로
