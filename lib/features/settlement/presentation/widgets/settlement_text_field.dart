@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/moa_theme.dart';
+
+/// Figma 정산 입력 필드입니다. 값의 형식과 업무 검증은 호출자가 전달합니다.
+class SettlementTextField extends StatelessWidget {
+  const SettlementTextField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.numeric = false,
+    this.outlined = false,
+    this.validator,
+    this.onChanged,
+    this.focusNode,
+    this.maxLength,
+    this.enabled = true,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final bool numeric;
+  final bool outlined;
+  final String? Function(String)? validator;
+  final ValueChanged<String>? onChanged;
+  final FocusNode? focusNode;
+  final int? maxLength;
+  final bool enabled;
+
+  OutlineInputBorder get _border => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(16),
+    gapPadding: 0,
+    borderSide: outlined
+        ? const BorderSide(color: MoaColors.accent, width: 2)
+        : BorderSide.none,
+  );
+  OutlineInputBorder get _focusedBorder => _border.copyWith(
+    borderSide: const BorderSide(color: MoaColors.accent, width: 2),
+  );
+  OutlineInputBorder get _errorBorder => _border.copyWith(
+    borderSide: const BorderSide(color: MoaColors.danger, width: 2),
+  );
+  EdgeInsets get _padding =>
+      EdgeInsets.symmetric(horizontal: outlined ? 20 : 18, vertical: 16);
+  TextInputType get _keyboard =>
+      numeric ? TextInputType.number : TextInputType.text;
+  String? _validate(String? value) => validator?.call(value ?? '');
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(
+          label,
+          style: MoaText.subStrong.copyWith(color: MoaColors.textSecondary),
+        ),
+      ),
+      const SizedBox(height: 8),
+      TextFormField(
+        controller: controller,
+        focusNode: focusNode,
+        enabled: enabled,
+        keyboardType: _keyboard,
+        style: MoaText.body.copyWith(color: MoaColors.textPrimary),
+        cursorColor: MoaColors.accent,
+        maxLength: maxLength,
+        onChanged: onChanged,
+        validator: _validate,
+        decoration: InputDecoration(
+          isDense: true,
+          constraints: const BoxConstraints(minHeight: 54),
+          counterText: '',
+          filled: true,
+          fillColor: MoaColors.fill,
+          contentPadding: _padding,
+          border: _border,
+          enabledBorder: _border,
+          focusedBorder: _focusedBorder,
+          errorBorder: _errorBorder,
+          focusedErrorBorder: _errorBorder,
+          errorStyle: MoaText.caption.copyWith(color: MoaColors.danger),
+          errorMaxLines: 2,
+        ),
+      ),
+    ],
+  );
+}
