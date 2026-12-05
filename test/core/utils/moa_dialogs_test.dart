@@ -137,5 +137,20 @@ void main() {
       expect(text.style?.color, MoaColors.textPrimary);
       expect(button.style?.backgroundColor?.resolve({}), MoaColors.fill);
     });
+
+    testWidgets('설명을 주지 않으면 제목과 버튼만 보여준다', (tester) async {
+      await pumpHost(tester, (context) {
+        showMoaConfirmDialog(
+          context,
+          title: '투표를 취소할까요?',
+          confirmLabel: '투표 취소',
+        );
+      });
+      await tester.tap(find.text('열기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('투표를 취소할까요?'), findsOneWidget);
+      expect(find.text(''), findsNothing);
+    });
   });
 }
