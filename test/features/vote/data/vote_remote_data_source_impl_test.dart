@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/vote/data/datasources/vote_remote_data_source_impl.dart';
 import 'package:moamoa/features/vote/data/models/create_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/fetch_vote_request.dart';
+import 'package:moamoa/features/vote/data/models/submit_my_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/vote_candidate_model.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
@@ -131,6 +132,40 @@ void main() {
         dataSource.fetchVote(fetchRequest),
         throwsA(isA<DioException>()),
       );
+    });
+  });
+
+  group('5-3 내 투표 제출·수정', () {
+    test('내 투표 경로로 고른 후보 시각을 PUT 한다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await dataSource.submitMyVote(
+        const SubmitMyVoteRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTimes: ['2026-10-24T10:00:00.000Z'],
+        ),
+      );
+
+      expect(adapter.request!.method, 'PUT');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/21/votes/me');
+      expect(adapter.request!.data, {
+        'meetingTimes': ['2026-10-24T10:00:00.000Z'],
+      });
+    });
+
+    test('가능한 시간이 없으면 빈 목록을 보낸다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await dataSource.submitMyVote(
+        const SubmitMyVoteRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTimes: [],
+        ),
+      );
+
+      expect(adapter.request!.data, {'meetingTimes': <String>[]});
     });
   });
 }
