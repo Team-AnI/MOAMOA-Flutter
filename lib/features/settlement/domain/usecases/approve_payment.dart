@@ -25,9 +25,9 @@ final class ApprovePaymentImpl implements ApprovePayment {
   @override
   Future<PaymentAction> call(ApprovePaymentParams params) {
     return _settlementRepository.approvePayment(
-      params.meetingId,
-      params.settlementId,
-      params.paymentId,
+      meetingId: params.meetingId,
+      settlementId: params.settlementId,
+      paymentId: params.paymentId,
     );
   }
 }
