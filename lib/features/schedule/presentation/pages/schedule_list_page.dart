@@ -79,7 +79,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
         child: Column(
           children: [
             _Header(
-              showAdd: ref.watch(scheduleAdminProvider),
+              showAdd: ref.watch(scheduleAdminProvider(widget.meetingId)),
               onAdd: () => context.push('${_basePath(widget.meetingId)}/new'),
             ),
             Padding(
