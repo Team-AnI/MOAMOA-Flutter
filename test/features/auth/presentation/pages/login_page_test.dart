@@ -21,6 +21,10 @@ void main() {
       WidgetTester tester, {
       AuthSessionStatus initialStatus = AuthSessionStatus.unauthorized,
     }) async {
+      // 아래 버튼 바에 회원가입 링크가 있어 폰 크기(393x852)로 띄웁니다.
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -160,6 +164,23 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('로그인하는 중에는 회원가입 화면으로 넘어가지 않는다', (tester) async {
+      repository.gate = Completer<void>();
+      await openLogin(tester);
+      await enterAndSubmit(
+        tester,
+        email: 'moa@example.com',
+        password: 'moamoa123',
+      );
+
+      await tester.tap(find.text('회원가입'));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('이름과 이메일만 있으면 시작할 수 있어요.'), findsNothing);
+      repository.gate!.complete();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('다시 로그인해야 할 때는 로그인이 만료되었다고 안내한다', (tester) async {
       await openLogin(tester, initialStatus: AuthSessionStatus.expired);
 
@@ -172,5 +193,34 @@ void main() {
       expect(find.text('로그인이 만료되었어요. 다시 로그인해 주세요.'), findsNothing);
     });
 
+    testWidgets('비밀번호를 잊으셨나요를 누르면 비밀번호 찾기 화면으로 간다', (tester) async {
+      await openLogin(tester);
+
+      await tester.tap(find.text('비밀번호를 잊으셨나요?'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('비밀번호를 잊으셨나요?'), findsOneWidget);
+      expect(find.text('재설정 링크 보내기'), findsOneWidget);
+    });
+
+    testWidgets('회원가입을 누르면 회원가입 화면으로 간다', (tester) async {
+      await openLogin(tester);
+
+      await tester.tap(find.text('회원가입'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('이름과 이메일만 있으면 시작할 수 있어요.'), findsOneWidget);
+    });
+
+    testWidgets('비밀번호 찾기에서 뒤로 가면 로그인 화면으로 돌아온다', (tester) async {
+      await openLogin(tester);
+      await tester.tap(find.text('비밀번호를 잊으셨나요?'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(IconButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('흩어진 모임 운영을 한 곳에서'), findsOneWidget);
+    });
   });
 }

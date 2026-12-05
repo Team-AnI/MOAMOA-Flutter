@@ -8,8 +8,8 @@ import 'reset_password_status.dart';
 
 /// 비밀번호 재설정 ViewModel (메일 링크로 여는 화면)
 ///
-/// 성공하면 로그인해 있던 기기도 로그아웃 상태로 바꿔, 새 비밀번호로 다시 로그인하게 합니다.
 /// 요청 결과는 반환하지 않고 [ResetPasswordState] 의 단계로 알립니다.
+/// 성공하면 로그인해 있던 기기도 로그아웃 상태로 바꿔, 새 비밀번호로 다시 로그인하게 합니다.
 class ResetPasswordViewModel extends Notifier<ResetPasswordState> {
   @override
   ResetPasswordState build() => const ResetPasswordState();
@@ -27,8 +27,8 @@ class ResetPasswordViewModel extends Notifier<ResetPasswordState> {
       await ref.read(resetPasswordProvider)(
         ResetPasswordParams(token: token, newPassword: newPassword),
       );
-      if (!ref.mounted) return;
       session.signOut();
+      if (!ref.mounted) return;
       state = const ResetPasswordState(status: ResetPasswordStatus.success);
     } on Exception catch (error) {
       if (!ref.mounted) return;
