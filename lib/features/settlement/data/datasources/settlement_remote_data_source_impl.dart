@@ -15,9 +15,11 @@ import '../models/settlement_create_model.dart';
 import '../models/settlement_create_request.dart';
 import '../models/settlement_detail_api_request.dart';
 import '../models/settlement_detail_model.dart';
+import '../models/settlement_edit_request.dart';
 import '../models/settlement_list_model.dart';
 import '../models/settlement_list_request.dart';
 import '../models/settlement_response_model.dart';
+import '../models/settlement_updated_model.dart';
 import '../models/submit_payment_request.dart';
 
 import 'settlement_remote_data_source.dart';
@@ -108,6 +110,15 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
     'DELETE',
     '/v1/meetings/${request.meetingId}/regular-dues/${request.regularDuesId}',
     RegularDueDeleteModel.fromJson,
+  );
+  @override
+  Future<SettlementResponseModel<SettlementUpdatedModel>> updateSettlement(
+    SettlementEditRequest request,
+  ) => _request(
+    'PATCH',
+    '/v1/meetings/${request.meetingId}/settlements/${request.settlementId}',
+    SettlementUpdatedModel.fromJson,
+    body: request.toPatchJson(),
   );
 
   Future<SettlementResponseModel<T>> _request<T>(
