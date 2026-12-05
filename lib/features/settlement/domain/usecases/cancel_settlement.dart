@@ -32,8 +32,8 @@ final class CancelSettlementImpl implements CancelSettlement {
       );
     }
     return _settlementRepository.cancelSettlement(
-      params.meetingId,
-      params.settlementId,
+      meetingId: params.meetingId,
+      settlementId: params.settlementId,
       reason: params.reason?.trim().isEmpty == true
           ? null
           : params.reason?.trim(),
