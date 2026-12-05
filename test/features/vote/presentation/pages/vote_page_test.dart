@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/schedule/presentation/schedule_format.dart';
@@ -72,6 +73,13 @@ void main() {
     await tester.tap(find.text('일정 확정하기'));
     await tester.pumpAndSettle();
   }
+
+  /// [label] 버튼의 배경색입니다.
+  Color? buttonBackground(WidgetTester tester, String label) => tester
+      .widget<FilledButton>(find.widgetWithText(FilledButton, label))
+      .style
+      ?.backgroundColor
+      ?.resolve({});
 
   group(VotePage, () {
     testWidgets('후보 날짜·시각 표에 칸마다 가능 인원을 보여준다', (tester) async {
@@ -302,6 +310,16 @@ void main() {
       expect(find.text('일정 확정하기'), findsNothing);
     });
 
+    testWidgets('마감된 투표는 관리자에게 확정 전임을 알리고 일정 확정하기를 보여준다', (tester) async {
+      repository.vote = sampleVote(votingOpen: false);
+
+      await pumpPage(tester);
+
+      expect(find.text('투표 마감 · 확정 전'), findsOneWidget);
+      expect(find.text('투표가 끝났어요. 일정을 확정해 주세요.'), findsOneWidget);
+      expect(find.text('일정 확정하기'), findsOneWidget);
+    });
+
     testWidgets('확정된 투표는 투표로 정한 일정이라고 안내하고 확정 버튼은 없다', (tester) async {
       repository.vote = sampleVote(
         status: VoteStatus.confirmed,
@@ -415,10 +433,325 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // 내 응답 제출 (API 5-3). 구성원으로 보면 칸 숫자(2·5·0·7)가 응답 현황 숫자와 겹치지 않는다.
+    // 처음 고른 칸은 서버에 저장된 내 선택인 10/13 19:00(가능 5명) 입니다.
+    testWidgets('칸을 눌러 더 고르고 저장하면 고른 시간을 이른 순서로 제출한다', (tester) async {
+      await pumpPage(tester, role: MemberRole.member);
+
+      await tester.tap(find.text('7')); // 10/14 19:00
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+
+      expect(repository.submitCalls.single['meetingTimes'], [
+        DateTime(2099, 10, 13, 19),
+        DateTime(2099, 10, 14, 19),
+      ]);
+      expect(find.text('내 시간을 저장했어요'), findsOneWidget);
+    });
+
+    testWidgets('고른 칸을 다시 누르면 선택이 풀려 제출에서 빠진다', (tester) async {
+      await pumpPage(tester, role: MemberRole.member);
+
+      await tester.tap(find.text('7')); // 선택
+      await tester.tap(find.text('5')); // 처음 골라 둔 칸 해제
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+
+      expect(repository.submitCalls.single['meetingTimes'], [
+        DateTime(2099, 10, 14, 19),
+      ]);
+    });
+
+    testWidgets('하나도 고르지 않고 저장하면 가능한 시간이 없는지 묻고, 확인하면 빈 목록으로 제출한다', (
+      tester,
+    ) async {
+      await pumpPage(tester, role: MemberRole.member);
+
+      await tester.tap(find.text('5')); // 골라 둔 칸 해제
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('가능한 시간이 없다고 보낼까요?'), findsOneWidget);
+      expect(repository.submitCalls, isEmpty);
+
+      await tester.tap(find.text('보내기'));
+      await tester.pumpAndSettle();
+
+      expect(repository.submitCalls.single['meetingTimes'], isEmpty);
+    });
+
+    testWidgets('가능한 시간이 없는지 묻는 팝업에서 취소하면 제출하지 않는다', (tester) async {
+      await pumpPage(tester, role: MemberRole.member);
+
+      await tester.tap(find.text('5'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+
+      expect(repository.submitCalls, isEmpty);
+    });
+
+    testWidgets('마감된 투표는 구성원에게 안내와 누를 수 없는 저장 버튼을 보여주고 칸을 눌러도 고를 수 없다', (
+      tester,
+    ) async {
+      repository.vote = sampleVote(votingOpen: false);
+
+      await pumpPage(tester, role: MemberRole.member);
+      await tester.tap(find.text('7'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('투표가 끝났어요.'), findsOneWidget);
+      expect(find.text('투표가 마감됐어요. 관리자가 일정을 확정하면 알려 드릴게요.'), findsOneWidget);
+      final save = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, '내 시간 저장'),
+      );
+      expect(save.onPressed, isNull);
+      expect(repository.submitCalls, isEmpty);
+    });
+
+    testWidgets('확정된 투표는 저장 버튼을 보여주지 않는다', (tester) async {
+      repository.vote = sampleVote(
+        status: VoteStatus.confirmed,
+        votingOpen: false,
+      );
+
+      await pumpPage(tester, role: MemberRole.member);
+
+      expect(find.text('투표로 정한 일정이에요.'), findsOneWidget);
+      expect(find.text('내 시간 저장'), findsNothing);
+    });
+
     testWidgets('투표 중에는 고르라는 안내를 보여준다', (tester) async {
       await pumpPage(tester, role: MemberRole.member);
 
       expect(find.text('가능한 시간을 모두 눌러 주세요.'), findsOneWidget);
+    });
+
+    testWidgets('마감된 투표는 관리자에게 확정 버튼만 보여주고 저장 버튼은 없다', (tester) async {
+      repository.vote = sampleVote(votingOpen: false);
+
+      await pumpPage(tester);
+
+      expect(find.text('일정 확정하기'), findsOneWidget);
+      expect(find.text('내 시간 저장'), findsNothing);
+      expect(find.text('투표가 마감됐어요. 관리자가 일정을 확정하면 알려 드릴게요.'), findsNothing);
+    });
+
+    testWidgets('관리자에게는 저장 버튼을 회색, 확정 버튼을 검정으로 표시한다', (tester) async {
+      await pumpPage(tester);
+
+      expect(buttonBackground(tester, '내 시간 저장'), MoaColors.fill);
+      expect(buttonBackground(tester, '일정 확정하기'), MoaColors.accent);
+    });
+
+    testWidgets('구성원에게는 저장 버튼을 검정으로 표시한다', (tester) async {
+      await pumpPage(tester, role: MemberRole.member);
+
+      expect(buttonBackground(tester, '내 시간 저장'), MoaColors.accent);
+    });
+
+    testWidgets('제출에 실패하면 서버 문구로 안내하고 화면에 남는다', (tester) async {
+      repository.submitError = const ApiException(
+        code: ApiErrorCode.unprocessableEntity,
+        message: '투표가 마감되었습니다.',
+      );
+      await pumpPage(tester, role: MemberRole.member);
+
+      await tester.tap(find.text('7'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('투표가 마감되었습니다.'), findsOneWidget);
+      expect(find.byType(VotePage), findsOneWidget);
+      // 고른 칸은 그대로라 다시 시도할 수 있다.
+      expect(find.text('내 시간 저장'), findsOneWidget);
+    });
+
+    testWidgets('관리자에게는 내 시간 저장과 일정 확정하기가 함께 보인다', (tester) async {
+      await pumpPage(tester);
+
+      expect(find.text('내 시간 저장'), findsOneWidget);
+      expect(find.text('일정 확정하기'), findsOneWidget);
+    });
+
+    testWidgets('제출 중에는 저장·확정 버튼이 눌리지 않는다', (tester) async {
+      final completer = Completer<void>();
+      repository.submitCompleter = completer;
+      await pumpPage(tester);
+
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pump();
+
+      bool disabled(String label) =>
+          tester
+              .widget<FilledButton>(find.widgetWithText(FilledButton, label))
+              .onPressed ==
+          null;
+      expect(disabled('내 시간 저장'), isTrue);
+      expect(disabled('일정 확정하기'), isTrue);
+
+      completer.complete();
+      await tester.pumpAndSettle();
+
+      expect(disabled('내 시간 저장'), isFalse);
+    });
+
+    testWidgets('저장하는 중에는 칸을 눌러도 선택이 바뀌지 않고, 저장한 선택 그대로 안내한다', (tester) async {
+      repository.submitCompleter = Completer<void>();
+      await pumpPage(tester, role: MemberRole.member);
+
+      await tester.tap(find.text('7')); // 10/14 19:00 을 더 골라 저장
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pump();
+      await tester.tap(find.text('0')); // 저장 중에 다른 칸을 누름
+      await tester.pump();
+
+      repository.submitCompleter!.complete();
+      await tester.pumpAndSettle();
+      ScaffoldMessenger.of(tester.element(find.byType(VotePage)))
+          .hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('내 시간 저장')); // 화면 선택이 저장한 선택과 같은지 다시 저장해 확인
+      await tester.pumpAndSettle();
+
+      expect(repository.submitCalls, hasLength(2));
+      for (final call in repository.submitCalls) {
+        expect(call['meetingTimes'], [
+          DateTime(2099, 10, 13, 19),
+          DateTime(2099, 10, 14, 19),
+        ]);
+      }
+    });
+
+    testWidgets(
+      '저장 중 닫았다가 다시 열면, 저장 뒤 새 투표를 받기 전까지 칸·저장을 막아 저장 전 선택을 다시 보내지 않는다',
+      (tester) async {
+        repository.submitCompleter = Completer<void>();
+        await pumpPage(tester, role: MemberRole.member);
+        await tester.tap(find.text('7')); // 10/14 19:00 을 더 골라 저장
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('내 시간 저장'));
+        await tester.pump();
+        await tester.tap(find.byType(IconButton).first); // 저장 중에 닫음
+        await tester.pumpAndSettle();
+        expect(find.text('목록'), findsOneWidget);
+
+        // 같은 투표를 다시 엽니다. 서버는 아직 저장 전 선택(10/13 19:00)을 돌려줍니다.
+        unawaited(
+          GoRouter.of(tester.element(find.text('목록'))).push<Object?>('/vote'),
+        );
+        await tester.pumpAndSettle();
+        // 저장이 끝나고, 저장 뒤 조회는 늦게 옵니다.
+        repository.voteCompleter = Completer<Vote>();
+        repository.submitCompleter!.complete();
+        await tester.pump();
+        await tester.pump();
+
+        await tester.tap(find.text('5')); // 다시 불러오는 중에 칸을 누름
+        await tester.tap(find.text('내 시간 저장'));
+        await tester.pump();
+        expect(repository.submitCalls, hasLength(1));
+
+        repository.voteCompleter!.complete(
+          sampleVote().copyWith(
+            candidates: [
+              for (final c in sampleVote().candidates)
+                c.meetingTime == DateTime(2099, 10, 14, 19)
+                    ? c.copyWith(selectedByMe: true)
+                    : c,
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        ScaffoldMessenger.of(tester.element(find.byType(VotePage)))
+            .hideCurrentSnackBar();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('내 시간 저장'));
+        await tester.pumpAndSettle();
+
+        expect(repository.submitCalls, hasLength(2));
+        expect(repository.submitCalls.last['meetingTimes'], [
+          DateTime(2099, 10, 13, 19),
+          DateTime(2099, 10, 14, 19),
+        ]);
+      },
+    );
+
+    /// 주소의 모임·투표 번호로 투표 7(모임 1)을 띄웁니다. `go` 로 번호만 바꾸면 같은 State 를 그대로 씁니다.
+    Future<GoRouter> pumpRoutedPage(WidgetTester tester) async {
+      final router = GoRouter(
+        initialLocation: '/meetings/1/schedule-votes/7',
+        routes: [
+          GoRoute(
+            path: '/meetings/:meetingId/schedule-votes/:scheduleId',
+            builder: (_, state) => VotePage(
+              meetingId: int.parse(state.pathParameters['meetingId']!),
+              scheduleId: int.parse(state.pathParameters['scheduleId']!),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            voteRepositoryProvider.overrideWithValue(repository),
+            groupMyRoleProvider.overrideWith(
+              (ref, groupId) async => MemberRole.member,
+            ),
+          ],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    for (final (label, next) in [
+      ('투표 번호', '/meetings/1/schedule-votes/8'),
+      ('모임 번호', '/meetings/2/schedule-votes/7'),
+    ]) {
+      testWidgets('가능한 시간이 없는지 묻는 팝업이 떠 있는 사이 $label가 바뀌면 보내기를 눌러도 제출하지 않는다', (
+        tester,
+      ) async {
+        final router = await pumpRoutedPage(tester);
+        await tester.tap(find.text('5')); // 투표 7 에서 골라 둔 칸 해제
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('내 시간 저장'));
+        await tester.pumpAndSettle();
+        expect(find.text('가능한 시간이 없다고 보낼까요?'), findsOneWidget);
+
+        router.go(next);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('보내기'));
+        await tester.pumpAndSettle();
+
+        expect(repository.submitCalls, isEmpty);
+      });
+    }
+
+    testWidgets('같은 화면에서 투표 번호만 바뀌면 이전 투표에서 고른 칸을 버린다', (tester) async {
+      final router = await pumpRoutedPage(tester);
+      await tester.tap(find.text('7')); // 투표 7 에서 10/14 19:00 을 더 고름
+      await tester.pumpAndSettle();
+
+      router.go('/meetings/1/schedule-votes/8');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+
+      expect(repository.submitCalls.single['scheduleId'], 8);
+      // 투표 8 의 서버 선택(10/13 19:00)만 보냅니다.
+      expect(repository.submitCalls.single['meetingTimes'], [
+        DateTime(2099, 10, 13, 19),
+      ]);
     });
 
     // 후보가 많을 때(Figma "후보가 많을 때"): 날짜 5개 × 시각 10줄

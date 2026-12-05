@@ -18,6 +18,9 @@ class FakeVoteRepository implements VoteRepository {
   /// 지정하면 투표 만들기가 이 Completer 가 끝날 때까지 기다립니다. (제출 중 상태 확인용)
   Completer<int>? createCompleter;
 
+  /// 지정하면 투표 조회가 이 Completer 가 끝날 때까지 기다립니다. (다시 불러오는 중 상태 확인용)
+  Completer<Vote>? voteCompleter;
+
   /// 지정하면 일정 확정이 이 Completer 가 끝날 때까지 기다립니다. (확정 중 상태 확인용)
   Completer<void>? confirmCompleter;
 
@@ -29,6 +32,12 @@ class FakeVoteRepository implements VoteRepository {
 
   /// 지정하면 참여 현황 조회가 이 Completer 가 끝날 때까지 기다립니다. (불러오는 중 상태 확인용)
   Completer<VoteResponses>? responsesCompleter;
+
+  /// 지정하면 내 투표 제출이 이 Completer 가 끝날 때까지 기다립니다. (제출 중 상태 확인용)
+  Completer<void>? submitCompleter;
+
+  /// 지정하면 내 투표 제출만 이 예외를 던집니다. (조회는 성공하는 상황)
+  Object? submitError;
 
   final List<Map<String, Object?>> createCalls = [];
   final List<Map<String, Object?>> submitCalls = [];
@@ -62,6 +71,7 @@ class FakeVoteRepository implements VoteRepository {
   }) async {
     getVoteCallCount++;
     if (error != null) throw error!;
+    if (voteCompleter case final completer?) return completer.future;
     return vote!;
   }
 
@@ -76,7 +86,8 @@ class FakeVoteRepository implements VoteRepository {
       'scheduleId': scheduleId,
       'meetingTimes': meetingTimes,
     });
-    if (error != null) throw error!;
+    if ((error ?? submitError) case final e?) throw e;
+    await submitCompleter?.future;
   }
 
   @override
