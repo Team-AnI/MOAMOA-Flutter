@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'settlement_payment.dart';
 import 'settlement_status.dart';
 import 'settlement_summary.dart';
+import 'settlement_type.dart';
 
 part 'settlement_detail.freezed.dart';
 
@@ -20,6 +21,7 @@ abstract class SettlementDetail with _$SettlementDetail {
     required String accountHolder,
     required DateTime dueAt,
     required SettlementStatus status,
+    @Default(SettlementType.unknown) SettlementType settlementType,
     int? noticeId,
     DateTime? canceledAt,
     String? cancelReason,
