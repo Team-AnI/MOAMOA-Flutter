@@ -21,6 +21,9 @@ class FakeSettlementRepository implements SettlementRepository {
   Future<CreatedRegularDue> Function(int, RegularDueInput)? onCreateRegularDue;
   Future<bool?> Function(int, int, RegularDueUpdate)? onUpdateRegularDue;
   Future<void> Function(int, int)? onDeleteRegularDue;
+  Future<void> Function(int, int, SettlementEditInput)? onUpdate;
+  Future<void> Function(int, int, String?)? onCancel;
+  Future<void> Function(int, int, int)? onRefund;
 
   @override
   Future<int> createSettlement(CreateSettlementInput input) =>
@@ -91,16 +94,21 @@ class FakeSettlementRepository implements SettlementRepository {
     int meetingId,
     int settlementId,
     SettlementEditInput input,
-  ) => throw UnimplementedError('updateSettlement');
+  ) =>
+      onUpdate?.call(meetingId, settlementId, input) ??
+      (throw UnimplementedError('updateSettlement'));
 
   @override
   Future<void> cancelSettlement(
     int meetingId,
     int settlementId, {
     String? reason,
-  }) => throw UnimplementedError('cancelSettlement');
+  }) =>
+      onCancel?.call(meetingId, settlementId, reason) ??
+      (throw UnimplementedError('cancelSettlement'));
 
   @override
   Future<void> refundPayment(int meetingId, int settlementId, int paymentId) =>
-      throw UnimplementedError('refundPayment');
+      onRefund?.call(meetingId, settlementId, paymentId) ??
+      (throw UnimplementedError('refundPayment'));
 }
