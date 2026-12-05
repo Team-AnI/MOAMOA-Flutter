@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
@@ -12,6 +11,7 @@ import '../viewmodels/vote_create_state.dart';
 import '../viewmodels/vote_create_status.dart';
 import '../viewmodels/vote_create_view_model.dart';
 import '../viewmodels/vote_time_range.dart';
+import '../vote_navigation.dart';
 import '../widgets/vote_colors.dart';
 import '../widgets/vote_date_sheet.dart';
 import '../widgets/vote_field.dart';
@@ -24,6 +24,7 @@ import '../widgets/vote_time_sheet.dart';
 /// - 빈 항목이 있으면 버튼이 회색이고, 누르면 빈 항목마다 오류 문구를 보여줍니다.
 /// - 결과: 만들면 만든 일정 id 를 돌려주며 화면을 닫고, 실패하면 서버 문구를 하단 안내(SnackBar)로 보여줍니다.
 ///   일정 목록 갱신은 이 화면을 연 쪽(일정 목록)이 돌려받은 id 를 보고 합니다.
+///   링크 등으로 바로 열려 닫을 화면이 없으면 일정 목록으로 이동합니다. ([finishVoteScreen])
 ///
 /// [meetingId] 는 투표를 만들 모임입니다. 입력값과 제출 상태는 [voteCreateProvider] 가 관리합니다.
 class VoteCreatePage extends ConsumerWidget {
@@ -31,15 +32,21 @@ class VoteCreatePage extends ConsumerWidget {
 
   final int meetingId;
 
-  /// 제출 상태가 바뀌면: 성공이면 만든 일정 id 를 돌려주며 닫고, 실패하면 안내합니다.
+  /// 제출 상태가 바뀌면: 성공이면 만든 일정 id 를 돌려주며 끝내고, 실패하면 안내합니다.
   void _onStateChanged(
     BuildContext context,
+    WidgetRef ref,
     VoteCreateState? previous,
     VoteCreateState next,
   ) {
     if (previous?.status == next.status) return;
     if (next.status == VoteCreateStatus.success) {
-      context.pop(next.createdScheduleId);
+      finishVoteScreen(
+        context,
+        ref,
+        meetingId: meetingId,
+        result: next.createdScheduleId,
+      );
     } else if (next.status == VoteCreateStatus.failure) {
       showMoaSnackBar(context, message: next.errorMessage ?? '투표를 만들지 못했어요');
     }
@@ -49,7 +56,7 @@ class VoteCreatePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(
       voteCreateProvider(meetingId),
-      (previous, next) => _onStateChanged(context, previous, next),
+      (previous, next) => _onStateChanged(context, ref, previous, next),
     );
 
     final submitting =
@@ -58,11 +65,15 @@ class VoteCreatePage extends ConsumerWidget {
 
     // 만드는 중에 닫으면 서버에는 투표가 생기지만 목록이 만든 id 를 받지 못해 갱신되지 않습니다.
     // 시스템 뒤로가기·스와이프는 PopScope 가, 상단 바 버튼(context.pop 이라 PopScope 를 거치지 않음)은 backEnabled 가 막습니다.
+    // 상단 바 버튼은 만들지 않고 나갈 때도 finishVoteScreen 으로 끝내, 링크로 바로 열린 경우 일정 목록으로 보냅니다.
     return PopScope(
       canPop: !submitting,
       child: Scaffold(
         backgroundColor: MoaColors.page,
-        appBar: MoaAppBar(backEnabled: !submitting),
+        appBar: MoaAppBar(
+          backEnabled: !submitting,
+          onBack: () => finishVoteScreen(context, ref, meetingId: meetingId),
+        ),
         body: SafeArea(
           child: Column(
             children: [

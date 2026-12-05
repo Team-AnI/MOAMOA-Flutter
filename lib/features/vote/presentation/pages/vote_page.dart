@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/moa_dialogs.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
+import 'package:moamoa/features/schedule/presentation/schedule_navigation.dart';
 
 import '../../domain/entities/vote.dart';
 import '../../domain/entities/vote_status.dart';
@@ -20,6 +20,7 @@ import '../viewmodels/vote_submit_status.dart';
 import '../vote_display.dart';
 import '../vote_format.dart';
 import '../vote_id.dart';
+import '../vote_navigation.dart';
 import '../widgets/vote_colors.dart';
 import '../widgets/vote_confirm_sheet.dart';
 import '../widgets/vote_primary_button.dart';
@@ -34,6 +35,7 @@ import '../widgets/vote_primary_button.dart';
 /// - 응답 현황: 관리자는 응답·미응답 수와 미응답 구성원 이름을, 구성원은 응답 인원만 봅니다.
 /// - 확정(관리자): "일정 확정하기" → 확정 시트에서 후보를 고르면 확정하고, 성공하면 화면을 닫습니다.
 ///   일정 목록 갱신은 이 화면을 연 쪽(일정 목록)이 돌아올 때 합니다.
+///   링크 등으로 바로 열려 닫을 화면이 없으면 일정 목록으로 이동합니다. ([finishVoteScreen])
 ///
 /// 투표는 [voteProvider] 로 조회하고, 확정은 [voteConfirmProvider], 내 응답 제출은 [voteSubmitProvider] 가 관리합니다.
 /// 어떤 칸을 골랐는지는 이 화면 안에서만 쓰는 값이라 화면 State 에 둡니다.
@@ -130,7 +132,7 @@ class _VotePageState extends ConsumerState<VotePage> {
     }
   }
 
-  /// 확정 상태가 바뀌면: 성공이면 화면을 닫고, 실패하면 안내합니다.
+  /// 확정 상태가 바뀌면: 성공이면 화면을 끝내고, 실패하면 안내합니다.
   void _onConfirmChanged(
     BuildContext context,
     VoteConfirmState? previous,
@@ -138,11 +140,24 @@ class _VotePageState extends ConsumerState<VotePage> {
   ) {
     if (previous?.status == next.status) return;
     if (next.status == VoteConfirmStatus.success) {
-      context.pop();
+      finishVoteScreen(
+        context,
+        ref,
+        meetingId: widget.meetingId,
+        scheduleId: widget.scheduleId,
+      );
     } else if (next.status == VoteConfirmStatus.failure) {
       showMoaSnackBar(context, message: next.errorMessage ?? '일정을 확정하지 못했어요');
     }
   }
+
+  /// 상단 뒤로 버튼입니다. 확정하지 않고 나갈 때도 [finishVoteScreen] 으로 끝내, 링크로 바로 열린 경우 일정 목록으로 보냅니다.
+  void _goBack() => finishVoteScreen(
+    context,
+    ref,
+    meetingId: widget.meetingId,
+    scheduleId: widget.scheduleId,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -174,6 +189,7 @@ class _VotePageState extends ConsumerState<VotePage> {
         // 공유 버튼은 투표를 불러온 뒤에만 보여줍니다.
         appBar: MoaAppBar(
           backEnabled: !confirming,
+          onBack: _goBack,
           actions: [
             if (vote.value case final loaded?) _ShareButton(vote: loaded),
           ],
@@ -782,6 +798,7 @@ class _UnrespondedNames extends ConsumerWidget {
 /// 화면 아래 버튼 줄입니다.
 /// - "내 시간 저장": 고를 수 있는 투표(투표 중, 마감 전)에서 관리자·구성원 모두에게 보입니다.
 /// - "일정 확정하기": 관리자에게만, 확정할 수 있는 투표에서 보입니다.
+/// - 확정된 투표는 모두에게 "일정 보기" 하나만 보여줍니다. (Figma 확정됨)
 /// 저장이나 확정이 진행 중이거나 투표를 다시 불러오는 중이면 두 버튼 모두 눌리지 않습니다.
 class _ActionBar extends ConsumerWidget {
   const _ActionBar({
@@ -821,6 +838,21 @@ class _ActionBar extends ConsumerWidget {
       voteConfirmProvider(id)
           .select((s) => s.status == VoteConfirmStatus.submitting),
     );
+    if (vote.status == VoteStatus.confirmed) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        // 확정된 일정의 상세로 바꿉니다. 앞서 본 상세가 남아 있어도 확정된 일시를 다시 불러옵니다.
+        child: VotePrimaryButton(
+          label: '일정 보기',
+          onPressed: () => replaceWithScheduleDetail(
+            context,
+            ref,
+            meetingId: id.meetingId,
+            scheduleId: id.scheduleId,
+          ),
+        ),
+      );
+    }
     // 마감된 투표: 구성원은 안내와 누를 수 없는 저장 버튼을 봅니다. (Figma 마감됨 구성원)
     if (vote.status == VoteStatus.voting && !vote.votingOpen && !isAdmin) {
       return Padding(
