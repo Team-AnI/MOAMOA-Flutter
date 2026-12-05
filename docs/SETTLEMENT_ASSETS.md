@@ -22,10 +22,6 @@
 
 ## 렌더링 확인
 
-다음 명령은 제품 화면이 아닌 리소스 확인용 카탈로그를 렌더링합니다. 각 아이콘의 원본 크기와 확대 모습을 확인할 수 있습니다.
-
-```sh
-flutter test --no-pub scripts/capture_settlement_assets.dart --dart-define=SETTLEMENT_ASSETS_DIR=build/settlement_assets
-```
+원본 크기와 확대 모습을 확인한 카탈로그입니다. 리소스 PR 범위를 유지하기 위해 확인용 캡처 스크립트는 저장소에서 제외하고 결과 PNG만 남깁니다.
 
 ![정산 리소스 렌더링](screenshots/settlement-assets/catalog.png)
