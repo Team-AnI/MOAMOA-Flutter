@@ -1,9 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-
 import '../../domain/entities/settlement_detail.dart';
 import '../../domain/entities/settlement_status.dart';
 import '../../domain/entities/settlement_type.dart';
-
 import 'settlement_payment_model.dart';
 import 'settlement_summary_model.dart';
 
