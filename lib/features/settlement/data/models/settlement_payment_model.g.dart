@@ -9,10 +9,10 @@ part of 'settlement_payment_model.dart';
 _SettlementPaymentModel _$SettlementPaymentModelFromJson(
   Map<String, dynamic> json,
 ) => _SettlementPaymentModel(
-  paymentId: (json['paymentId'] as num).toInt(),
+  paymentId: readSettlementId(json['paymentId']),
   amount: (json['amount'] as num).toInt(),
   status: json['status'] as String,
-  memberId: (json['memberId'] as num?)?.toInt(),
+  memberId: readOptionalSettlementId(json['memberId']),
   userName: json['userName'] as String?,
   submittedAt: json['submittedAt'] == null
       ? null

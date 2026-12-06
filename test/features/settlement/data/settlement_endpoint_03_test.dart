@@ -73,7 +73,7 @@ void main() {
       };
       await expectLater(
         source.getSettlement(request),
-        throwsA(isA<TypeError>()),
+        throwsA(anyOf(isA<TypeError>(), isA<FormatException>())),
       );
     });
     test('4-3: 구성원 응답의 payments null과 회차 종류를 보존한다', () async {

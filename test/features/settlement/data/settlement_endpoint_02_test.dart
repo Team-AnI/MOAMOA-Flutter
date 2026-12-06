@@ -70,7 +70,7 @@ void main() {
       };
       await expectLater(
         source.getSettlements(request),
-        throwsA(isA<TypeError>()),
+        throwsA(anyOf(isA<TypeError>(), isA<FormatException>())),
       );
     });
   });

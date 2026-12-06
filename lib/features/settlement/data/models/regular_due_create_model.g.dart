@@ -9,7 +9,7 @@ part of 'regular_due_create_model.dart';
 _RegularDueCreateModel _$RegularDueCreateModelFromJson(
   Map<String, dynamic> json,
 ) => _RegularDueCreateModel(
-  regularDuesId: (json['regularDuesId'] as num).toInt(),
+  regularDuesId: readSettlementId(json['regularDuesId']),
   title: json['title'] as String,
   isActive: json['isActive'] as bool,
   currentPeriodBilled: json['currentPeriodBilled'] as bool,

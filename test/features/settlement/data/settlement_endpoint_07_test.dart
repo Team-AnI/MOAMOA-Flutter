@@ -76,7 +76,7 @@ void main() {
       };
       await expectLater(
         source.createRegularDue(request),
-        throwsA(isA<TypeError>()),
+        throwsA(anyOf(isA<TypeError>(), isA<FormatException>())),
       );
     });
   });

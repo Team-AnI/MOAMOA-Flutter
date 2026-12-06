@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SettlementCanceledModel {
 
- int get settlementId; String get status; DateTime get canceledAt; String? get cancelReason; int? get noticeId;
+@JsonKey(fromJson: readSettlementId) int get settlementId; String get status; DateTime get canceledAt; String? get cancelReason;@JsonKey(fromJson: readOptionalSettlementId) int? get noticeId;
 /// Create a copy of SettlementCanceledModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $SettlementCanceledModelCopyWith<$Res>  {
   factory $SettlementCanceledModelCopyWith(SettlementCanceledModel value, $Res Function(SettlementCanceledModel) _then) = _$SettlementCanceledModelCopyWithImpl;
 @useResult
 $Res call({
- int settlementId, String status, DateTime canceledAt, String? cancelReason, int? noticeId
+@JsonKey(fromJson: readSettlementId) int settlementId, String status, DateTime canceledAt, String? cancelReason,@JsonKey(fromJson: readOptionalSettlementId) int? noticeId
 });
 
 
@@ -158,7 +158,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int settlementId,  String status,  DateTime canceledAt,  String? cancelReason,  int? noticeId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int settlementId,  String status,  DateTime canceledAt,  String? cancelReason, @JsonKey(fromJson: readOptionalSettlementId)  int? noticeId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettlementCanceledModel() when $default != null:
 return $default(_that.settlementId,_that.status,_that.canceledAt,_that.cancelReason,_that.noticeId);case _:
@@ -179,7 +179,7 @@ return $default(_that.settlementId,_that.status,_that.canceledAt,_that.cancelRea
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int settlementId,  String status,  DateTime canceledAt,  String? cancelReason,  int? noticeId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int settlementId,  String status,  DateTime canceledAt,  String? cancelReason, @JsonKey(fromJson: readOptionalSettlementId)  int? noticeId)  $default,) {final _that = this;
 switch (_that) {
 case _SettlementCanceledModel():
 return $default(_that.settlementId,_that.status,_that.canceledAt,_that.cancelReason,_that.noticeId);case _:
@@ -199,7 +199,7 @@ return $default(_that.settlementId,_that.status,_that.canceledAt,_that.cancelRea
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int settlementId,  String status,  DateTime canceledAt,  String? cancelReason,  int? noticeId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: readSettlementId)  int settlementId,  String status,  DateTime canceledAt,  String? cancelReason, @JsonKey(fromJson: readOptionalSettlementId)  int? noticeId)?  $default,) {final _that = this;
 switch (_that) {
 case _SettlementCanceledModel() when $default != null:
 return $default(_that.settlementId,_that.status,_that.canceledAt,_that.cancelReason,_that.noticeId);case _:
@@ -214,14 +214,14 @@ return $default(_that.settlementId,_that.status,_that.canceledAt,_that.cancelRea
 @JsonSerializable()
 
 class _SettlementCanceledModel implements SettlementCanceledModel {
-  const _SettlementCanceledModel({required this.settlementId, required this.status, required this.canceledAt, this.cancelReason, this.noticeId});
+  const _SettlementCanceledModel({@JsonKey(fromJson: readSettlementId) required this.settlementId, required this.status, required this.canceledAt, this.cancelReason, @JsonKey(fromJson: readOptionalSettlementId) this.noticeId});
   factory _SettlementCanceledModel.fromJson(Map<String, dynamic> json) => _$SettlementCanceledModelFromJson(json);
 
-@override final  int settlementId;
+@override@JsonKey(fromJson: readSettlementId) final  int settlementId;
 @override final  String status;
 @override final  DateTime canceledAt;
 @override final  String? cancelReason;
-@override final  int? noticeId;
+@override@JsonKey(fromJson: readOptionalSettlementId) final  int? noticeId;
 
 /// Create a copy of SettlementCanceledModel
 /// with the given fields replaced by the non-null parameter values.
@@ -256,7 +256,7 @@ abstract mixin class _$SettlementCanceledModelCopyWith<$Res> implements $Settlem
   factory _$SettlementCanceledModelCopyWith(_SettlementCanceledModel value, $Res Function(_SettlementCanceledModel) _then) = __$SettlementCanceledModelCopyWithImpl;
 @override @useResult
 $Res call({
- int settlementId, String status, DateTime canceledAt, String? cancelReason, int? noticeId
+@JsonKey(fromJson: readSettlementId) int settlementId, String status, DateTime canceledAt, String? cancelReason,@JsonKey(fromJson: readOptionalSettlementId) int? noticeId
 });
 
 

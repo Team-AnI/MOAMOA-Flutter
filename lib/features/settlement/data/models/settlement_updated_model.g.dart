@@ -9,9 +9,9 @@ part of 'settlement_updated_model.dart';
 _SettlementUpdatedModel _$SettlementUpdatedModelFromJson(
   Map<String, dynamic> json,
 ) => _SettlementUpdatedModel(
-  settlementId: (json['settlementId'] as num).toInt(),
+  settlementId: readSettlementId(json['settlementId']),
   title: json['title'] as String,
-  scheduleId: (json['scheduleId'] as num?)?.toInt(),
+  scheduleId: readOptionalSettlementId(json['scheduleId']),
   totalAmount: (json['totalAmount'] as num).toInt(),
   memberCount: (json['memberCount'] as num).toInt(),
   bankName: json['bankName'] as String,
@@ -19,7 +19,7 @@ _SettlementUpdatedModel _$SettlementUpdatedModelFromJson(
   accountHolder: json['accountHolder'] as String,
   dueAt: DateTime.parse(json['dueAt'] as String),
   status: json['status'] as String,
-  noticeId: (json['noticeId'] as num?)?.toInt(),
+  noticeId: readOptionalSettlementId(json['noticeId']),
 );
 
 Map<String, dynamic> _$SettlementUpdatedModelToJson(

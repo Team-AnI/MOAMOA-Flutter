@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PaymentActionModel {
 
- int get paymentId; String get status; DateTime? get submittedAt; DateTime? get confirmedAt; DateTime? get refundedAt; String? get rejectionReason;
+@JsonKey(fromJson: readSettlementId) int get paymentId; String get status; DateTime? get submittedAt; DateTime? get confirmedAt; DateTime? get refundedAt; String? get rejectionReason;
 /// Create a copy of PaymentActionModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $PaymentActionModelCopyWith<$Res>  {
   factory $PaymentActionModelCopyWith(PaymentActionModel value, $Res Function(PaymentActionModel) _then) = _$PaymentActionModelCopyWithImpl;
 @useResult
 $Res call({
- int paymentId, String status, DateTime? submittedAt, DateTime? confirmedAt, DateTime? refundedAt, String? rejectionReason
+@JsonKey(fromJson: readSettlementId) int paymentId, String status, DateTime? submittedAt, DateTime? confirmedAt, DateTime? refundedAt, String? rejectionReason
 });
 
 
@@ -159,7 +159,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  DateTime? refundedAt,  String? rejectionReason)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  DateTime? refundedAt,  String? rejectionReason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentActionModel() when $default != null:
 return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt,_that.refundedAt,_that.rejectionReason);case _:
@@ -180,7 +180,7 @@ return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  DateTime? refundedAt,  String? rejectionReason)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: readSettlementId)  int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  DateTime? refundedAt,  String? rejectionReason)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentActionModel():
 return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt,_that.refundedAt,_that.rejectionReason);case _:
@@ -200,7 +200,7 @@ return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  DateTime? refundedAt,  String? rejectionReason)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: readSettlementId)  int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  DateTime? refundedAt,  String? rejectionReason)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentActionModel() when $default != null:
 return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt,_that.refundedAt,_that.rejectionReason);case _:
@@ -215,10 +215,10 @@ return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt
 @JsonSerializable()
 
 class _PaymentActionModel implements PaymentActionModel {
-  const _PaymentActionModel({required this.paymentId, required this.status, this.submittedAt, this.confirmedAt, this.refundedAt, this.rejectionReason});
+  const _PaymentActionModel({@JsonKey(fromJson: readSettlementId) required this.paymentId, required this.status, this.submittedAt, this.confirmedAt, this.refundedAt, this.rejectionReason});
   factory _PaymentActionModel.fromJson(Map<String, dynamic> json) => _$PaymentActionModelFromJson(json);
 
-@override final  int paymentId;
+@override@JsonKey(fromJson: readSettlementId) final  int paymentId;
 @override final  String status;
 @override final  DateTime? submittedAt;
 @override final  DateTime? confirmedAt;
@@ -258,7 +258,7 @@ abstract mixin class _$PaymentActionModelCopyWith<$Res> implements $PaymentActio
   factory _$PaymentActionModelCopyWith(_PaymentActionModel value, $Res Function(_PaymentActionModel) _then) = __$PaymentActionModelCopyWithImpl;
 @override @useResult
 $Res call({
- int paymentId, String status, DateTime? submittedAt, DateTime? confirmedAt, DateTime? refundedAt, String? rejectionReason
+@JsonKey(fromJson: readSettlementId) int paymentId, String status, DateTime? submittedAt, DateTime? confirmedAt, DateTime? refundedAt, String? rejectionReason
 });
 
 

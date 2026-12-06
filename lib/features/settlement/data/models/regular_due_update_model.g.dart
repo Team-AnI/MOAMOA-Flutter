@@ -9,7 +9,7 @@ part of 'regular_due_update_model.dart';
 _RegularDueUpdateModel _$RegularDueUpdateModelFromJson(
   Map<String, dynamic> json,
 ) => _RegularDueUpdateModel(
-  regularDuesId: (json['regularDuesId'] as num).toInt(),
+  regularDuesId: readSettlementId(json['regularDuesId']),
   title: json['title'] as String,
   amount: (json['amount'] as num).toInt(),
   cycleType: json['cycleType'] as String,
