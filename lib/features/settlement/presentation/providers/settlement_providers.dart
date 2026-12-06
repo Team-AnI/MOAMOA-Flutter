@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/network/auth_session.dart';
 import '../../domain/entities/settlement.dart';
 import '../../domain/entities/settlement_detail.dart';

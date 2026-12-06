@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-
 import '../../../../core/errors/api_exception.dart';
 import 'settlement_action.dart';
 
