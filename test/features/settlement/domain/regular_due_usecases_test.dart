@@ -10,7 +10,6 @@ import 'package:moamoa/features/settlement/domain/usecases/create_regular_due.da
 import 'package:moamoa/features/settlement/domain/usecases/delete_regular_due.dart';
 import 'package:moamoa/features/settlement/domain/usecases/get_regular_dues.dart';
 import 'package:moamoa/features/settlement/domain/usecases/update_regular_due.dart';
-
 import '../fakes/fake_settlement_repository.dart';
 
 const _input = RegularDueInput(
