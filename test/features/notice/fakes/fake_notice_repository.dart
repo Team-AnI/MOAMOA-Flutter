@@ -55,7 +55,7 @@ class FakeNoticeRepository implements NoticeRepository {
   /// 값이 있으면 markNoticeRead 만 이 예외를 던집니다. (상세 조회는 성공하고 읽음만 실패하는 상황)
   Exception? readError;
 
-  /// getNoticeReadsByNoticeId 가 돌려줄 공지별 읽음 현황. 없으면 아무도 읽지 않은 현황을 돌려줍니다.
+  /// getNoticeReadsInfoById 가 돌려줄 공지별 읽음 현황. 없으면 아무도 읽지 않은 현황을 돌려줍니다.
   final Map<int, NoticeReads> readsByNoticeId = {};
 
   int _nextId = 1000;
@@ -158,7 +158,7 @@ class FakeNoticeRepository implements NoticeRepository {
   }
 
   @override
-  Future<NoticeReads> getNoticeReadsByNoticeId({
+  Future<NoticeReads> getNoticeReadsInfoById({
     required int meetingId,
     required int noticeId,
   }) async {
