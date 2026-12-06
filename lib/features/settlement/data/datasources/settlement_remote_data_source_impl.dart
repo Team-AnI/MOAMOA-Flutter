@@ -4,6 +4,8 @@ import '../models/approve_payment_request.dart';
 import '../models/payment_action_model.dart';
 import '../models/regular_due_create_model.dart';
 import '../models/regular_due_create_request.dart';
+import '../models/regular_due_delete_model.dart';
+import '../models/regular_due_delete_request.dart';
 import '../models/regular_due_update_model.dart';
 import '../models/regular_due_update_request.dart';
 import '../models/regular_dues_list_model.dart';
@@ -97,6 +99,14 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
     '/v1/meetings/${request.meetingId}/regular-dues/${request.regularDuesId}',
     RegularDueUpdateModel.fromJson,
     body: request.toJson(),
+  );
+  @override
+  Future<SettlementResponseModel<RegularDueDeleteModel>> deleteRegularDue(
+    RegularDueDeleteRequest request,
+  ) => _request(
+    'DELETE',
+    '/v1/meetings/${request.meetingId}/regular-dues/${request.regularDuesId}',
+    RegularDueDeleteModel.fromJson,
   );
 
   Future<SettlementResponseModel<T>> _request<T>(
