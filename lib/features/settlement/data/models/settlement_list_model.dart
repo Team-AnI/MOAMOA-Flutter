@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+
 import 'settlement_model.dart';
 
 part 'settlement_list_model.freezed.dart';
