@@ -13,6 +13,7 @@ abstract class PaymentActionModel with _$PaymentActionModel {
     required String status,
     DateTime? submittedAt,
     DateTime? confirmedAt,
+    DateTime? refundedAt,
     String? rejectionReason,
   }) = _PaymentActionModel;
   factory PaymentActionModel.fromJson(Map<String, dynamic> json) =>

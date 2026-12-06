@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PaymentActionModel {
 
- int get paymentId; String get status; DateTime? get submittedAt; DateTime? get confirmedAt; String? get rejectionReason;
+ int get paymentId; String get status; DateTime? get submittedAt; DateTime? get confirmedAt; DateTime? get refundedAt; String? get rejectionReason;
 /// Create a copy of PaymentActionModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,16 @@ $PaymentActionModelCopyWith<PaymentActionModel> get copyWith => _$PaymentActionM
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentActionModel&&(identical(other.paymentId, paymentId) || other.paymentId == paymentId)&&(identical(other.status, status) || other.status == status)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.confirmedAt, confirmedAt) || other.confirmedAt == confirmedAt)&&(identical(other.rejectionReason, rejectionReason) || other.rejectionReason == rejectionReason));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentActionModel&&(identical(other.paymentId, paymentId) || other.paymentId == paymentId)&&(identical(other.status, status) || other.status == status)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.confirmedAt, confirmedAt) || other.confirmedAt == confirmedAt)&&(identical(other.refundedAt, refundedAt) || other.refundedAt == refundedAt)&&(identical(other.rejectionReason, rejectionReason) || other.rejectionReason == rejectionReason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,paymentId,status,submittedAt,confirmedAt,rejectionReason);
+int get hashCode => Object.hash(runtimeType,paymentId,status,submittedAt,confirmedAt,refundedAt,rejectionReason);
 
 @override
 String toString() {
-  return 'PaymentActionModel(paymentId: $paymentId, status: $status, submittedAt: $submittedAt, confirmedAt: $confirmedAt, rejectionReason: $rejectionReason)';
+  return 'PaymentActionModel(paymentId: $paymentId, status: $status, submittedAt: $submittedAt, confirmedAt: $confirmedAt, refundedAt: $refundedAt, rejectionReason: $rejectionReason)';
 }
 
 
@@ -49,7 +49,7 @@ abstract mixin class $PaymentActionModelCopyWith<$Res>  {
   factory $PaymentActionModelCopyWith(PaymentActionModel value, $Res Function(PaymentActionModel) _then) = _$PaymentActionModelCopyWithImpl;
 @useResult
 $Res call({
- int paymentId, String status, DateTime? submittedAt, DateTime? confirmedAt, String? rejectionReason
+ int paymentId, String status, DateTime? submittedAt, DateTime? confirmedAt, DateTime? refundedAt, String? rejectionReason
 });
 
 
@@ -66,12 +66,13 @@ class _$PaymentActionModelCopyWithImpl<$Res>
 
 /// Create a copy of PaymentActionModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? paymentId = null,Object? status = null,Object? submittedAt = freezed,Object? confirmedAt = freezed,Object? rejectionReason = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? paymentId = null,Object? status = null,Object? submittedAt = freezed,Object? confirmedAt = freezed,Object? refundedAt = freezed,Object? rejectionReason = freezed,}) {
   return _then(PaymentActionModel(
 paymentId: null == paymentId ? _self.paymentId : paymentId // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,confirmedAt: freezed == confirmedAt ? _self.confirmedAt : confirmedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,refundedAt: freezed == refundedAt ? _self.refundedAt : refundedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,rejectionReason: freezed == rejectionReason ? _self.rejectionReason : rejectionReason // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -158,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  String? rejectionReason)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  DateTime? refundedAt,  String? rejectionReason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentActionModel() when $default != null:
-return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt,_that.rejectionReason);case _:
+return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt,_that.refundedAt,_that.rejectionReason);case _:
   return orElse();
 
 }
@@ -179,10 +180,10 @@ return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  String? rejectionReason)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  DateTime? refundedAt,  String? rejectionReason)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentActionModel():
-return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt,_that.rejectionReason);case _:
+return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt,_that.refundedAt,_that.rejectionReason);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +200,10 @@ return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  String? rejectionReason)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int paymentId,  String status,  DateTime? submittedAt,  DateTime? confirmedAt,  DateTime? refundedAt,  String? rejectionReason)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentActionModel() when $default != null:
-return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt,_that.rejectionReason);case _:
+return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt,_that.refundedAt,_that.rejectionReason);case _:
   return null;
 
 }
@@ -214,13 +215,14 @@ return $default(_that.paymentId,_that.status,_that.submittedAt,_that.confirmedAt
 @JsonSerializable()
 
 class _PaymentActionModel implements PaymentActionModel {
-  const _PaymentActionModel({required this.paymentId, required this.status, this.submittedAt, this.confirmedAt, this.rejectionReason});
+  const _PaymentActionModel({required this.paymentId, required this.status, this.submittedAt, this.confirmedAt, this.refundedAt, this.rejectionReason});
   factory _PaymentActionModel.fromJson(Map<String, dynamic> json) => _$PaymentActionModelFromJson(json);
 
 @override final  int paymentId;
 @override final  String status;
 @override final  DateTime? submittedAt;
 @override final  DateTime? confirmedAt;
+@override final  DateTime? refundedAt;
 @override final  String? rejectionReason;
 
 /// Create a copy of PaymentActionModel
@@ -236,16 +238,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentActionModel&&(identical(other.paymentId, paymentId) || other.paymentId == paymentId)&&(identical(other.status, status) || other.status == status)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.confirmedAt, confirmedAt) || other.confirmedAt == confirmedAt)&&(identical(other.rejectionReason, rejectionReason) || other.rejectionReason == rejectionReason));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentActionModel&&(identical(other.paymentId, paymentId) || other.paymentId == paymentId)&&(identical(other.status, status) || other.status == status)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.confirmedAt, confirmedAt) || other.confirmedAt == confirmedAt)&&(identical(other.refundedAt, refundedAt) || other.refundedAt == refundedAt)&&(identical(other.rejectionReason, rejectionReason) || other.rejectionReason == rejectionReason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,paymentId,status,submittedAt,confirmedAt,rejectionReason);
+int get hashCode => Object.hash(runtimeType,paymentId,status,submittedAt,confirmedAt,refundedAt,rejectionReason);
 
 @override
 String toString() {
-  return 'PaymentActionModel(paymentId: $paymentId, status: $status, submittedAt: $submittedAt, confirmedAt: $confirmedAt, rejectionReason: $rejectionReason)';
+  return 'PaymentActionModel(paymentId: $paymentId, status: $status, submittedAt: $submittedAt, confirmedAt: $confirmedAt, refundedAt: $refundedAt, rejectionReason: $rejectionReason)';
 }
 
 
@@ -256,7 +258,7 @@ abstract mixin class _$PaymentActionModelCopyWith<$Res> implements $PaymentActio
   factory _$PaymentActionModelCopyWith(_PaymentActionModel value, $Res Function(_PaymentActionModel) _then) = __$PaymentActionModelCopyWithImpl;
 @override @useResult
 $Res call({
- int paymentId, String status, DateTime? submittedAt, DateTime? confirmedAt, String? rejectionReason
+ int paymentId, String status, DateTime? submittedAt, DateTime? confirmedAt, DateTime? refundedAt, String? rejectionReason
 });
 
 
@@ -273,12 +275,13 @@ class __$PaymentActionModelCopyWithImpl<$Res>
 
 /// Create a copy of PaymentActionModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? paymentId = null,Object? status = null,Object? submittedAt = freezed,Object? confirmedAt = freezed,Object? rejectionReason = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? paymentId = null,Object? status = null,Object? submittedAt = freezed,Object? confirmedAt = freezed,Object? refundedAt = freezed,Object? rejectionReason = freezed,}) {
   return _then(_PaymentActionModel(
 paymentId: null == paymentId ? _self.paymentId : paymentId // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,confirmedAt: freezed == confirmedAt ? _self.confirmedAt : confirmedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,refundedAt: freezed == refundedAt ? _self.refundedAt : refundedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,rejectionReason: freezed == rejectionReason ? _self.rejectionReason : rejectionReason // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
