@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../domain/entities/settlement_summary.dart';
 
 part 'settlement_summary_model.freezed.dart';
