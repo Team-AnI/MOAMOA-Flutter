@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
@@ -10,7 +9,6 @@ import 'package:moamoa/features/settlement/domain/entities/settlement_status.dar
 import 'package:moamoa/features/settlement/domain/usecases/create_settlement.dart';
 import 'package:moamoa/features/settlement/presentation/providers/settlement_providers.dart';
 import 'package:moamoa/features/settlement/presentation/providers/settlement_repository_provider.dart';
-
 import '../fakes/fake_settlement_repository.dart';
 
 CreateSettlementParams _params(int meetingId) => CreateSettlementParams(
