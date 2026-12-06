@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+
 import 'settlement_id_json.dart';
 
 part 'regular_due_create_model.freezed.dart';
