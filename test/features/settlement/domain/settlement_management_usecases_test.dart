@@ -6,7 +6,6 @@ import 'package:moamoa/features/settlement/domain/entities/settlement_type.dart'
 import 'package:moamoa/features/settlement/domain/usecases/cancel_settlement.dart';
 import 'package:moamoa/features/settlement/domain/usecases/refund_payment.dart';
 import 'package:moamoa/features/settlement/domain/usecases/update_settlement.dart';
-
 import '../fakes/fake_settlement_repository.dart';
 
 UpdateSettlementParams _params(
