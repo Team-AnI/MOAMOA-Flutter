@@ -11,6 +11,8 @@ import '../models/regular_due_update_request.dart';
 import '../models/regular_dues_list_model.dart';
 import '../models/regular_dues_list_request.dart';
 import '../models/reject_payment_request.dart';
+import '../models/settlement_cancel_request.dart';
+import '../models/settlement_canceled_model.dart';
 import '../models/settlement_create_model.dart';
 import '../models/settlement_create_request.dart';
 import '../models/settlement_detail_api_request.dart';
@@ -118,6 +120,15 @@ class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {
     '/v1/meetings/${request.meetingId}/settlements/${request.settlementId}',
     SettlementUpdatedModel.fromJson,
     body: request.toPatchJson(),
+  );
+  @override
+  Future<SettlementResponseModel<SettlementCanceledModel>> cancelSettlement(
+    SettlementCancelRequest request,
+  ) => _request(
+    'POST',
+    '/v1/meetings/${request.meetingId}/settlements/${request.settlementId}/cancellation',
+    SettlementCanceledModel.fromJson,
+    body: request.toJson(),
   );
 
   Future<SettlementResponseModel<T>> _request<T>(
