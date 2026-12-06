@@ -1,12 +1,10 @@
-import '../../domain/entities/current_settlement_application.dart';
-
 import 'package:dio/dio.dart';
-
 import '../../../../core/errors/api_error_code.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/errors/dio_exception_mapper.dart';
 import '../../domain/entities/create_settlement_input.dart';
 import '../../domain/entities/created_regular_due.dart';
+import '../../domain/entities/current_settlement_application.dart';
 import '../../domain/entities/payment_action.dart';
 import '../../domain/entities/regular_due.dart';
 import '../../domain/entities/regular_due_input.dart';

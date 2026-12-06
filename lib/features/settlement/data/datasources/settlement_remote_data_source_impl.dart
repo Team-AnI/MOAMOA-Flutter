@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-
 import '../models/approve_payment_request.dart';
 import '../models/payment_action_model.dart';
 import '../models/refund_payment_request.dart';
@@ -24,7 +23,6 @@ import '../models/settlement_list_request.dart';
 import '../models/settlement_response_model.dart';
 import '../models/settlement_updated_model.dart';
 import '../models/submit_payment_request.dart';
-
 import 'settlement_remote_data_source.dart';
 
 class SettlementRemoteDataSourceImpl implements SettlementRemoteDataSource {

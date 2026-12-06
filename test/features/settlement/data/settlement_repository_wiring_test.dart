@@ -1,7 +1,4 @@
-import 'package:moamoa/features/settlement/domain/entities/current_settlement_application.dart';
-
 import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,13 +6,13 @@ import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/network/dio_provider.dart';
 import 'package:moamoa/features/settlement/domain/entities/create_settlement_input.dart';
+import 'package:moamoa/features/settlement/domain/entities/current_settlement_application.dart';
 import 'package:moamoa/features/settlement/domain/entities/dues_cycle.dart';
 import 'package:moamoa/features/settlement/domain/entities/regular_due_input.dart';
 import 'package:moamoa/features/settlement/domain/entities/regular_due_update.dart';
 import 'package:moamoa/features/settlement/domain/entities/settlement_edit_input.dart';
 import 'package:moamoa/features/settlement/domain/entities/settlement_type.dart';
 import 'package:moamoa/features/settlement/presentation/providers/settlement_repository_provider.dart';
-
 import 'settlement_http_test_adapter.dart';
 
 void main() {
