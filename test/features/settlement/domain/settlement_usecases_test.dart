@@ -14,7 +14,6 @@ import 'package:moamoa/features/settlement/domain/usecases/get_settlement.dart';
 import 'package:moamoa/features/settlement/domain/usecases/get_settlements.dart';
 import 'package:moamoa/features/settlement/domain/usecases/reject_payment.dart';
 import 'package:moamoa/features/settlement/domain/usecases/submit_payment.dart';
-
 import '../fakes/fake_settlement_repository.dart';
 
 CreateSettlementParams _params({
