@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+
 import '../../domain/entities/dues_cycle.dart';
 import '../../domain/entities/regular_due.dart';
 import 'settlement_id_json.dart';
