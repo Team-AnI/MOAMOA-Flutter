@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+
 import 'payment_status.dart';
 import 'settlement_status.dart';
 
