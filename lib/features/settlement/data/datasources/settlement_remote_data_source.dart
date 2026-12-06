@@ -13,9 +13,11 @@ import '../models/settlement_create_model.dart';
 import '../models/settlement_create_request.dart';
 import '../models/settlement_detail_api_request.dart';
 import '../models/settlement_detail_model.dart';
+import '../models/settlement_edit_request.dart';
 import '../models/settlement_list_model.dart';
 import '../models/settlement_list_request.dart';
 import '../models/settlement_response_model.dart';
+import '../models/settlement_updated_model.dart';
 import '../models/submit_payment_request.dart';
 
 abstract interface class SettlementRemoteDataSource {
@@ -48,5 +50,8 @@ abstract interface class SettlementRemoteDataSource {
   );
   Future<SettlementResponseModel<RegularDueDeleteModel>> deleteRegularDue(
     RegularDueDeleteRequest request,
+  );
+  Future<SettlementResponseModel<SettlementUpdatedModel>> updateSettlement(
+    SettlementEditRequest request,
   );
 }
