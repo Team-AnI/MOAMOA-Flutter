@@ -1,12 +1,10 @@
 import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/settlement/data/datasources/settlement_remote_data_source_impl.dart';
 import 'package:moamoa/features/settlement/data/models/settlement_detail_api_request.dart';
 import 'package:moamoa/features/settlement/data/models/settlement_detail_model.dart';
 import 'package:moamoa/features/settlement/domain/entities/settlement_type.dart';
-
 import 'settlement_http_test_adapter.dart';
 
 void main() {
