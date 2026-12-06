@@ -1,6 +1,6 @@
-import 'package:moamoa/features/settlement/domain/entities/current_settlement_application.dart';
 import 'package:moamoa/features/settlement/domain/entities/create_settlement_input.dart';
 import 'package:moamoa/features/settlement/domain/entities/created_regular_due.dart';
+import 'package:moamoa/features/settlement/domain/entities/current_settlement_application.dart';
 import 'package:moamoa/features/settlement/domain/entities/payment_action.dart';
 import 'package:moamoa/features/settlement/domain/entities/regular_due.dart';
 import 'package:moamoa/features/settlement/domain/entities/regular_due_input.dart';
