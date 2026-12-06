@@ -1,6 +1,6 @@
-import '../entities/current_settlement_application.dart';
 import '../entities/create_settlement_input.dart';
 import '../entities/created_regular_due.dart';
+import '../entities/current_settlement_application.dart';
 import '../entities/payment_action.dart';
 import '../entities/regular_due.dart';
 import '../entities/regular_due_input.dart';

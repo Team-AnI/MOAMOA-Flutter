@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-
 import '../../domain/entities/dues_cycle.dart';
 import '../../domain/entities/regular_due.dart';
 
