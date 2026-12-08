@@ -114,16 +114,21 @@ Future<void> main(List<String> args) async {
     // 주소는 git 이 실제로 저장한 경로로 만듭니다. macOS 는 한글 파일 이름을 풀어쓴(NFD)
     // 형태로 돌려주지만 git 은 모아쓴(NFC) 형태로 저장해서, 파일 목록의 이름을 그대로
     // 쓰면 주소가 404 가 됩니다.
-    final stored = (await _git([
-      '-c',
-      'core.quotepath=false',
-      'ls-tree',
-      '-r',
-      '--name-only',
-      commit,
-      '--',
-      name,
-    ])).split('\n').where((line) => line.isNotEmpty);
+    // Windows 에서는 줄 끝에 \r 이 붙을 수 있어 LineSplitter 로 나눕니다.
+    final stored = const LineSplitter()
+        .convert(
+          await _git([
+            '-c',
+            'core.quotepath=false',
+            'ls-tree',
+            '-r',
+            '--name-only',
+            commit,
+            '--',
+            name,
+          ]),
+        )
+        .where((line) => line.isNotEmpty);
     final base = 'https://raw.githubusercontent.com/$slug/$commit';
     stdout.writeln(
       const JsonEncoder.withIndent('  ').convert({
