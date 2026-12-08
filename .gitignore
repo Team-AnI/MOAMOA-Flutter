@@ -48,5 +48,3 @@ app.*.map.json
 .omc/
 .omx/
 .gemini/
-CLAUDE.local.md
-.claude/settings.local.json

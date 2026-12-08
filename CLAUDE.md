@@ -1,7 +1,7 @@
 # MOAMOA Flutter 팀 공용 에이전트 규칙
 
 팀원 모두가 같은 기준으로 작업하도록 AI 에이전트(Claude Code 등)가 읽는 규칙입니다.
-개인 설정은 커밋되지 않는 `CLAUDE.local.md` 에 둡니다.
+개인 설정은 `CLAUDE.local.md` 에 두고, 커밋에 들어가지 않게 각자 로컬에서 챙깁니다.
 
 ## 프로젝트
 
@@ -27,7 +27,7 @@
 - 브랜치 이름: `<type>/#<이슈번호>-<영문-설명>` (type: `feature`·`fix`·`refactor`·`chore`·`docs`).
 - 커밋·PR 제목: `<type>: <설명> (#이슈번호)`. type 은 `feat` `fix` `refactor` `style` `design` `test` `docs` `chore` `ci` `rename` `remove`. CI 가 PR 제목 형식을 검사합니다.
 - PR 본문은 `.github/pull_request_template.md` 양식을 따르고, Assignee 는 본인으로 둡니다.
-- 최종 리뷰어 규칙(2026-12-04). 어기면 PR 이 닫힙니다.
+- 최종 리뷰어 규칙.
   1. PR 하나에 목적 하나. UI · 도메인 · 엔드포인트는 각각 다른 PR 로 올립니다. 엔드포인트도 하나씩 떼어도 동작하게 나눕니다.
   2. 처음 작업은 커밋 1개로 합칩니다. 이후 리뷰 반영 1회 = 커밋 1개.
   3. 앞 PR 이 머지돼야 진행되는 PR 은 draft 로 두고 본문에 "#N 머지 후 리뷰" 라고 적습니다.
@@ -40,12 +40,12 @@
 2. 리뷰 봇(`gemini-code-assist`) 리뷰가 달리면 지적을 하나씩 검토합니다. 고칠 것은 고치고(리뷰 반영 1회 = 커밋 1개), 고치지 않을 것은 이유를 답글로 남긴 뒤 봇 스레드를 resolve 합니다. 봇이 할당량 초과 등으로 리뷰하지 못하면 사람에게 알리고 진행 여부를 묻습니다.
 3. 봇 지적을 다 처리하면 **Ready for review** 로 바꿉니다. 앞 PR 이 아직 머지되지 않았으면 draft 로 둡니다.
 4. Ready 가 되면 CODEOWNERS(`@Team-AnI/moamoa-reviewers`)로 리뷰어가 자동 지정됩니다.
-   - 중간 리뷰어: 작성자를 뺀 FE 팀원 2명(`wjddns0122`·`seongeunii`·`yhKim26` 중).
+   - 중간 리뷰어: `@Team-AnI/moamoa-reviewers` 중 작성자를 뺀 FE 2명.
    - 최종 리뷰어: `SangWook16074`. 중간 리뷰어가 승인한 뒤 최종 리뷰어가 봅니다.
 
 ## 코드 컨벤션
 
-원문은 `docs/code-style-guide.md` 입니다. 아직 `main` 에만 있으니 `git show upstream/main:docs/code-style-guide.md` 로 봅니다. 새 클래스·Provider·ViewModel 을 쓰기 전에 원문을 다시 엽니다.
+원문은 `docs/code-style-guide.md` 입니다. develop 에 없으면 `git show upstream/main:docs/code-style-guide.md` 로 봅니다. 새 클래스·Provider·ViewModel 을 쓰기 전에 원문을 다시 엽니다.
 
 - 생성자 인자는 항상 이름 있는 `required` 입니다(private 위젯도 같음). 의존성은 초기화 리스트로 private 필드에 넣고, 인자 이름은 타입이 드러나게 씁니다.
   `NoticeRepositoryImpl({required NoticeRemoteDataSource noticeRemoteDataSource}) : _noticeRemoteDataSource = noticeRemoteDataSource;`
@@ -53,7 +53,7 @@
 - Entity·Model·Request·State 는 freezed. 데이터 모델은 `data/models/*_model.dart`, 변환은 `extension XxxModelX { Xxx toEntity() }`.
 - DataSource 인자는 `XxxRequest` 로 받습니다. 경로 변수는 `@JsonKey(includeToJson: false)`, 일부만 보내는 수정은 `@JsonKey(includeIfNull: false)`.
 - `DioException` 은 Repository 구현체에서 도메인 예외로 바꿉니다. UseCase·ViewModel·화면은 dio 를 모릅니다. 화면에는 예외 객체가 아니라 메시지만 보여줍니다.
-- Riverpod 은 코드 생성(`@riverpod`) 없이 Inline 으로 선언합니다. family 키는 freezed 값 객체로 받고(record typedef 금지), ViewModel 은 키 객체를 그대로 받습니다.
+- Riverpod 은 코드 생성(`@riverpod`) 없이 Inline 으로 선언합니다. `pubspec.yaml` 에 `riverpod_generator` 가 있고 Makefile `gen` 설명에 riverpod 이 적혀 있어도 쓰지 않습니다. family 키는 freezed 값 객체로 받고(record typedef 금지), ViewModel 은 키 객체를 그대로 받습니다.
 - 위젯
   - `_buildXxx()` 헬퍼 메서드 대신 위젯 클래스로 나눕니다. `build()` 가 50줄 또는 3~4 단계 중첩을 넘으면 나누되, 화면에서 한 단계만 나눕니다.
   - `build()` 안에서 값을 계산하지 않습니다. 표시용 문구·색은 extension getter 로 둡니다.
@@ -75,7 +75,7 @@
 ## 화면 검증
 
 - 화면 PR 은 앱을 실제 기기 화면에서 띄워 확인하고, Figma 와 상태별(빈 상태·오류·시트·팝업·데이터가 많을 때)로 대조합니다.
-- 기기는 작업하는 컴퓨터에서 쓸 수 있는 것으로 고릅니다(macOS 는 iOS 시뮬레이터, Windows 는 Android 에뮬레이터, 또는 연결한 실기기). `flutter devices` 로 목록을 보고 사람에게 어느 기기로 할지 묻습니다. PR 본문에 확인한 기기 이름을 적습니다.
+- 기기는 `flutter devices` 로 보고 기본값을 씁니다. macOS 는 실행 중인 iOS 시뮬레이터, Windows 는 실행 중인 Android 에뮬레이터입니다. 기본값에 맞는 기기가 없을 때만 사람에게 어느 기기로 할지 묻습니다. PR 본문에 확인한 기기 이름을 적습니다.
 - 위젯 테스트 캡처는 상태바·안전영역이 없어 실제 기기에서만 생기는 문제를 놓칩니다. 예: 전체 높이 bottom sheet 는 `useSafeArea: true` 가 필요합니다.
 - PR 본문의 📸 칸을 비우지 않습니다.
 
