@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -161,7 +160,7 @@ void main() {
       final exception = DioException(
         requestOptions: options,
         type: DioExceptionType.unknown,
-        error: const OSError('unreachable'),
+        error: Exception('unreachable'),
       ).toApiException();
 
       expect(exception, const ApiException(code: ApiErrorCode.network));
