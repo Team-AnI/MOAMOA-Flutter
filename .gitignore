@@ -48,3 +48,6 @@ app.*.map.json
 .omc/
 .omx/
 .gemini/
+
+# /pr-verify 스킬의 임시 검증 시나리오 (커밋하지 않음)
+/integration_test/pr_verify_test.dart
