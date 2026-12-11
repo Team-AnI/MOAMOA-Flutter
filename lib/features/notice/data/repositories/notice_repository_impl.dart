@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../domain/entities/notice.dart';
 import '../../domain/entities/notice_exception.dart';
 import '../../domain/entities/notice_list_result.dart';
+import '../../domain/entities/notice_reads.dart';
 import '../../domain/repositories/notice_repository.dart';
 import '../datasources/notice_remote_data_source.dart';
 import '../models/create_notice_request.dart';
@@ -101,6 +102,14 @@ class NoticeRepositoryImpl implements NoticeRepository {
         MarkNoticeReadRequest(meetingId: meetingId, noticeId: noticeId),
       ),
     );
+  }
+
+  @override
+  Future<NoticeReads> getNoticeReadsInfoById({
+    required int meetingId,
+    required int noticeId,
+  }) {
+    throw UnimplementedError('데이터 계층 PR 에서 구현합니다.');
   }
 
   Future<T> _guard<T>(Future<T> Function() request) async {
