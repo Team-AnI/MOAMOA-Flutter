@@ -38,8 +38,10 @@ class _ScheduleEditPageState extends ConsumerState<ScheduleEditPage> {
     if (next == ScheduleEditStatus.success) {
       context.pop();
     } else if (next == ScheduleEditStatus.failure) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(ScheduleFailureSnackBar(message: '일정을 수정하지 못했어요'));
+      final message = ref.read(scheduleEditProvider(_id)).errorMessage;
+      ScaffoldMessenger.of(context).showSnackBar(
+        ScheduleFailureSnackBar(message: message ?? '일정을 수정하지 못했어요'),
+      );
     }
   }
 

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/errors/api_error_code.dart';
+import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
 import 'package:moamoa/features/schedule/presentation/providers/schedule_providers.dart';
 import 'package:moamoa/features/schedule/presentation/schedule_id.dart';
@@ -54,6 +56,17 @@ void main() {
       repository.error = null;
       await cancel();
       expect(state().status, ScheduleDeleteStatus.success);
+    });
+
+    test('서버가 거절하면 서버 문구를 상태에 담는다', () async {
+      repository.error = const ApiException(
+        code: ApiErrorCode.forbidden,
+        message: '모임 관리자만 요청할 수 있습니다.',
+      );
+      await cancel();
+
+      expect(state().status, ScheduleDeleteStatus.failure);
+      expect(state().errorMessage, '모임 관리자만 요청할 수 있습니다.');
     });
 
     test('취소에 성공하면 일정 목록을 다시 불러온다', () async {

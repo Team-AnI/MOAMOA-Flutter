@@ -16,5 +16,8 @@ abstract class ScheduleEditState with _$ScheduleEditState {
     DateTime? startAt,
     DateTime? endAt,
     String? location,
+
+    /// [status] 가 failure 일 때 서버가 보낸 안내 문구입니다. 없으면 화면 기본 문구를 씁니다.
+    String? errorMessage,
   }) = _ScheduleEditState;
 }
