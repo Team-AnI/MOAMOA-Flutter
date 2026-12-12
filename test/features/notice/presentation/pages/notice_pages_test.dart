@@ -42,7 +42,7 @@ void main() {
           (myRole ?? FakeGroupMyRole()).override,
         ],
         retry: (_, _) => null,
-        child: MaterialApp(home: page),
+        child: MaterialApp(home: Scaffold(body: page)),
       ),
     );
   }
@@ -65,9 +65,9 @@ void main() {
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () =>
-                    Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => page)),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => Scaffold(body: page)),
+                ),
                 child: const Text('이전 화면'),
               ),
             ),
@@ -1231,6 +1231,7 @@ void main() {
       String location, {
       FakeGroupMyRole? myRole,
     }) async {
+      final rootNavigatorKey = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -1240,8 +1241,9 @@ void main() {
           retry: (_, _) => null,
           child: MaterialApp.router(
             routerConfig: GoRouter(
+              navigatorKey: rootNavigatorKey,
               initialLocation: location,
-              routes: noticeRoutes,
+              routes: noticeRoutes(rootNavigatorKey: rootNavigatorKey),
             ),
           ),
         ),

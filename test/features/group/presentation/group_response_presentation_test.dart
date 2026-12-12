@@ -9,6 +9,7 @@ import 'package:moamoa/features/group/presentation/pages/group_list_manage_page.
 import 'package:moamoa/features/group/presentation/pages/group_list_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/group/presentation/widgets/group_join_summary.dart';
+import 'package:moamoa/features/group/presentation/widgets/meeting_shell.dart';
 
 import '../fake_group_repository.dart';
 
@@ -40,7 +41,7 @@ void main() {
         await vm.selectGroup(1);
         final widget = switch (page) {
           '목록' => const GroupListPage(),
-          '홈' => const GroupHomePage(),
+          '홈' => const MeetingShell(isNoticeTab: false, child: GroupHomePage()),
           '관리' => const GroupListManagePage(),
           _ => Scaffold(body: GroupJoinSummary(group: group.group)),
         };

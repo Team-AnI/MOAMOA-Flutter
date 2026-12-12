@@ -12,22 +12,28 @@ import '../../features/notice/presentation/notice_routes.dart';
 /// (예: `features/auth/presentation/auth_routes.dart`),
 /// 여기서는 아래 [_featureRoutes] 에 한 줄만 추가합니다.
 /// (동시 작업 시 충돌을 줄이기 위함)
-final List<RouteBase> _featureRoutes = [
+List<RouteBase> _featureRoutes({
+  required GlobalKey<NavigatorState> rootNavigatorKey,
+}) => [
   // ...authRoutes,
   ...groupRoutes,
   ...scheduleRoutes,
-  ...noticeRoutes,
+  ...noticeRoutes(rootNavigatorKey: rootNavigatorKey),
   // ...settlementRoutes,
 ];
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', builder: (context, state) => const _PlaceholderPage()),
-      ..._featureRoutes,
+      ..._featureRoutes(rootNavigatorKey: rootNavigatorKey),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
 
 /// 첫 화면이 생기기 전까지 사용하는 임시 화면입니다. (첫 화면 구현 시 제거)

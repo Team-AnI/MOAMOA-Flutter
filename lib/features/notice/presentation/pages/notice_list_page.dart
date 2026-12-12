@@ -64,45 +64,37 @@ class _NoticeListPageState extends ConsumerState<NoticeListPage> {
     final canWrite = access.canWrite;
     final retryRole = access.retryRole;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Header(
-              onWrite: canWrite ? _goWrite : null,
-              onRetryRole: retryRole,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Header(onWrite: canWrite ? _goWrite : null, onRetryRole: retryRole),
+        Expanded(
+          child: notices.when(
+            data: (state) => state.isEmpty
+                ? _EmptyView(
+                    onWrite: canWrite ? _goWrite : null,
+                    onRetryRole: retryRole,
+                    onRefresh: () => ref
+                        .read(noticeListProvider(widget.meetingId).notifier)
+                        .refresh(),
+                  )
+                : _NoticeListBody(
+                    state: state,
+                    controller: _scrollController,
+                    onRefresh: () => ref
+                        .read(noticeListProvider(widget.meetingId).notifier)
+                        .refresh(),
+                    onTapNotice: _goDetail,
+                  ),
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => MoaErrorWidget(
+              message: noticeErrorMessage(error),
+              onAction: () =>
+                  ref.invalidate(noticeListProvider(widget.meetingId)),
             ),
-            Expanded(
-              child: notices.when(
-                data: (state) => state.isEmpty
-                    ? _EmptyView(
-                        onWrite: canWrite ? _goWrite : null,
-                        onRetryRole: retryRole,
-                        onRefresh: () => ref
-                            .read(noticeListProvider(widget.meetingId).notifier)
-                            .refresh(),
-                      )
-                    : _NoticeListBody(
-                        state: state,
-                        controller: _scrollController,
-                        onRefresh: () => ref
-                            .read(noticeListProvider(widget.meetingId).notifier)
-                            .refresh(),
-                        onTapNotice: _goDetail,
-                      ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => MoaErrorWidget(
-                  message: noticeErrorMessage(error),
-                  onAction: () =>
-                      ref.invalidate(noticeListProvider(widget.meetingId)),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
