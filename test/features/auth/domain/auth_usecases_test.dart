@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/features/auth/domain/usecases/login_with_email.dart';
 
 import '../fakes/fake_auth_repository.dart';
@@ -22,6 +23,24 @@ void main() {
       expect(repository.logins, [
         (email: 'moa@example.com', password: ' moamoa123'),
       ]);
+    });
+
+    test('로그인 성공 시 서버에서 받은 토큰을 돌려준다', () async {
+      final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
+      repository.nextTokens = const Jwt(
+        accessToken: 'access-abc',
+        refreshToken: 'refresh-xyz',
+      );
+
+      final tokens = await loginWithEmail(
+        const LoginWithEmailParams(
+          email: 'moa@example.com',
+          password: 'moamoa123',
+        ),
+      );
+
+      expect(tokens.accessToken, 'access-abc');
+      expect(tokens.refreshToken, 'refresh-xyz');
     });
   });
 }
