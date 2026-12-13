@@ -5,6 +5,7 @@ import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 
 import '../providers/schedule_providers.dart';
+import '../viewmodels/schedule_create_state.dart';
 import '../viewmodels/schedule_create_status.dart';
 import '../widgets/schedule_form.dart';
 
@@ -27,18 +28,13 @@ class ScheduleCreatePage extends ConsumerStatefulWidget {
 
 class _ScheduleCreatePageState extends ConsumerState<ScheduleCreatePage> {
   /// 제출 상태가 바뀌면: 성공이면 화면을 닫고, 실패하면 안내합니다.
-  void _onStatusChanged(
-    ScheduleCreateStatus? previous,
-    ScheduleCreateStatus next,
-  ) {
-    if (next == ScheduleCreateStatus.success) {
+  void _onStatusChanged(ScheduleCreateState next) {
+    if (next.status == ScheduleCreateStatus.success) {
       context.pop();
-    } else if (next == ScheduleCreateStatus.failure) {
-      final message = ref
-          .read(scheduleCreateProvider(widget.meetingId))
-          .errorMessage;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message ?? '일정을 만들지 못했어요')));
+    } else if (next.status == ScheduleCreateStatus.failure) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(next.errorMessage ?? '일정을 만들지 못했어요')),
+      );
     }
   }
 
@@ -64,7 +60,9 @@ class _ScheduleCreatePageState extends ConsumerState<ScheduleCreatePage> {
   @override
   Widget build(BuildContext context) {
     final provider = scheduleCreateProvider(widget.meetingId);
-    ref.listen(provider.select((state) => state.status), _onStatusChanged);
+    ref.listen(provider, (previous, next) {
+      if (previous?.status != next.status) _onStatusChanged(next);
+    });
     final state = ref.watch(provider);
 
     return Scaffold(

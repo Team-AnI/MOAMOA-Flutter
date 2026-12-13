@@ -6,6 +6,7 @@ import 'package:moamoa/core/widgets/moa_app_bar.dart';
 
 import '../providers/schedule_providers.dart';
 import '../schedule_id.dart';
+import '../viewmodels/schedule_edit_state.dart';
 import '../viewmodels/schedule_edit_status.dart';
 import '../widgets/schedule_failure_snack_bar.dart';
 import '../widgets/schedule_form.dart';
@@ -34,13 +35,12 @@ class _ScheduleEditPageState extends ConsumerState<ScheduleEditPage> {
       ScheduleId(meetingId: widget.meetingId, scheduleId: widget.scheduleId);
 
   /// 제출 상태가 바뀌면: 성공이면 화면을 닫고, 실패하면 안내합니다.
-  void _onStatusChanged(ScheduleEditStatus? previous, ScheduleEditStatus next) {
-    if (next == ScheduleEditStatus.success) {
+  void _onStatusChanged(ScheduleEditState next) {
+    if (next.status == ScheduleEditStatus.success) {
       context.pop();
-    } else if (next == ScheduleEditStatus.failure) {
-      final message = ref.read(scheduleEditProvider(_id)).errorMessage;
+    } else if (next.status == ScheduleEditStatus.failure) {
       ScaffoldMessenger.of(context).showSnackBar(
-        ScheduleFailureSnackBar(message: message ?? '일정을 수정하지 못했어요'),
+        ScheduleFailureSnackBar(message: next.errorMessage ?? '일정을 수정하지 못했어요'),
       );
     }
   }
@@ -48,7 +48,9 @@ class _ScheduleEditPageState extends ConsumerState<ScheduleEditPage> {
   @override
   Widget build(BuildContext context) {
     final editProvider = scheduleEditProvider(_id);
-    ref.listen(editProvider.select((state) => state.status), _onStatusChanged);
+    ref.listen(editProvider, (previous, next) {
+      if (previous?.status != next.status) _onStatusChanged(next);
+    });
     // 입력할 때마다 바뀐 값이 상태에 담기므로, 화면은 제출 단계만 구독합니다.
     final status = ref.watch(editProvider.select((state) => state.status));
     final viewModel = ref.read(editProvider.notifier);
