@@ -35,7 +35,7 @@ void main() {
       );
     });
 
-    test('종료 일시 비우기를 요청 객체에 그대로 넘기고, 주지 않으면 false 다', () async {
+    test('종료 일시 비우기를 요청 객체에 그대로 넘기고, 주지 않으면 false 가 된다', () async {
       await updateSchedule(
         const UpdateScheduleParams(
           meetingId: 1,
