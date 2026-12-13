@@ -8,14 +8,14 @@ import 'package:moamoa/app/theme/app_theme.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
 import 'package:moamoa/features/group/presentation/pages/group_list_page.dart';
+import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/group/presentation/widgets/meeting_shell.dart';
 import 'package:moamoa/features/group/presentation/widgets/meeting_tabs.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
-import 'package:moamoa/features/notice/presentation/pages/notice_detail_page.dart';
-import 'package:moamoa/features/notice/presentation/pages/notice_write_page.dart';
-import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_list_result.dart';
+import 'package:moamoa/features/notice/presentation/pages/notice_detail_page.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_list_page.dart';
+import 'package:moamoa/features/notice/presentation/pages/notice_write_page.dart';
 import 'package:moamoa/features/notice/presentation/providers/notice_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
@@ -320,6 +320,41 @@ void main() {
       );
       expect(notices.requestedIds, [19]);
       expect(find.byType(MeetingTabs), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('공지·일정 탭 왕복과 재클릭을 반복하면 화면 스택 깊이가 일정하게 유지된다', (tester) async {
+      final (router, _) = await open(tester);
+      final depths = <int>[];
+      for (var cycle = 0; cycle < 30; cycle++) {
+        expect(router.routerDelegate.currentConfiguration.matches.length, 1);
+        await tester.tap(find.byTooltip('공지'));
+        await tester.pumpAndSettle();
+        depths.add(router.routerDelegate.currentConfiguration.matches.length);
+        expect(depths.last, 2);
+        for (var repeated = 0; repeated < 3; repeated++) {
+          await tester.tap(find.byTooltip('공지'));
+          await tester.pumpAndSettle();
+          expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+        }
+        await tester.tap(find.byTooltip('일정'));
+        await tester.pumpAndSettle();
+        expect(router.routerDelegate.currentConfiguration.matches.length, 3);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(NoticeListPage), findsOneWidget);
+        expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+        await tester.tap(find.byTooltip('홈'));
+        await tester.pumpAndSettle();
+        expect(find.byType(GroupHomePage), findsOneWidget);
+        expect(find.byType(NoticeListPage, skipOffstage: false), findsNothing);
+        expect(
+          find.byType(ScheduleListPage, skipOffstage: false),
+          findsNothing,
+        );
+        expect(router.routerDelegate.currentConfiguration.matches.length, 1);
+      }
+      expect(depths.toSet(), {2});
       expect(tester.takeException(), isNull);
     });
 
