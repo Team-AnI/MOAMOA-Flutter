@@ -104,7 +104,7 @@ void main() {
   });
 
   group('MoaAppBar 왼쪽 버튼 동작', () {
-    testWidgets('backEnabled 가 false 이면 왼쪽 버튼을 누를 수 없다', (tester) async {
+    testWidgets('backEnabled 가 false 이면 왼쪽 버튼이 비활성화된다', (tester) async {
       await tester.pumpWidget(
         MaterialApp(home: Scaffold(appBar: MoaAppBar(backEnabled: false))),
       );
