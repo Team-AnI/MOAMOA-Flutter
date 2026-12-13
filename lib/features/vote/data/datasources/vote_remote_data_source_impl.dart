@@ -17,7 +17,9 @@ class VoteRemoteDataSourceImpl implements VoteRemoteDataSource {
       '/v1/meetings/${request.meetingId}/schedule-votes',
       data: request.toJson(),
     );
-    return _data(response)['scheduleId'] as int;
+    final scheduleId = _data(response)['scheduleId'];
+    if (scheduleId is! int) throw _badResponse(response);
+    return scheduleId;
   }
 
   /// 공통 응답 { success, data, error, timestamp } 에서 data 를 꺼냅니다.
@@ -25,13 +27,14 @@ class VoteRemoteDataSourceImpl implements VoteRemoteDataSource {
   /// 응답 형식이 다르면 크래시 대신 DioException 을 던져 Repository 에서 처리되게 합니다.
   Map<String, dynamic> _data(Response<Map<String, dynamic>> response) {
     final data = response.data?['data'];
-    if (data is! Map<String, dynamic>) {
-      throw DioException.badResponse(
+    if (data is! Map<String, dynamic>) throw _badResponse(response);
+    return data;
+  }
+
+  DioException _badResponse(Response<Map<String, dynamic>> response) =>
+      DioException.badResponse(
         statusCode: response.statusCode ?? 200,
         requestOptions: response.requestOptions,
         response: response,
       );
-    }
-    return data;
-  }
 }

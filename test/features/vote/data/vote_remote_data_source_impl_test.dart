@@ -52,7 +52,7 @@ void main() {
   );
 
   group('5-1 투표 만들기', () {
-    test('모임 경로로 제목·마감·후보 시각을 POST 하고, 만든 일정 id 를 돌려준다', () async {
+    test('모임 경로로 제목·마감·후보 시각을 POST 하고, 만든 일정 id 를 반환한다', () async {
       respond(201, '''
         {"success": true, "error": null,
          "data": {"scheduleId": 21, "title": "10월 정기 모임",
@@ -72,8 +72,17 @@ void main() {
       });
     });
 
-    test('응답에 data 가 없으면 DioException 을 던진다', () async {
+    test('응답에 data 가 없으면 DioException 이 발생한다', () async {
       respond(201, '{"success": true, "error": null, "data": null}');
+
+      await expectLater(
+        dataSource.createVote(request),
+        throwsA(isA<DioException>()),
+      );
+    });
+
+    test('응답의 scheduleId 가 정수가 아니면 DioException 이 발생한다', () async {
+      respond(201, '{"success": true, "error": null, "data": {}}');
 
       await expectLater(
         dataSource.createVote(request),
