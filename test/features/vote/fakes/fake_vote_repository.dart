@@ -24,13 +24,13 @@ class FakeVoteRepository implements VoteRepository {
     required DateTime voteDeadlineAt,
     required List<DateTime> meetingTimes,
   }) async {
+    if (error != null) throw error!;
     createCalls.add({
       'meetingId': meetingId,
       'title': title,
       'voteDeadlineAt': voteDeadlineAt,
       'meetingTimes': meetingTimes,
     });
-    if (error != null) throw error!;
     return createdScheduleId;
   }
 
@@ -40,7 +40,9 @@ class FakeVoteRepository implements VoteRepository {
     required int scheduleId,
   }) async {
     if (error != null) throw error!;
-    return vote!;
+    final vote = this.vote;
+    if (vote == null) throw StateError('vote 를 정해 두지 않았습니다.');
+    return vote;
   }
 
   @override
@@ -49,12 +51,12 @@ class FakeVoteRepository implements VoteRepository {
     required int scheduleId,
     required List<DateTime> meetingTimes,
   }) async {
+    if (error != null) throw error!;
     submitCalls.add({
       'meetingId': meetingId,
       'scheduleId': scheduleId,
       'meetingTimes': meetingTimes,
     });
-    if (error != null) throw error!;
   }
 
   @override
@@ -63,7 +65,11 @@ class FakeVoteRepository implements VoteRepository {
     required int scheduleId,
   }) async {
     if (error != null) throw error!;
-    return responses!;
+    final responses = this.responses;
+    if (responses == null) {
+      throw StateError('responses 를 정해 두지 않았습니다.');
+    }
+    return responses;
   }
 
   @override
@@ -72,11 +78,11 @@ class FakeVoteRepository implements VoteRepository {
     required int scheduleId,
     required DateTime meetingTime,
   }) async {
+    if (error != null) throw error!;
     confirmCalls.add({
       'meetingId': meetingId,
       'scheduleId': scheduleId,
       'meetingTime': meetingTime,
     });
-    if (error != null) throw error!;
   }
 }
