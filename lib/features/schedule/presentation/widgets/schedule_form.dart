@@ -412,7 +412,7 @@ class _TextFormField extends StatelessWidget {
               maxLength: maxLength,
             ),
           ),
-          if (error case final message?) _FieldError(message),
+          if (error case final message?) _FieldError(message: message),
         ],
       ),
     );
@@ -446,7 +446,7 @@ class _PickerField extends StatelessWidget {
             placeholder: '날짜와 시간을 선택해 주세요',
             onTap: onTap,
           ),
-          if (error case final message?) _FieldError(message),
+          if (error case final message?) _FieldError(message: message),
         ],
       ),
     );
@@ -455,7 +455,7 @@ class _PickerField extends StatelessWidget {
 
 /// 입력 상자 아래의 빨간 오류 문구입니다.
 class _FieldError extends StatelessWidget {
-  const _FieldError(this.message);
+  const _FieldError({required this.message});
 
   final String message;
 
