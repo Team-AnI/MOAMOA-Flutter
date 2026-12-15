@@ -33,6 +33,7 @@ class MeetingTabs extends ConsumerWidget {
           _HomeTab(
             icon: 'home',
             label: '홈',
+            useGo: true,
             isSelected: !isNoticeTab,
             route: selectedId == id ? '/groups/home' : '/groups',
           ),
@@ -47,8 +48,18 @@ class MeetingTabs extends ConsumerWidget {
             isSelected: isNoticeTab,
             route: id == null ? null : '/meetings/$id/notices',
           ),
-          const _HomeTab(icon: 'wallet', label: '회비', route: null),
-          const _HomeTab(icon: 'home_user', label: '내 정보', route: null),
+          const _HomeTab(
+            icon: 'wallet',
+            label: '회비',
+            route: null,
+            isComingSoon: true,
+          ),
+          const _HomeTab(
+            icon: 'home_user',
+            label: '내 정보',
+            route: null,
+            isComingSoon: true,
+          ),
         ],
       ),
     );
@@ -61,12 +72,16 @@ class _HomeTab extends StatelessWidget {
     required this.label,
     required this.route,
     this.isSelected = false,
+    this.useGo = false,
+    this.isComingSoon = false,
   });
 
   final String icon;
   final String label;
   final String? route;
   final bool isSelected;
+  final bool useGo;
+  final bool isComingSoon;
 
   Color get foregroundColor => isSelected ? GroupDesign.ink : GroupDesign.muted;
 
@@ -76,14 +91,14 @@ class _HomeTab extends StatelessWidget {
 
   String get tooltip {
     if (isSelected) return label;
-    if (label == '회비' || label == '내 정보') return '$label · 준비 중';
+    if (isComingSoon) return '$label · 준비 중';
     return canNavigate ? label : '모임을 선택해주세요';
   }
 
   VoidCallback? _onTap(BuildContext context) {
     if (!canNavigate || isSelected) return null;
     return () {
-      if (label == '홈') {
+      if (useGo) {
         context.go(route!);
       } else {
         context.push(route!);

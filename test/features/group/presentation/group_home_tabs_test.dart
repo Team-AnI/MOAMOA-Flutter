@@ -9,6 +9,7 @@ import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
 import 'package:moamoa/features/group/presentation/pages/group_list_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/widgets/meeting_header.dart';
 import 'package:moamoa/features/group/presentation/widgets/meeting_shell.dart';
 import 'package:moamoa/features/group/presentation/widgets/meeting_tabs.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
@@ -190,9 +191,19 @@ void main() {
           width: width,
           role: MemberRole.admin,
         );
+        final header = tester.element(find.byType(MeetingHeader));
+        final tabs = tester.element(find.byType(MeetingTabs));
         await tester.tap(find.byTooltip('공지'));
         await tester.pumpAndSettle();
-        expect(find.byType(MeetingShell), findsOneWidget);
+        expect(find.byType(MeetingShell, skipOffstage: false), findsOneWidget);
+        expect(
+          identical(header, tester.element(find.byType(MeetingHeader))),
+          isTrue,
+        );
+        expect(
+          identical(tabs, tester.element(find.byType(MeetingTabs))),
+          isTrue,
+        );
         expect(find.text('스터디 모아'), findsOneWidget);
         expect(find.byTooltip('모임 설정'), findsOneWidget);
         expect(
@@ -308,42 +319,51 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('선택 모임의 공지 별칭 주소는 기존 공지 주소의 쉘로 이동한다', (tester) async {
+    testWidgets('공지 수정 주소로 직접 진입하면 뒤로 상세와 목록 쉘에 복귀한다', (tester) async {
       final (router, _) = await open(
         tester,
-        groupId: 19,
-        location: '/groups/home/notices',
+        role: MemberRole.admin,
+        location: '/meetings/7/notices/41/edit',
       );
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        '/meetings/19/notices',
-      );
-      expect(notices.requestedIds, [19]);
+      expect(find.byType(NoticeWritePage), findsOneWidget);
+      expect(find.byType(MeetingTabs), findsNothing);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(NoticeDetailPage), findsOneWidget);
+      expect(find.byType(MeetingTabs), findsNothing);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(NoticeListPage), findsOneWidget);
       expect(find.byType(MeetingTabs), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('공지·일정 탭 왕복과 재클릭을 반복하면 화면 스택 깊이가 일정하게 유지된다', (tester) async {
       final (router, _) = await open(tester);
-      final depths = <int>[];
+      int rootPageCount() =>
+          router.configuration.navigatorKey.currentState!.widget.pages.length;
       for (var cycle = 0; cycle < 30; cycle++) {
-        expect(router.routerDelegate.currentConfiguration.matches.length, 1);
+        expect(rootPageCount(), 1);
         await tester.tap(find.byTooltip('공지'));
         await tester.pumpAndSettle();
-        depths.add(router.routerDelegate.currentConfiguration.matches.length);
-        expect(depths.last, 2);
+        expect(rootPageCount(), 1);
+        expect(find.byType(MeetingShell, skipOffstage: false), findsOneWidget);
         for (var repeated = 0; repeated < 3; repeated++) {
           await tester.tap(find.byTooltip('공지'));
           await tester.pumpAndSettle();
-          expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+          expect(rootPageCount(), 1);
+          expect(
+            find.byType(MeetingShell, skipOffstage: false),
+            findsOneWidget,
+          );
         }
         await tester.tap(find.byTooltip('일정'));
         await tester.pumpAndSettle();
-        expect(router.routerDelegate.currentConfiguration.matches.length, 3);
+        expect(rootPageCount(), 2);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(find.byType(NoticeListPage), findsOneWidget);
-        expect(router.routerDelegate.currentConfiguration.matches.length, 2);
+        expect(rootPageCount(), 1);
         await tester.tap(find.byTooltip('홈'));
         await tester.pumpAndSettle();
         expect(find.byType(GroupHomePage), findsOneWidget);
@@ -352,10 +372,24 @@ void main() {
           find.byType(ScheduleListPage, skipOffstage: false),
           findsNothing,
         );
-        expect(router.routerDelegate.currentConfiguration.matches.length, 1);
+        expect(rootPageCount(), 1);
       }
-      expect(depths.toSet(), {2});
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('준비 중 탭은 이동하지 않고 미선택 모임 안내와 구분한다', (tester) async {
+      final (router, _) = await open(tester);
+      for (final label in ['회비', '내 정보']) {
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, '/groups/home');
+        await tester.longPress(find.text(label));
+        await tester.pumpAndSettle();
+        expect(find.text('$label · 준비 중'), findsOneWidget);
+        expect(find.text('모임을 선택해주세요'), findsNothing);
+        await tester.tapAt(const Offset(10, 100));
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('선택한 모임이 없으면 일정·공지 탭을 눌러도 홈에 머문다', (tester) async {

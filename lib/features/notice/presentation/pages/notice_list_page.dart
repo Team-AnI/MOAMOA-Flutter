@@ -12,7 +12,11 @@ import '../viewmodels/notice_list_state.dart';
 import '../widgets/notice_colors.dart';
 import '../widgets/notice_role_retry_button.dart';
 
-/// 공지 목록 화면
+/// 높이가 제한된 콘텐츠 영역에 표시하는 공지 목록입니다.
+///
+/// 자체 Scaffold·안전 영역·하단 탭은 제공하지 않습니다.
+/// MeetingShell의 child 또는 Scaffold의 body처럼 유한한 높이를 주는 부모에서 사용합니다.
+/// 세로 스크롤처럼 높이가 제한되지 않는 부모에서는 내부 Expanded를 배치할 수 없습니다.
 class NoticeListPage extends ConsumerStatefulWidget {
   const NoticeListPage({super.key, required this.meetingId});
 

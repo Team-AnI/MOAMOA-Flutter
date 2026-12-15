@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
@@ -11,7 +12,6 @@ import 'package:moamoa/features/notice/domain/entities/notice.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_detail_request.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
-import 'package:moamoa/features/notice/presentation/notice_routes.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_detail_page.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_list_page.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_write_page.dart';
@@ -1231,21 +1231,22 @@ void main() {
       String location, {
       FakeGroupMyRole? myRole,
     }) async {
-      final rootNavigatorKey = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      final container = ProviderContainer(
+        overrides: [
+          noticeRepositoryProvider.overrideWithValue(repository),
+          (myRole ?? FakeGroupMyRole()).override,
+        ],
+        retry: (_, _) => null,
+      );
+      addTearDown(container.dispose);
+      final router = container.read(appRouterProvider)..go(location);
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            noticeRepositoryProvider.overrideWithValue(repository),
-            (myRole ?? FakeGroupMyRole()).override,
-          ],
-          retry: (_, _) => null,
-          child: MaterialApp.router(
-            routerConfig: GoRouter(
-              navigatorKey: rootNavigatorKey,
-              initialLocation: location,
-              routes: noticeRoutes(rootNavigatorKey: rootNavigatorKey),
-            ),
-          ),
+        UncontrolledProviderScope(
+          key: ValueKey(container),
+          container: container,
+          child: MaterialApp.router(routerConfig: router),
         ),
       );
       await tester.pumpAndSettle();

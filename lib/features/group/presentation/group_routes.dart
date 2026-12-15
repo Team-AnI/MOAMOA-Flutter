@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'pages/group_edit_page.dart';
@@ -9,8 +8,6 @@ import 'pages/group_joined_page.dart';
 import 'pages/group_list_page.dart';
 import 'pages/group_members_page.dart';
 import 'pages/group_settings_page.dart';
-import 'providers/group_providers.dart';
-import 'widgets/meeting_shell.dart';
 
 final List<RouteBase> groupRoutes = [
   GoRoute(
@@ -52,26 +49,9 @@ final List<RouteBase> groupRoutes = [
     path: '/groups/join',
     builder: (context, state) => const GroupFormPage(isJoining: true),
   ),
-  ShellRoute(
-    builder: (_, _, child) => MeetingShell(isNoticeTab: false, child: child),
-    routes: [
-      GoRoute(
-        path: '/groups/home',
-        builder: (_, _) => const GroupHomePage(),
-        routes: [
-          GoRoute(
-            path: 'notices',
-            redirect: (context, _) {
-              final container = ProviderScope.containerOf(
-                context,
-                listen: false,
-              );
-              final id = container.read(groupProvider).currentGroup?.group.id;
-              return id == null ? '/groups' : '/meetings/$id/notices';
-            },
-          ),
-        ],
-      ),
-    ],
-  ),
+];
+
+/// 앱 라우터의 공통 모임 쉘 안에 표시할 경로입니다.
+final List<RouteBase> groupShellRoutes = [
+  GoRoute(path: '/groups/home', builder: (_, _) => const GroupHomePage()),
 ];

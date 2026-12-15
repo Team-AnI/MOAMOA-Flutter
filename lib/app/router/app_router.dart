@@ -4,13 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:moamoa/features/schedule/presentation/schedule_routes.dart';
 
 import '../../features/group/presentation/group_routes.dart';
+import '../../features/group/presentation/widgets/meeting_shell.dart';
 import '../../features/notice/presentation/notice_routes.dart';
 
-/// 각 feature 의 route 목록을 모으기만 합니다.
+/// 각 feature의 경로를 모으고 홈·공지의 공통 모임 쉘을 조립합니다.
 ///
 /// 새 화면의 route 는 해당 feature 의 `presentation/` 안에 정의하고
 /// (예: `features/auth/presentation/auth_routes.dart`),
-/// 여기서는 아래 [_featureRoutes] 에 한 줄만 추가합니다.
+/// 독립 화면은 [_featureRoutes], 모임 탭 콘텐츠는 공통 ShellRoute에 추가합니다.
 /// (동시 작업 시 충돌을 줄이기 위함)
 List<RouteBase> _featureRoutes({
   required GlobalKey<NavigatorState> rootNavigatorKey,
@@ -18,9 +19,25 @@ List<RouteBase> _featureRoutes({
   // ...authRoutes,
   ...groupRoutes,
   ...scheduleRoutes,
-  ...noticeRoutes(rootNavigatorKey: rootNavigatorKey),
+  ShellRoute(
+    builder: (_, state, child) => MeetingShell(
+      meetingId: state.meetingId,
+      isNoticeTab: state.isNoticeTab,
+      child: child,
+    ),
+    routes: [
+      ...groupShellRoutes,
+      ...noticeShellRoutes(rootNavigatorKey: rootNavigatorKey),
+    ],
+  ),
   // ...settlementRoutes,
 ];
+
+extension _MeetingRouteStateX on GoRouterState {
+  int? get meetingId => int.tryParse(pathParameters['meetingId'] ?? '');
+
+  bool get isNoticeTab => uri.pathSegments.contains('notices');
+}
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final rootNavigatorKey = GlobalKey<NavigatorState>();
