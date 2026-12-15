@@ -146,11 +146,12 @@ void main() {
       expect(exception.message, isNull);
     });
 
-    test('응답 본문을 기대한 타입으로 바꾸다 난 오류는 network 가 아니라 unknown 으로 바꾼다', () {
+    // 실제 TypeError 는 아래 Dio 로 최상위 배열·문자열을 받는 테스트가 확인합니다.
+    test('TypeError 가 아닌 Error 가 원인이어도 network 가 아니라 unknown 으로 바꾼다', () {
       final exception = DioException(
         requestOptions: options,
         type: DioExceptionType.unknown,
-        error: StateError('type cast'),
+        error: StateError('bad state'),
       ).toApiException();
 
       expect(exception, const ApiException(code: ApiErrorCode.unknown));
