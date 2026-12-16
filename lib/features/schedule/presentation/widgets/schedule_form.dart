@@ -127,12 +127,12 @@ class _ScheduleFormState extends State<ScheduleForm> {
     return startAt.isBefore(DateTime.now()) ? '시작 일시는 지금 이후로 골라 주세요' : null;
   }
 
-  /// 종료 일시가 시작 일시보다 이르면 오류입니다. 수정 폼은 바꾸지 않은 값까지 합친 최종 값으로 봅니다.
+  /// 종료 일시가 시작 일시보다 늦지 않으면(같은 시각 포함) 오류입니다. 수정 폼은 바꾸지 않은 값까지 합친 최종 값으로 봅니다.
   String? get _endAtError {
     final startAt = _startAt;
     final endAt = _endAt;
     if (startAt == null || endAt == null) return null;
-    return endAt.isBefore(startAt) ? '종료 일시는 시작 일시 이후로 골라 주세요' : null;
+    return !endAt.isAfter(startAt) ? '종료 일시는 시작 일시 이후로 골라 주세요' : null;
   }
 
   /// 이름이 서버 제한(50자)을 넘으면 오류입니다.

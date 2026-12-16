@@ -189,6 +189,16 @@ void main() {
       expect(submitButton(tester).onPressed, isNull);
     });
 
+    testWidgets('종료 일시를 시작 일시와 같게 고르면 오류 문구를 보여주고 저장할 수 없다', (tester) async {
+      repository.schedules = [run.copyWith(endAt: null)];
+      await pumpEditPage(tester);
+
+      await pickDay(tester, '날짜와 시간을 선택해 주세요', 20);
+
+      expect(find.text('종료 일시는 시작 일시 이후로 골라 주세요'), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
+    });
+
     testWidgets('지난 일정의 시작 일시를 바꾸지 않으면 다른 값을 고쳐도 저장할 수 있다', (tester) async {
       final past = DateTime(2020, 10, 20, 19);
       repository.schedules = [run.copyWith(startAt: past, endAt: null)];
