@@ -15,7 +15,7 @@ class MoaConfirmDialog extends StatelessWidget {
   });
 
   final String title;
-  final String message;
+  final String? message;
   final String confirmLabel;
   final String cancelLabel;
 
@@ -41,7 +41,7 @@ class MoaConfirmDialog extends StatelessWidget {
                 children: [
                   Text(title, style: MoaText.titleM),
                   // 설명이 없으면 제목만 보여줍니다.
-                  if (message.isNotEmpty) ...[
+                  if (message case final message?) ...[
                     const SizedBox(height: 8),
                     Text(
                       message,
