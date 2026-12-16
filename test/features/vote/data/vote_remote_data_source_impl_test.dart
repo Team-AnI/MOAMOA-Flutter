@@ -44,11 +44,11 @@ void main() {
     );
   }
 
-  const request = CreateVoteRequest(
+  final request = CreateVoteRequest(
     meetingId: 1,
     title: '10월 정기 모임',
-    voteDeadlineAt: '2026-10-22T14:59:00.000Z',
-    meetingTimes: ['2026-10-24T10:00:00.000Z'],
+    voteDeadlineAt: DateTime.parse('2026-10-22T23:59:00+09:00'),
+    meetingTimes: [DateTime.parse('2026-10-24T19:00:00+09:00')],
   );
 
   group('5-1 투표 만들기', () {
@@ -70,6 +70,23 @@ void main() {
         'voteDeadlineAt': '2026-10-22T14:59:00.000Z',
         'meetingTimes': ['2026-10-24T10:00:00.000Z'],
       });
+    });
+
+    test('기기 시간대로 고른 일시는 UTC 로 바꿔 보낸다', () async {
+      respond(
+        201,
+        '{"success": true, "error": null, "data": {"scheduleId": 21}}',
+      );
+      final deadline = DateTime(2026, 10, 22, 23, 59);
+      final meetingTime = DateTime(2026, 10, 24, 19);
+
+      await dataSource.createVote(
+        request.copyWith(voteDeadlineAt: deadline, meetingTimes: [meetingTime]),
+      );
+
+      final body = adapter.request!.data as Map<String, dynamic>;
+      expect(body['voteDeadlineAt'], deadline.toUtc().toIso8601String());
+      expect(body['meetingTimes'], [meetingTime.toUtc().toIso8601String()]);
     });
 
     test('응답에 data 가 없으면 DioException 이 발생한다', () async {

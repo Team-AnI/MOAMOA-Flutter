@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CreateVoteRequest {
 
-@JsonKey(includeToJson: false) int get meetingId; String get title; String get voteDeadlineAt; List<String> get meetingTimes;
+@JsonKey(includeToJson: false) int get meetingId; String get title;@JsonKey(toJson: _utcIsoString) DateTime get voteDeadlineAt;@JsonKey(toJson: _utcIsoStrings) List<DateTime> get meetingTimes;
 /// Create a copy of CreateVoteRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $CreateVoteRequestCopyWith<$Res>  {
   factory $CreateVoteRequestCopyWith(CreateVoteRequest value, $Res Function(CreateVoteRequest) _then) = _$CreateVoteRequestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId, String title, String voteDeadlineAt, List<String> meetingTimes
+@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(toJson: _utcIsoString) DateTime voteDeadlineAt,@JsonKey(toJson: _utcIsoStrings) List<DateTime> meetingTimes
 });
 
 
@@ -71,8 +71,8 @@ class _$CreateVoteRequestCopyWithImpl<$Res>
 meetingId: null == meetingId ? _self.meetingId : meetingId // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,voteDeadlineAt: null == voteDeadlineAt ? _self.voteDeadlineAt : voteDeadlineAt // ignore: cast_nullable_to_non_nullable
-as String,meetingTimes: null == meetingTimes ? _self.meetingTimes : meetingTimes // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as DateTime,meetingTimes: null == meetingTimes ? _self.meetingTimes : meetingTimes // ignore: cast_nullable_to_non_nullable
+as List<DateTime>,
   ));
 }
 
@@ -157,7 +157,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title,  String voteDeadlineAt,  List<String> meetingTimes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(toJson: _utcIsoString)  DateTime voteDeadlineAt, @JsonKey(toJson: _utcIsoStrings)  List<DateTime> meetingTimes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateVoteRequest() when $default != null:
 return $default(_that.meetingId,_that.title,_that.voteDeadlineAt,_that.meetingTimes);case _:
@@ -178,7 +178,7 @@ return $default(_that.meetingId,_that.title,_that.voteDeadlineAt,_that.meetingTi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title,  String voteDeadlineAt,  List<String> meetingTimes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(toJson: _utcIsoString)  DateTime voteDeadlineAt, @JsonKey(toJson: _utcIsoStrings)  List<DateTime> meetingTimes)  $default,) {final _that = this;
 switch (_that) {
 case _CreateVoteRequest():
 return $default(_that.meetingId,_that.title,_that.voteDeadlineAt,_that.meetingTimes);case _:
@@ -198,7 +198,7 @@ return $default(_that.meetingId,_that.title,_that.voteDeadlineAt,_that.meetingTi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId,  String title,  String voteDeadlineAt,  List<String> meetingTimes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(toJson: _utcIsoString)  DateTime voteDeadlineAt, @JsonKey(toJson: _utcIsoStrings)  List<DateTime> meetingTimes)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateVoteRequest() when $default != null:
 return $default(_that.meetingId,_that.title,_that.voteDeadlineAt,_that.meetingTimes);case _:
@@ -213,14 +213,14 @@ return $default(_that.meetingId,_that.title,_that.voteDeadlineAt,_that.meetingTi
 @JsonSerializable()
 
 class _CreateVoteRequest implements CreateVoteRequest {
-  const _CreateVoteRequest({@JsonKey(includeToJson: false) required this.meetingId, required this.title, required this.voteDeadlineAt, required  List<String> meetingTimes}): _meetingTimes = meetingTimes;
+  const _CreateVoteRequest({@JsonKey(includeToJson: false) required this.meetingId, required this.title, @JsonKey(toJson: _utcIsoString) required this.voteDeadlineAt, @JsonKey(toJson: _utcIsoStrings) required  List<DateTime> meetingTimes}): _meetingTimes = meetingTimes;
   factory _CreateVoteRequest.fromJson(Map<String, dynamic> json) => _$CreateVoteRequestFromJson(json);
 
 @override@JsonKey(includeToJson: false) final  int meetingId;
 @override final  String title;
-@override final  String voteDeadlineAt;
- final  List<String> _meetingTimes;
-@override List<String> get meetingTimes {
+@override@JsonKey(toJson: _utcIsoString) final  DateTime voteDeadlineAt;
+ final  List<DateTime> _meetingTimes;
+@override@JsonKey(toJson: _utcIsoStrings) List<DateTime> get meetingTimes {
   if (_meetingTimes is EqualUnmodifiableListView) return _meetingTimes;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_meetingTimes);
@@ -260,7 +260,7 @@ abstract mixin class _$CreateVoteRequestCopyWith<$Res> implements $CreateVoteReq
   factory _$CreateVoteRequestCopyWith(_CreateVoteRequest value, $Res Function(_CreateVoteRequest) _then) = __$CreateVoteRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId, String title, String voteDeadlineAt, List<String> meetingTimes
+@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(toJson: _utcIsoString) DateTime voteDeadlineAt,@JsonKey(toJson: _utcIsoStrings) List<DateTime> meetingTimes
 });
 
 
@@ -282,8 +282,8 @@ class __$CreateVoteRequestCopyWithImpl<$Res>
 meetingId: null == meetingId ? _self.meetingId : meetingId // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,voteDeadlineAt: null == voteDeadlineAt ? _self.voteDeadlineAt : voteDeadlineAt // ignore: cast_nullable_to_non_nullable
-as String,meetingTimes: null == meetingTimes ? _self._meetingTimes : meetingTimes // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as DateTime,meetingTimes: null == meetingTimes ? _self._meetingTimes : meetingTimes // ignore: cast_nullable_to_non_nullable
+as List<DateTime>,
   ));
 }
 
