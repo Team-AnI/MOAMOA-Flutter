@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 import 'package:moamoa/core/errors/dio_exception_mapper.dart';
-import 'package:moamoa/core/storage/token_storage.dart';
+import 'package:moamoa/core/storage/jwt.dart';
 
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
@@ -12,21 +12,20 @@ import '../models/login_request.dart';
 class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl({
     required AuthRemoteDataSource authRemoteDataSource,
-    required TokenStorage tokenStorage,
-  }) : _authRemoteDataSource = authRemoteDataSource,
-       _tokenStorage = tokenStorage;
+  }) : _authRemoteDataSource = authRemoteDataSource;
 
   final AuthRemoteDataSource _authRemoteDataSource;
-  final TokenStorage _tokenStorage;
 
   @override
-  Future<void> login({required String email, required String password}) async {
-    final tokens = await _guard(
-      () => _authRemoteDataSource.login(
-        LoginRequest(email: email, password: password),
-      ),
+  Future<Jwt> login({required String email, required String password}) {
+    return _guard(
+      () async {
+        final result = await _authRemoteDataSource.login(
+          LoginRequest(email: email, password: password),
+        );
+        return result.toEntity();
+      },
     );
-    await _tokenStorage.save(tokens.toEntity());
   }
 
   /// Dio 오류와 응답 해석 실패를 공통 예외 ApiException 으로 바꿉니다.

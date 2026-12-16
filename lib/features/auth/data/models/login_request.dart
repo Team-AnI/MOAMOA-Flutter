@@ -6,6 +6,8 @@ part 'login_request.g.dart';
 /// 로그인(7-2). [toJson] 은 요청 본문(email, password)이 됩니다.
 @freezed
 abstract class LoginRequest with _$LoginRequest {
+  const LoginRequest._();
+
   const factory LoginRequest({
     required String email,
     required String password,
@@ -13,4 +15,7 @@ abstract class LoginRequest with _$LoginRequest {
 
   factory LoginRequest.fromJson(Map<String, dynamic> json) =>
       _$LoginRequestFromJson(json);
+
+  @override
+  String toString() => 'LoginRequest(email: $email, password: ***)';
 }
