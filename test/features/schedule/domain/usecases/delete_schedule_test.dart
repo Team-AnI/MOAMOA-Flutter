@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_delete_request.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_exception.dart';
 import 'package:moamoa/features/schedule/domain/usecases/delete_schedule.dart';
 
 import '../../fakes/fake_schedule_repository.dart';
@@ -25,14 +26,18 @@ void main() {
       );
     });
 
-    test('저장소가 실패하면 예외가 발생한다', () async {
-      repository.error = Exception('network');
+    test('저장소가 일정 예외를 던지면 그대로 전달한다', () async {
+      const failure = ScheduleException(
+        message: '일정을 찾을 수 없습니다.',
+        code: 'NOT_FOUND',
+      );
+      repository.error = failure;
 
       expect(
         () => deleteSchedule(
           const DeleteScheduleParams(meetingId: 1, scheduleId: 20),
         ),
-        throwsException,
+        throwsA(failure),
       );
     });
   });

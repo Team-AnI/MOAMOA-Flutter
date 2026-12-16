@@ -3,9 +3,11 @@ import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_create_request.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_delete_request.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_detail_request.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_exception.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_update_request.dart';
 
+/// 일정 저장소입니다. 요청이 실패하면 [ScheduleException] 을 던집니다.
 abstract interface class ScheduleRepository {
   /// 일정을 만들고 생성된 일정을 돌려줍니다.
   Future<CreatedSchedule> createSchedule(ScheduleCreateRequest request);
