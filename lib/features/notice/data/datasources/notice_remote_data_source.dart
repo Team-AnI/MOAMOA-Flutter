@@ -30,5 +30,5 @@ abstract interface class NoticeRemoteDataSource {
   Future<void> markNoticeRead(MarkNoticeReadRequest request);
 
   /// GET /v1/meetings/{meetingId}/notices/{noticeId}/reads
-  Future<NoticeReadsInfo> readNotice(ReadNoticeRequest request);
+  Future<NoticeReadsInfo> fetchNoticeReads(ReadNoticeRequest request);
 }

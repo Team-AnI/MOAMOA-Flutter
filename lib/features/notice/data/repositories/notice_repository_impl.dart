@@ -112,7 +112,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
     required int noticeId,
   }) {
     return _guard(() async {
-      final response = await _noticeRemoteDataSource.readNotice(
+      final response = await _noticeRemoteDataSource.fetchNoticeReads(
         ReadNoticeRequest(meetingId: meetingId, noticeId: noticeId),
       );
       return response.toEntity();
