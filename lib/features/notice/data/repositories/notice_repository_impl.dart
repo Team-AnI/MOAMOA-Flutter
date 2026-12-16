@@ -9,12 +9,12 @@ import '../datasources/notice_remote_data_source.dart';
 import '../models/create_notice_request.dart';
 import '../models/delete_notice_request.dart';
 import '../models/fetch_notice_detail_request.dart';
-import '../models/read_notice_request.dart';
 import '../models/fetch_notices_request.dart';
 import '../models/mark_notice_read_request.dart';
 import '../models/notice_list_model.dart';
 import '../models/notice_model.dart';
 import '../models/notice_reads_info.dart';
+import '../models/read_notice_request.dart';
 import '../models/update_notice_request.dart';
 
 /// DataSource 의 응답을 Entity 로 바꾸고, DioException 과 응답 해석 실패를 NoticeException 으로 바꿉니다.
