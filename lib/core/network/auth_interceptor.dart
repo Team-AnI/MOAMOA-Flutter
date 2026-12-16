@@ -62,7 +62,7 @@ class AuthInterceptor extends QueuedInterceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
-    if (!_isUnauthorized(err) || !_requiresAuth(options)) {
+    if (err.response?.statusCode != 401 || !_requiresAuth(options)) {
       return handler.next(err);
     }
     // 어떤 예외가 나도 handler 를 부릅니다. 부르지 않으면 뒤의 요청까지 모두 멈춥니다.
@@ -143,9 +143,6 @@ class AuthInterceptor extends QueuedInterceptor {
         sentAuthorization == _bearer(replacedAccessToken) &&
         stored == _issuedTokens;
   }
-
-  /// 액세스 토큰이 만료됐다는 응답인지 (401)
-  bool _isUnauthorized(DioException err) => err.response?.statusCode == 401;
 
   bool _requiresAuth(RequestOptions options) =>
       options.extra[requiresAuthKey] != false;
