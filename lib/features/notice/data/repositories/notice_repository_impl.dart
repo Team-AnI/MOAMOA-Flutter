@@ -104,14 +104,6 @@ class NoticeRepositoryImpl implements NoticeRepository {
     );
   }
 
-  @override
-  Future<NoticeReads> getNoticeReadsInfoById({
-    required int meetingId,
-    required int noticeId,
-  }) {
-    throw UnimplementedError('데이터 계층 PR 에서 구현합니다.');
-  }
-
   Future<T> _guard<T>(Future<T> Function() request) async {
     try {
       return await request();
