@@ -12,8 +12,8 @@ _CreateScheduleRequest _$CreateScheduleRequestFromJson(
   meetingId: (json['meetingId'] as num).toInt(),
   title: json['title'] as String,
   description: json['description'] as String?,
-  startAt: json['startAt'] as String,
-  endAt: json['endAt'] as String?,
+  startAt: DateTime.parse(json['startAt'] as String),
+  endAt: json['endAt'] == null ? null : DateTime.parse(json['endAt'] as String),
   location: json['location'] as String?,
 );
 
@@ -22,7 +22,7 @@ Map<String, dynamic> _$CreateScheduleRequestToJson(
 ) => <String, dynamic>{
   'title': instance.title,
   'description': ?instance.description,
-  'startAt': instance.startAt,
-  'endAt': ?instance.endAt,
+  'startAt': _utcIsoString(instance.startAt),
+  'endAt': ?_utcIsoString(instance.endAt),
   'location': ?instance.location,
 };

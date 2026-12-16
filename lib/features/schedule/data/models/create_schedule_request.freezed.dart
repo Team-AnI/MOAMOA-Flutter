@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CreateScheduleRequest {
 
-@JsonKey(includeToJson: false) int get meetingId; String get title;@JsonKey(includeIfNull: false) String? get description; String get startAt;@JsonKey(includeIfNull: false) String? get endAt;@JsonKey(includeIfNull: false) String? get location;
+@JsonKey(includeToJson: false) int get meetingId; String get title;@JsonKey(includeIfNull: false) String? get description;@JsonKey(toJson: _utcIsoString) DateTime get startAt;@JsonKey(includeIfNull: false, toJson: _utcIsoString) DateTime? get endAt;@JsonKey(includeIfNull: false) String? get location;
 /// Create a copy of CreateScheduleRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $CreateScheduleRequestCopyWith<$Res>  {
   factory $CreateScheduleRequestCopyWith(CreateScheduleRequest value, $Res Function(CreateScheduleRequest) _then) = _$CreateScheduleRequestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(includeIfNull: false) String? description, String startAt,@JsonKey(includeIfNull: false) String? endAt,@JsonKey(includeIfNull: false) String? location
+@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(includeIfNull: false) String? description,@JsonKey(toJson: _utcIsoString) DateTime startAt,@JsonKey(includeIfNull: false, toJson: _utcIsoString) DateTime? endAt,@JsonKey(includeIfNull: false) String? location
 });
 
 
@@ -72,8 +72,8 @@ meetingId: null == meetingId ? _self.meetingId : meetingId // ignore: cast_nulla
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,startAt: null == startAt ? _self.startAt : startAt // ignore: cast_nullable_to_non_nullable
-as String,endAt: freezed == endAt ? _self.endAt : endAt // ignore: cast_nullable_to_non_nullable
-as String?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
+as DateTime,endAt: freezed == endAt ? _self.endAt : endAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -159,7 +159,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description,  String startAt, @JsonKey(includeIfNull: false)  String? endAt, @JsonKey(includeIfNull: false)  String? location)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description, @JsonKey(toJson: _utcIsoString)  DateTime startAt, @JsonKey(includeIfNull: false, toJson: _utcIsoString)  DateTime? endAt, @JsonKey(includeIfNull: false)  String? location)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateScheduleRequest() when $default != null:
 return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
@@ -180,7 +180,7 @@ return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description,  String startAt, @JsonKey(includeIfNull: false)  String? endAt, @JsonKey(includeIfNull: false)  String? location)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description, @JsonKey(toJson: _utcIsoString)  DateTime startAt, @JsonKey(includeIfNull: false, toJson: _utcIsoString)  DateTime? endAt, @JsonKey(includeIfNull: false)  String? location)  $default,) {final _that = this;
 switch (_that) {
 case _CreateScheduleRequest():
 return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
@@ -200,7 +200,7 @@ return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description,  String startAt, @JsonKey(includeIfNull: false)  String? endAt, @JsonKey(includeIfNull: false)  String? location)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description, @JsonKey(toJson: _utcIsoString)  DateTime startAt, @JsonKey(includeIfNull: false, toJson: _utcIsoString)  DateTime? endAt, @JsonKey(includeIfNull: false)  String? location)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateScheduleRequest() when $default != null:
 return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
@@ -215,14 +215,14 @@ return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_tha
 @JsonSerializable()
 
 class _CreateScheduleRequest implements CreateScheduleRequest {
-  const _CreateScheduleRequest({@JsonKey(includeToJson: false) required this.meetingId, required this.title, @JsonKey(includeIfNull: false) this.description, required this.startAt, @JsonKey(includeIfNull: false) this.endAt, @JsonKey(includeIfNull: false) this.location});
+  const _CreateScheduleRequest({@JsonKey(includeToJson: false) required this.meetingId, required this.title, @JsonKey(includeIfNull: false) this.description, @JsonKey(toJson: _utcIsoString) required this.startAt, @JsonKey(includeIfNull: false, toJson: _utcIsoString) this.endAt, @JsonKey(includeIfNull: false) this.location});
   factory _CreateScheduleRequest.fromJson(Map<String, dynamic> json) => _$CreateScheduleRequestFromJson(json);
 
 @override@JsonKey(includeToJson: false) final  int meetingId;
 @override final  String title;
 @override@JsonKey(includeIfNull: false) final  String? description;
-@override final  String startAt;
-@override@JsonKey(includeIfNull: false) final  String? endAt;
+@override@JsonKey(toJson: _utcIsoString) final  DateTime startAt;
+@override@JsonKey(includeIfNull: false, toJson: _utcIsoString) final  DateTime? endAt;
 @override@JsonKey(includeIfNull: false) final  String? location;
 
 /// Create a copy of CreateScheduleRequest
@@ -258,7 +258,7 @@ abstract mixin class _$CreateScheduleRequestCopyWith<$Res> implements $CreateSch
   factory _$CreateScheduleRequestCopyWith(_CreateScheduleRequest value, $Res Function(_CreateScheduleRequest) _then) = __$CreateScheduleRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(includeIfNull: false) String? description, String startAt,@JsonKey(includeIfNull: false) String? endAt,@JsonKey(includeIfNull: false) String? location
+@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(includeIfNull: false) String? description,@JsonKey(toJson: _utcIsoString) DateTime startAt,@JsonKey(includeIfNull: false, toJson: _utcIsoString) DateTime? endAt,@JsonKey(includeIfNull: false) String? location
 });
 
 
@@ -281,8 +281,8 @@ meetingId: null == meetingId ? _self.meetingId : meetingId // ignore: cast_nulla
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,startAt: null == startAt ? _self.startAt : startAt // ignore: cast_nullable_to_non_nullable
-as String,endAt: freezed == endAt ? _self.endAt : endAt // ignore: cast_nullable_to_non_nullable
-as String?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
+as DateTime,endAt: freezed == endAt ? _self.endAt : endAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

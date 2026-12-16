@@ -53,12 +53,12 @@ void main() {
       ''');
 
       final created = await dataSource.createSchedule(
-        const CreateScheduleRequest(
+        CreateScheduleRequest(
           meetingId: 1,
           title: '10월 정기 러닝',
           description: '반포 한강공원 집합',
-          startAt: '2026-10-10T22:00:00.000Z',
-          endAt: '2026-10-11T00:00:00.000Z',
+          startAt: DateTime.utc(2026, 10, 10, 22),
+          endAt: DateTime.utc(2026, 10, 11),
           location: '반포 한강공원',
         ),
       );
@@ -88,10 +88,10 @@ void main() {
       ''');
 
       await dataSource.createSchedule(
-        const CreateScheduleRequest(
+        CreateScheduleRequest(
           meetingId: 1,
           title: '정모',
-          startAt: '2026-10-10T22:00:00.000Z',
+          startAt: DateTime.utc(2026, 10, 10, 22),
         ),
       );
 
@@ -101,15 +101,38 @@ void main() {
       });
     });
 
+    test('기기 시간대로 고른 시작·종료 일시는 UTC 로 바꿔 보낸다', () async {
+      respond(201, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 20, "title": "정모",
+                  "startAt": "2026-10-11T07:00:00+09:00"}}
+      ''');
+      final startAt = DateTime(2026, 10, 11, 7);
+      final endAt = DateTime(2026, 10, 11, 9);
+
+      await dataSource.createSchedule(
+        CreateScheduleRequest(
+          meetingId: 1,
+          title: '정모',
+          startAt: startAt,
+          endAt: endAt,
+        ),
+      );
+
+      final body = adapter.request!.data as Map<String, dynamic>;
+      expect(body['startAt'], startAt.toUtc().toIso8601String());
+      expect(body['endAt'], endAt.toUtc().toIso8601String());
+    });
+
     test('응답에 data 가 없으면 DioException 을 던진다', () async {
       respond(201, '{"success": true, "error": null, "data": null}');
 
       await expectLater(
         dataSource.createSchedule(
-          const CreateScheduleRequest(
+          CreateScheduleRequest(
             meetingId: 1,
             title: '정모',
-            startAt: '2026-10-10T22:00:00.000Z',
+            startAt: DateTime.utc(2026, 10, 10, 22),
           ),
         ),
         throwsA(isA<DioException>()),
