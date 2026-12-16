@@ -73,7 +73,7 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
   }
 
   @override
-  Future<NoticeReadsInfo> readNotice(ReadNoticeRequest request) async {
+  Future<NoticeReadsInfo> fetchNoticeReads(ReadNoticeRequest request) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/v1/meetings/${request.meetingId}/notices/${request.noticeId}/reads',
     );
