@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../domain/entities/group.dart';
 import '../../domain/repositories/group_repository.dart';
+import '../group_error.dart';
 import '../providers/group_providers.dart';
 import '../widgets/group_design.dart';
 import '../widgets/group_field.dart';
@@ -107,23 +108,23 @@ class _GroupFormPageState extends ConsumerState<GroupFormPage> {
       _alreadyJoined = false;
     });
     final viewModel = ref.read(groupProvider.notifier);
-    final result = widget.isJoining
-        ? await viewModel.join(_nameOrCode.text)
-        : await viewModel.create(
-            name: _nameOrCode.text,
-            description: _description.text,
-          );
-    if (!mounted) return;
-    if (result != null) {
+    try {
+      final result = widget.isJoining
+          ? await viewModel.join(_nameOrCode.text)
+          : await viewModel.create(
+              name: _nameOrCode.text,
+              description: _description.text,
+            );
+      if (!mounted || result == null) return;
       context.go(widget.isJoining ? '/groups/joined' : '/groups/created');
-    } else {
+    } on Exception catch (error) {
+      if (!mounted) return;
       setState(() {
-        final state = ref.read(groupProvider);
-        _error = state.errorMessage;
+        _error = groupErrorMessage(error);
         _alreadyJoined =
-            state.failureReason == GroupFailureReason.alreadyJoined;
+            error is GroupFailure &&
+            error.reason == GroupFailureReason.alreadyJoined;
       });
-      viewModel.clearFailure();
     }
   }
 

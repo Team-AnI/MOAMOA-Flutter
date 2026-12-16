@@ -41,6 +41,64 @@ Finder get _groupCard => find.descendant(
 
 void main() {
   group(GroupFormPage, () {
+    for (final submit in [false, true]) {
+      testWidgets(
+        '목록 조회 실패 후 가입 화면에서 ${submit ? '가입 실패 뒤' : '제출 없이'} 복귀하면 목록 오류와 재시도를 유지한다',
+        (tester) async {
+          final repository = FakeGroupRepository()
+            ..groups = [makeGroup(MemberRole.member)]
+            ..loadFailure = const GroupFailure(GroupFailureReason.unavailable)
+            ..joinFailure = const GroupFailure(GroupFailureReason.notFound);
+          await _openGroups(tester, repository);
+          expect(find.text('다시 시도'), findsOneWidget);
+          expect(find.text('아직 참여한 모임이 없어요'), findsNothing);
+          await tester.tap(find.text('초대 코드로 가입'));
+          await tester.pumpAndSettle();
+          if (submit) {
+            await tester.enterText(find.byType(TextFormField), 'WRONG');
+            await tester.tap(find.text('가입하기'));
+            await tester.pumpAndSettle();
+            expect(find.text('유효하지 않은 초대 코드입니다.'), findsOneWidget);
+          }
+          await tester.tap(find.byTooltip('뒤로'));
+          await tester.pumpAndSettle();
+          expect(find.byType(GroupListPage), findsOneWidget);
+          expect(find.text('아직 참여한 모임이 없어요'), findsNothing);
+          expect(find.text('요청을 완료하지 못했습니다. 다시 시도해주세요.'), findsOneWidget);
+          expect(find.text('다시 시도'), findsOneWidget);
+          repository.loadFailure = null;
+          await tester.tap(find.text('다시 시도'));
+          await tester.pumpAndSettle();
+          expect(_groupCard, findsOneWidget);
+          expect(find.text('다시 시도'), findsNothing);
+        },
+      );
+    }
+    testWidgets('목록 조회 실패 후 생성도 실패하고 닫으면 목록 오류와 재시도를 유지한다', (tester) async {
+      final repository = FakeGroupRepository()
+        ..groups = [makeGroup(MemberRole.member)]
+        ..loadFailure = const GroupFailure(GroupFailureReason.unavailable);
+      await _openGroups(tester, repository);
+      expect(find.text('다시 시도'), findsOneWidget);
+      await tester.tap(find.text('모임 만들기'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '새 모임');
+      await tester.tap(find.text('다음'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '소개');
+      await tester.tap(find.widgetWithText(FilledButton, '모임 만들기'));
+      repository.pendingCreate.completeError(
+        const GroupFailure(GroupFailureReason.unavailable),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('요청을 완료하지 못했습니다. 다시 시도해주세요.'), findsOneWidget);
+      await tester.tap(find.byTooltip('닫기'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GroupListPage), findsOneWidget);
+      expect(find.text('아직 참여한 모임이 없어요'), findsNothing);
+      expect(find.text('다시 시도'), findsOneWidget);
+    });
+
     testWidgets('중복 가입 후 기존 목록으로 돌아오면 가입 오류를 목록에 표시하지 않는다', (tester) async {
       final repository = FakeGroupRepository()
         ..groups = [makeGroup(MemberRole.member)]
