@@ -14,17 +14,14 @@ class FakeAuthRepository implements AuthRepository {
   /// 값이 있으면 응답을 complete 될 때까지 붙잡아 둡니다.
   Completer<void>? gate;
 
-  /// 로그인 성공 시 돌려줄 토큰
-  Jwt nextTokens = const Jwt(
-    accessToken: 'test-access',
-    refreshToken: 'test-refresh',
-  );
+  /// 로그인 성공 시 반환할 토큰
+  Jwt loginResult = const Jwt(accessToken: 'access', refreshToken: 'refresh');
 
   @override
   Future<Jwt> login({required String email, required String password}) async {
     logins.add((email: email, password: password));
     await gate?.future;
     if (error != null) throw error!;
-    return nextTokens;
+    return loginResult;
   }
 }
