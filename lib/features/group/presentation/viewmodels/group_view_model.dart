@@ -16,6 +16,11 @@ class GroupViewModel extends Notifier<GroupState> {
   @override
   GroupState build() => const GroupState();
 
+  /// 생성·가입 화면이 오류 안내를 보관한 뒤 공용 실패 상태를 해제합니다.
+  void clearFailure() {
+    state = state.copyWith(errorMessage: null, failureReason: null);
+  }
+
   Future<void> loadGroups() async {
     if (state.isLoading || state.isSubmitting) return;
     final previous = state;

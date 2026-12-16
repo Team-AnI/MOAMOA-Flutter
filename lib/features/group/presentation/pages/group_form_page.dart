@@ -123,6 +123,7 @@ class _GroupFormPageState extends ConsumerState<GroupFormPage> {
         _alreadyJoined =
             state.failureReason == GroupFailureReason.alreadyJoined;
       });
+      viewModel.clearFailure();
     }
   }
 
