@@ -3,7 +3,7 @@ import 'package:moamoa/core/errors/api_error_code.dart';
 import 'package:moamoa/core/errors/api_exception.dart';
 
 void main() {
-  group('ApiExceptionMessageX', () {
+  group('ApiException', () {
     const commonMessage = '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
 
     test('서버 문구가 있으면 그대로 보여준다', () {

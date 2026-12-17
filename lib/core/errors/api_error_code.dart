@@ -1,7 +1,7 @@
 /// 서버 실패 응답의 error.code (API 명세 공통 사항, 통신규약 5장) + 앱에서 생기는 경우
 ///
 /// 기능별로 다르게 처리할 이유(예: 이미 가입한 모임)는 각 기능에서 이 코드를 보고 정합니다.
-/// 화면 문구는 [ApiExceptionMessageX.userMessage] 가 통신규약의 "사용자 문구" 기준으로 정합니다.
+/// 화면 문구는 [AppException.userMessage] 가 통신규약의 "사용자 문구" 기준으로 정합니다.
 enum ApiErrorCode {
   validation,
   input,
@@ -56,5 +56,23 @@ enum ApiErrorCode {
     422 => ApiErrorCode.unprocessableEntity,
     500 => ApiErrorCode.internal,
     _ => ApiErrorCode.unknown,
+  };
+}
+
+/// 서버 문구가 없을 때(또는 공통 문구를 쓸 때) 쓰는 기본 안내 문구
+extension ApiErrorCodeMessageX on ApiErrorCode {
+  /// 정상 사용 중에는 나오지 않는 코드라 서버 문구 대신 공통 문구를 보여줍니다. (통신규약 5장)
+  bool get usesCommonMessage => switch (this) {
+    ApiErrorCode.jsonParse ||
+    ApiErrorCode.missingRequiredValue ||
+    ApiErrorCode.methodNotAllowed ||
+    ApiErrorCode.unsupportedMediaType ||
+    ApiErrorCode.internal => true,
+    _ => false,
+  };
+
+  String get defaultMessage => switch (this) {
+    ApiErrorCode.network => '네트워크 연결을 확인해주세요.',
+    _ => '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
   };
 }
