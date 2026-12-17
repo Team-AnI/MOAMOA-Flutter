@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/features/auth/domain/usecases/login_with_email.dart';
+import 'package:moamoa/features/auth/domain/usecases/login_with_email_impl.dart';
+import 'package:moamoa/features/auth/domain/usecases/params/login_with_email_params.dart';
 
 import '../fakes/fake_auth_repository.dart';
 
@@ -41,6 +43,22 @@ void main() {
 
       expect(tokens.accessToken, 'access-abc');
       expect(tokens.refreshToken, 'refresh-xyz');
+    });
+
+    test('로그인에 실패하면 예외가 그대로 전달된다', () async {
+      final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
+      final exception = Exception('로그인 실패');
+      repository.error = exception;
+
+      expect(
+        () => loginWithEmail(
+          const LoginWithEmailParams(
+            email: 'moa@example.com',
+            password: 'moamoa123',
+          ),
+        ),
+        throwsA(same(exception)),
+      );
     });
   });
 }
