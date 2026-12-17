@@ -76,6 +76,8 @@ void main() {
 
         expect(container.read(scheduleAdminProvider(1)), isFalse);
         pending.complete(MemberRole.admin);
+        await container.read(groupMyRoleProvider(1).future);
+        expect(container.read(scheduleAdminProvider(1)), isTrue);
       });
 
       test('재조회에 실패하면 이전 관리자 값이 있어도 false 로 본다', () async {
