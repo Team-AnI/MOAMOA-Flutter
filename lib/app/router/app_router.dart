@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:moamoa/features/schedule/presentation/schedule_routes.dart';
 
 import '../../features/group/presentation/group_routes.dart';
-import '../../features/group/presentation/widgets/meeting_shell.dart';
-import '../../features/notice/presentation/notice_routes.dart';
+import '../../features/schedule/presentation/schedule_routes.dart';
+import 'meeting_routes.dart';
 
 /// 각 feature의 경로를 모으고 홈·공지의 공통 모임 쉘을 조립합니다.
 ///
@@ -19,25 +18,9 @@ List<RouteBase> _featureRoutes({
   // ...authRoutes,
   ...groupRoutes,
   ...scheduleRoutes,
-  ShellRoute(
-    builder: (_, state, child) => MeetingShell(
-      meetingId: state.meetingId,
-      isNoticeTab: state.isNoticeTab,
-      child: child,
-    ),
-    routes: [
-      ...groupShellRoutes,
-      ...noticeShellRoutes(rootNavigatorKey: rootNavigatorKey),
-    ],
-  ),
+  buildMeetingShellRoute(rootNavigatorKey: rootNavigatorKey),
   // ...settlementRoutes,
 ];
-
-extension _MeetingRouteStateX on GoRouterState {
-  int? get meetingId => int.tryParse(pathParameters['meetingId'] ?? '');
-
-  bool get isNoticeTab => uri.pathSegments.contains('notices');
-}
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final rootNavigatorKey = GlobalKey<NavigatorState>();

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../providers/group_providers.dart';
-import 'group_design.dart';
-import 'group_icon.dart';
+import '../../features/group/presentation/providers/group_providers.dart';
+import '../../features/group/presentation/widgets/group_design.dart';
+import '../../features/group/presentation/widgets/group_icon.dart';
 
 class MeetingTabs extends ConsumerWidget {
   const MeetingTabs({

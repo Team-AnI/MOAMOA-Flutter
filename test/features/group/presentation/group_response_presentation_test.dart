@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/app/meeting/meeting_shell.dart';
 import 'package:moamoa/features/group/domain/entities/group.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
@@ -9,7 +10,6 @@ import 'package:moamoa/features/group/presentation/pages/group_list_manage_page.
 import 'package:moamoa/features/group/presentation/pages/group_list_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/group/presentation/widgets/group_join_summary.dart';
-import 'package:moamoa/features/group/presentation/widgets/meeting_shell.dart';
 
 import '../fake_group_repository.dart';
 
