@@ -31,7 +31,7 @@ class MeetingHeader extends ConsumerWidget {
             onPressed: () => context.go('/groups'),
           ),
           const SizedBox(width: 10),
-          Expanded(child: _MeetingIdentity(meetingId: meetingId)),
+          Expanded(child: _MeetingIdentity(group: group)),
           const SizedBox(width: 8),
           const _HeaderButton(icon: 'home_bell', label: '알림 · 준비 중'),
           if (group?.canManageGroup ?? false) ...[
@@ -48,17 +48,13 @@ class MeetingHeader extends ConsumerWidget {
   }
 }
 
-class _MeetingIdentity extends ConsumerWidget {
-  const _MeetingIdentity({required this.meetingId});
+class _MeetingIdentity extends StatelessWidget {
+  const _MeetingIdentity({required this.group});
 
-  final int? meetingId;
+  final CurrentGroup? group;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(
-      groupProvider.select((state) => state.currentGroup),
-    );
-    final group = current.forMeeting(meetingId);
+  Widget build(BuildContext context) {
     return Row(
       children: [
         GroupMark(
