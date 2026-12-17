@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -158,6 +159,33 @@ void main() {
       );
       expect(find.byType(NoticeListPage), findsOneWidget);
       expect(find.text('대상 모임'), findsNothing);
+    });
+
+    testWidgets('홈과 공지 탭 전환은 쉘 안의 페이지를 하나만 유지한다', (tester) async {
+      final router = await open(tester, location: '/groups/home');
+      for (var cycle = 0; cycle < 5; cycle++) {
+        await tester.tap(find.byTooltip('공지'));
+        await tester.pumpAndSettle();
+        final nestedNavigators = tester
+            .widgetList<Navigator>(find.byType(Navigator, skipOffstage: false))
+            .where(
+              (navigator) => navigator.key != router.configuration.navigatorKey,
+            );
+        expect(nestedNavigators.single.pages.length, 1);
+        await tester.tap(find.byTooltip('홈'));
+        await tester.pumpAndSettle();
+        expect(find.byType(GroupHomePage), findsOneWidget);
+      }
+    });
+
+    testWidgets('공지에서 시스템 뒤로가기를 누르면 주소의 모임 홈으로 돌아간다', (tester) async {
+      final router = await open(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(router.routeInformationProvider.value.uri.path, '/groups/home');
+      expect(container.read(groupProvider).currentGroup!.group.id, 19);
+      expect(find.byType(GroupHomePage), findsOneWidget);
     });
   });
 }

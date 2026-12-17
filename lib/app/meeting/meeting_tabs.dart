@@ -59,7 +59,7 @@ class MeetingTabs extends ConsumerWidget {
             isSelected: isNoticeTab,
             onTap: id == null
                 ? null
-                : () => context.push('/meetings/$id/notices'),
+                : () => context.go('/meetings/$id/notices'),
           ),
           const _HomeTab(
             icon: 'wallet',
