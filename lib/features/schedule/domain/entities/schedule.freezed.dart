@@ -212,8 +212,8 @@ return $default(_that.id,_that.title,_that.description,_that.startAt,_that.endAt
 /// @nodoc
 
 
-class _Schedule extends Schedule {
-  const _Schedule({required this.id, required this.title, this.description = '', required this.startAt, this.endAt, this.location = '', this.status = ScheduleStatus.scheduled}): super._();
+class _Schedule implements Schedule {
+  const _Schedule({required this.id, required this.title, this.description = '', required this.startAt, this.endAt, this.location = '', this.status = ScheduleStatus.scheduled});
   
 
 @override final  int id;
