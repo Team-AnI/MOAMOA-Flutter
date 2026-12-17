@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_error_widget.dart';
+import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 
 import '../../domain/entities/notice.dart';
 import '../notice_error.dart';
@@ -60,8 +61,8 @@ class _NoticeListPageState extends ConsumerState<NoticeListPage> {
   @override
   Widget build(BuildContext context) {
     final notices = ref.watch(noticeListProvider(widget.meetingId));
-    final access = ref.watch(noticeWriteAccessProvider(widget.meetingId));
-    final canWrite = access.canWrite;
+    final access = ref.watch(groupRoleAccessProvider(widget.meetingId));
+    final canWrite = access.canWriteNotices;
     final retryRole = access.retryRole;
 
     return Scaffold(

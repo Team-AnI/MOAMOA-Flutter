@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
+import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_detail_page.dart';
 import 'package:moamoa/features/schedule/presentation/providers/schedule_providers.dart';
@@ -51,7 +53,10 @@ void main() {
         retry: (_, _) => null,
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(repository),
-          scheduleAdminProvider.overrideWith((ref, meetingId) => isAdmin),
+          groupMyRoleProvider.overrideWith(
+            (ref, groupId) async =>
+                isAdmin ? MemberRole.admin : MemberRole.member,
+          ),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),

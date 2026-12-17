@@ -22,6 +22,7 @@ import '../../domain/usecases/join_group_impl.dart';
 import '../../domain/usecases/params/get_group_params.dart';
 import '../../domain/usecases/update_group.dart';
 import '../../domain/usecases/update_group_impl.dart';
+import '../viewmodels/group_role_access.dart';
 import '../viewmodels/group_state.dart';
 import '../viewmodels/group_view_model.dart';
 
@@ -77,3 +78,21 @@ final groupMyRoleProvider = FutureProvider.autoDispose.family<MemberRole, int>((
   );
   return current.membership.role;
 });
+
+/// 모임(groupId)에서 내 역할을 확인한 결과. 공지·일정이 관리자 버튼을 보여줄지 정할 때 같이 씁니다.
+///
+/// 역할 조회에 실패하면 일반 구성원처럼 숨기지 않고 다시 시도할 수 있게 합니다.
+///
+/// AsyncValue 는 재조회 중이거나 실패해도 이전 성공 값을 들고 있으므로, 지금 확인이
+/// 끝난 상태(로딩·오류가 아님)일 때만 역할을 넘깁니다.
+final groupRoleAccessProvider = Provider.autoDispose
+    .family<GroupRoleAccess, int>((ref, groupId) {
+      final role = ref.watch(groupMyRoleProvider(groupId));
+      final isSettled = !role.isLoading && !role.hasError;
+      return GroupRoleAccess(
+        role: isSettled ? role.requireValue : null,
+        retryRole: role.hasError
+            ? () => ref.invalidate(groupMyRoleProvider(groupId))
+            : null,
+      );
+    });

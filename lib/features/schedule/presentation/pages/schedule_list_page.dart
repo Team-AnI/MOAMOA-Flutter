@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
+import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
 
@@ -49,6 +50,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
   Widget build(BuildContext context) {
     // 목록 탭으로 가서 캘린더 탭이 사라져도 보던 달/선택 날짜가 남도록 구독을 유지합니다.
     ref.listen(scheduleCalendarProvider, (_, _) {});
+    final access = ref.watch(groupRoleAccessProvider(widget.meetingId));
 
     return Scaffold(
       backgroundColor: MoaColors.page,
@@ -56,7 +58,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
         child: Column(
           children: [
             _Header(
-              showAdd: ref.watch(scheduleAdminProvider(widget.meetingId)),
+              showAdd: access.canCreateSchedules,
               onAdd: () => context.push('${_basePath(widget.meetingId)}/new'),
             ),
             Padding(
