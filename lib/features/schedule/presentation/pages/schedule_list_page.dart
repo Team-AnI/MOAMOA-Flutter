@@ -12,6 +12,7 @@ import '../schedule_format.dart';
 import '../widgets/schedule_calendar.dart';
 import '../widgets/schedule_card.dart';
 import '../widgets/schedule_event_tile.dart';
+import '../widgets/schedule_role_retry_button.dart';
 
 /// 일정 화면들의 라우트 기본 경로입니다. 예: `/meetings/1/schedules`
 /// (일정 만들기는 `…/new`, 상세는 `…/{일정 id}` 로 이어집니다.)
@@ -27,7 +28,7 @@ ScheduleListRequest _monthRequest(int meetingId, DateTime month) =>
 
 /// 일정 탭 화면. 위에서부터 다음 순서로 구성됩니다.
 ///
-/// 1. 헤더: 제목 "일정"과 일정 만들기 `+` 버튼(관리자에게만 보임)
+/// 1. 헤더: 제목 "일정"과 일정 만들기 `+` 버튼(관리자에게만 보임). 역할 조회에 실패하면 다시 시도 버튼
 /// 2. 목록 / 캘린더 전환 토글
 /// 3. 선택한 탭의 내용([_ListTab] 또는 [_CalendarTab])
 ///
@@ -59,6 +60,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
           children: [
             _Header(
               showAdd: access.canCreateSchedules,
+              onRetryRole: access.retryRole,
               onAdd: () => context.push('${_basePath(widget.meetingId)}/new'),
             ),
             Padding(
@@ -228,10 +230,16 @@ class _SelectedDaySchedules extends ConsumerWidget {
 
 /// 화면 맨 위의 제목과 일정 만들기 `+` 버튼입니다.
 /// [showAdd] 가 false 이면(관리자가 아니면) 버튼을 그리지 않습니다.
+/// [onRetryRole] 이 있으면(역할 조회에 실패하면) 다시 시도 버튼을 보여줍니다.
 class _Header extends StatelessWidget {
-  const _Header({required this.showAdd, required this.onAdd});
+  const _Header({
+    required this.showAdd,
+    required this.onRetryRole,
+    required this.onAdd,
+  });
 
   final bool showAdd;
+  final VoidCallback? onRetryRole;
   final VoidCallback onAdd;
 
   @override
@@ -241,6 +249,8 @@ class _Header extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text('일정', style: MoaText.titleXl)),
+          if (onRetryRole case final onRetryRole?)
+            ScheduleRoleRetryButton(onPressed: onRetryRole),
           // 관리자에게만 보입니다.
           if (showAdd)
             GestureDetector(

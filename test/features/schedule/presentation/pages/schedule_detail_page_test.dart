@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
+import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_detail_page.dart';
@@ -25,8 +26,12 @@ void main() {
 
   late FakeScheduleRepository repository;
 
+  /// 값이 있으면 내 역할 조회가 이 오류로 실패합니다.
+  Object? roleError;
+
   setUp(() {
     repository = FakeScheduleRepository(schedules: [run]);
+    roleError = null;
   });
 
   /// 화면을 닫는 동작(context.pop)을 확인할 수 있게 GoRouter 위에 상세 화면을 올려 둡니다.
@@ -53,10 +58,10 @@ void main() {
         retry: (_, _) => null,
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(repository),
-          groupMyRoleProvider.overrideWith(
-            (ref, groupId) async =>
-                isAdmin ? MemberRole.admin : MemberRole.member,
-          ),
+          groupMyRoleProvider.overrideWith((ref, groupId) async {
+            if (roleError case final error?) throw error;
+            return isAdmin ? MemberRole.admin : MemberRole.member;
+          }),
         ],
         child: MaterialApp.router(routerConfig: router),
       ),
@@ -100,6 +105,32 @@ void main() {
       await pumpDetailPage(tester, isAdmin: false);
       expect(find.byKey(const Key('schedule-edit-button')), findsNothing);
       expect(find.byKey(const Key('schedule-cancel-button')), findsNothing);
+    });
+
+    testWidgets('역할 조회에 실패하면 수정 버튼과 일정 취소하기 대신 다시 시도 버튼을 보여준다', (tester) async {
+      roleError = const GroupFailure(GroupFailureReason.unavailable);
+
+      await pumpDetailPage(tester);
+
+      expect(find.byKey(const Key('schedule-edit-button')), findsNothing);
+      expect(find.byKey(const Key('schedule-cancel-button')), findsNothing);
+      expect(
+        find.byKey(const Key('schedule-role-retry-button')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('다시 시도해 관리자로 확인되면 수정 버튼과 일정 취소하기를 보여준다', (tester) async {
+      roleError = const GroupFailure(GroupFailureReason.unavailable);
+      await pumpDetailPage(tester);
+
+      roleError = null;
+      await tester.tap(find.byKey(const Key('schedule-role-retry-button')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('schedule-edit-button')), findsOneWidget);
+      expect(find.byKey(const Key('schedule-cancel-button')), findsOneWidget);
+      expect(find.byKey(const Key('schedule-role-retry-button')), findsNothing);
     });
 
     testWidgets('일정 취소하기를 누르면 확인 팝업을 보여주고 닫기를 누르면 취소하지 않는다', (tester) async {
