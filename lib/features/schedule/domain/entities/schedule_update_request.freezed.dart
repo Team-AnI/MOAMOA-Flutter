@@ -214,7 +214,7 @@ return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_
 
 
 class _ScheduleUpdateRequest implements ScheduleUpdateRequest {
-  const _ScheduleUpdateRequest({required this.meetingId, required this.scheduleId, this.title, this.description, this.startAt, this.endAt, this.location, this.clearEndAt = false});
+  const _ScheduleUpdateRequest({required this.meetingId, required this.scheduleId, this.title, this.description, this.startAt, this.endAt, this.location, this.clearEndAt = false}): assert(!clearEndAt || endAt == null, '종료 일시를 비울 때는 endAt 을 함께 넣지 않습니다.');
   
 
 @override final  int meetingId;

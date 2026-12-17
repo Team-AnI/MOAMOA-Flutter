@@ -6,9 +6,10 @@ part 'schedule_update_request.freezed.dart';
 ///
 /// 선택 항목을 비우는 경우:
 /// - [description]·[location]: 빈 문자열 `''` 이면 비웁니다.
-/// - [endAt]: [clearEndAt] 이 true 이면 비웁니다. 이때 [endAt] 은 무시합니다.
+/// - [endAt]: [clearEndAt] 이 true 이면 비웁니다. 이때 [endAt] 은 넣지 않습니다.
 @freezed
 abstract class ScheduleUpdateRequest with _$ScheduleUpdateRequest {
+  @Assert('!clearEndAt || endAt == null', '종료 일시를 비울 때는 endAt 을 함께 넣지 않습니다.')
   const factory ScheduleUpdateRequest({
     required int meetingId,
     required int scheduleId,
