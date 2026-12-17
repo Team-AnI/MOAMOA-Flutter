@@ -10,7 +10,8 @@ import 'package:moamoa/features/schedule/presentation/schedule_format.dart';
 import '../../fakes/fake_schedule_repository.dart';
 
 void main() {
-  final startAt = DateTime(2030, 10, 20, 19);
+  // 시작 일시는 지금 이후여야 해서, 해가 바뀌어도 깨지지 않게 내년 날짜로 둡니다.
+  final startAt = DateTime(DateTime.now().year + 1, 10, 20, 19);
   final run = Schedule(
     id: 20,
     title: '10월 정기 러닝',
@@ -175,7 +176,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final request = repository.updateCalls.single;
-      expect(request.startAt, DateTime(2030, 10, 19, 19));
+      expect(request.startAt, DateTime(startAt.year, 10, 19, 19));
       expect(request.endAt, isNull);
       expect(request.title, isNull);
     });
@@ -220,7 +221,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final request = repository.updateCalls.single;
-      expect(request.endAt, DateTime(2030, 10, 21, 19));
+      expect(request.endAt, DateTime(startAt.year, 10, 21, 19));
       expect(request.startAt, isNull);
     });
 
