@@ -10,7 +10,6 @@ import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/app/theme/app_theme.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
-import 'package:moamoa/features/group/presentation/pages/group_list_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_list_result.dart';
@@ -90,6 +89,11 @@ void main() {
           group: group.group.copyWith(id: groupId, name: '스터디 모아'),
           membership: group.membership.copyWith(groupId: groupId),
         ),
+        if (groupId != 19)
+          group.copyWith(
+            group: group.group.copyWith(id: 19, name: '주소의 모임'),
+            membership: group.membership.copyWith(groupId: 19),
+          ),
       ];
     container = ProviderContainer(
       retry: (_, _) => null,
@@ -300,12 +304,14 @@ void main() {
       expect(find.byTooltip('모임 설정'), findsNothing);
       await tester.tap(find.byTooltip('홈'));
       await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri.path, '/groups');
-      expect(find.byType(GroupListPage), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, '/groups/home');
+      expect(find.byType(GroupHomePage), findsOneWidget);
+      expect(container.read(groupProvider).currentGroup!.group.id, 19);
+      expect(find.text('주소의 모임'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('선택한 모임 없이 공지 주소로 진입해도 목록과 목록 복귀 경로가 표시된다', (tester) async {
+    testWidgets('선택한 모임 없이 공지 주소로 진입해도 해당 모임 홈으로 이동한다', (tester) async {
       final (router, _) = await open(
         tester,
         selected: false,
@@ -315,7 +321,9 @@ void main() {
       expect(find.byType(MeetingTabs), findsOneWidget);
       await tester.tap(find.byTooltip('홈'));
       await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri.path, '/groups');
+      expect(router.routeInformationProvider.value.uri.path, '/groups/home');
+      expect(container.read(groupProvider).currentGroup!.group.id, 19);
+      expect(find.text('주소의 모임'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

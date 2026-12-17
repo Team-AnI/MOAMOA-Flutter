@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/group/presentation/providers/group_providers.dart';
+import '../../features/group/presentation/viewmodels/group_state.dart';
 import '../../features/group/presentation/widgets/group_design.dart';
 import '../../features/group/presentation/widgets/group_icon.dart';
+import 'meeting_navigation.dart';
 
 class MeetingTabs extends ConsumerWidget {
   const MeetingTabs({
@@ -21,6 +23,7 @@ class MeetingTabs extends ConsumerWidget {
     final selectedId = ref.watch(
       groupProvider.select((state) => state.currentGroup?.group.id),
     );
+    final busy = ref.watch(groupProvider.select((state) => state.isBusy));
     final id = meetingId ?? selectedId;
     return Container(
       height: 64,
@@ -33,31 +36,41 @@ class MeetingTabs extends ConsumerWidget {
           _HomeTab(
             icon: 'home',
             label: '홈',
-            useGo: true,
             isSelected: !isNoticeTab,
-            route: selectedId == id ? '/groups/home' : '/groups',
+            disabledTooltip: '모임 정보를 불러오는 중',
+            onTap: busy
+                ? null
+                : () => openMeetingHome(
+                    context: context,
+                    ref: ref,
+                    meetingId: id,
+                  ),
           ),
           _HomeTab(
             icon: 'home_calendar',
             label: '일정',
-            route: id == null ? null : '/meetings/$id/schedules',
+            onTap: id == null
+                ? null
+                : () => context.push('/meetings/$id/schedules'),
           ),
           _HomeTab(
             icon: 'home_megaphone',
             label: '공지',
             isSelected: isNoticeTab,
-            route: id == null ? null : '/meetings/$id/notices',
+            onTap: id == null
+                ? null
+                : () => context.push('/meetings/$id/notices'),
           ),
           const _HomeTab(
             icon: 'wallet',
             label: '회비',
-            route: null,
+            onTap: null,
             isComingSoon: true,
           ),
           const _HomeTab(
             icon: 'home_user',
             label: '내 정보',
-            route: null,
+            onTap: null,
             isComingSoon: true,
           ),
         ],
@@ -70,40 +83,27 @@ class _HomeTab extends StatelessWidget {
   const _HomeTab({
     required this.icon,
     required this.label,
-    required this.route,
+    required this.onTap,
     this.isSelected = false,
-    this.useGo = false,
     this.isComingSoon = false,
+    this.disabledTooltip = '모임을 선택해주세요',
   });
 
   final String icon;
   final String label;
-  final String? route;
+  final VoidCallback? onTap;
   final bool isSelected;
-  final bool useGo;
   final bool isComingSoon;
+  final String disabledTooltip;
 
   Color get foregroundColor => isSelected ? GroupDesign.ink : GroupDesign.muted;
 
-  bool get canNavigate => route != null;
-
-  bool get isEnabled => isSelected || canNavigate;
+  bool get isEnabled => isSelected || onTap != null;
 
   String get tooltip {
     if (isSelected) return label;
     if (isComingSoon) return '$label · 준비 중';
-    return canNavigate ? label : '모임을 선택해주세요';
-  }
-
-  VoidCallback? _onTap(BuildContext context) {
-    if (!canNavigate || isSelected) return null;
-    return () {
-      if (useGo) {
-        context.go(route!);
-      } else {
-        context.push(route!);
-      }
-    };
+    return onTap != null ? label : disabledTooltip;
   }
 
   @override
@@ -115,7 +115,7 @@ class _HomeTab extends StatelessWidget {
       child: Tooltip(
         message: tooltip,
         child: InkWell(
-          onTap: _onTap(context),
+          onTap: isSelected ? null : onTap,
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
