@@ -23,5 +23,5 @@ ShellRoute buildMeetingShellRoute({
 extension _MeetingRouteStateX on GoRouterState {
   int? get meetingId => int.tryParse(pathParameters['meetingId'] ?? '');
 
-  bool get isNoticeTab => uri.pathSegments.contains('notices');
+  bool get isNoticeTab => fullPath == '/meetings/:meetingId/notices';
 }
