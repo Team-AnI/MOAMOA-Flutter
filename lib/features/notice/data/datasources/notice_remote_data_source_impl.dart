@@ -44,7 +44,9 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
       '/v1/meetings/${request.meetingId}/notices',
       data: request.toJson(),
     );
-    return response.apiData['noticeId'] as int;
+    final noticeId = response.apiData['noticeId'];
+    if (noticeId is! int) throw response.badResponse();
+    return noticeId;
   }
 
   @override

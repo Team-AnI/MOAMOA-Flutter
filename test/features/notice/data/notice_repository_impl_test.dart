@@ -174,6 +174,22 @@ void main() {
       );
     });
 
+    test('작성 응답의 noticeId 가 정수가 아니면 크래시 대신 NoticeException 예외가 발생한다', () async {
+      final repository = _repositoryWith(
+        200,
+        '{"success": true, "data": {"noticeId": "30"}}',
+      );
+
+      await expectLater(
+        repository.createNotice(
+          meetingId: 1,
+          title: '10월 회비 안내',
+          content: '회비를 내 주세요.',
+        ),
+        throwsA(isA<NoticeException>()),
+      );
+    });
+
     test('실패 응답이면 서버의 error 메시지와 코드를 담은 NoticeException 예외가 발생한다', () async {
       final repository = _repositoryWith(404, '''
       {"success": false, "data": null,
