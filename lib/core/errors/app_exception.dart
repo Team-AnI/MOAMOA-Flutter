@@ -31,4 +31,8 @@ abstract class AppException extends Equatable implements Exception {
 
   @override
   List<Object?> get props => [code, message];
+
+  /// 로그에 예외가 찍힐 때 code·message 등 필드 값이 보이게 합니다. (release 에서도)
+  @override
+  bool get stringify => true;
 }

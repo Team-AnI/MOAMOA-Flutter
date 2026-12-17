@@ -69,5 +69,13 @@ void main() {
     test('더한 필드가 다르면 다른 예외로 본다', () {
       expect(conflict(canRetry: true), isNot(conflict(canRetry: false)));
     });
+
+    test('문자열로 바꾸면 공통 필드와 더한 필드 값이 함께 나온다', () {
+      final text = conflict(canRetry: true).toString();
+
+      expect(text, contains('conflict'));
+      expect(text, contains('이미 처리된 요청입니다.'));
+      expect(text, contains('true'));
+    });
   });
 }
