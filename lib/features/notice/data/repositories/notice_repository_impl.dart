@@ -13,8 +13,6 @@ import '../models/fetch_notices_request.dart';
 import '../models/mark_notice_read_request.dart';
 import '../models/notice_list_model.dart';
 import '../models/notice_model.dart';
-import '../models/notice_reads_info.dart';
-import '../models/read_notice_request.dart';
 import '../models/update_notice_request.dart';
 
 /// DataSource 의 응답을 Entity 로 바꾸고, DioException 을 NoticeException 으로 바꿉니다.
@@ -111,12 +109,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
     required int meetingId,
     required int noticeId,
   }) {
-    return _guard(() async {
-      final response = await _noticeRemoteDataSource.fetchNoticeReads(
-        ReadNoticeRequest(meetingId: meetingId, noticeId: noticeId),
-      );
-      return response.toEntity();
-    });
+    throw UnimplementedError();
   }
 
   Future<T> _guard<T>(Future<T> Function() request) async {

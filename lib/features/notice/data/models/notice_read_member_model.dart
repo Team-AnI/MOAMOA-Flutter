@@ -1,8 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
 
-import '../../domain/entities/notice_read_member.dart';
-
 part 'notice_read_member_model.freezed.dart';
 part 'notice_read_member_model.g.dart';
 
@@ -24,15 +22,3 @@ abstract class NoticeReadMemberModel with _$NoticeReadMemberModel {
       _$NoticeReadMemberModelFromJson(json);
 }
 
-/// 응답 모델을 도메인 Entity 로 바꿉니다.
-extension NoticeReadMemberModelX on NoticeReadMemberModel {
-  NoticeReadMember toEntity() {
-    final readAt = this.readAt;
-    return NoticeReadMember(
-      memberId: memberId,
-      userName: userName,
-      profileColor: ProfileColor.fromServer(profileColor),
-      readAt: readAt == null ? null : DateTime.parse(readAt).toLocal(),
-    );
-  }
-}
