@@ -73,7 +73,8 @@ void main() {
       await pumpPage(tester, const ScheduleListPage(meetingId: 1));
       expect(find.byKey(const Key('schedule-add-button')), findsOneWidget);
 
-      // overrideWith 는 같은 ProviderScope 를 다시 그려도 바뀌지 않아서, 화면을 비운 뒤 새로 띄운다.
+      // pumpWidget 은 기존 ProviderScope 를 그대로 다시 쓰고, 이때 overrideWith 로 넘긴 새 값은
+      // 반영되지 않는다. 그래서 화면을 비워 스코프를 없앤 뒤 새로 띄운다.
       await tester.pumpWidget(const SizedBox());
       await pumpPage(
         tester,
