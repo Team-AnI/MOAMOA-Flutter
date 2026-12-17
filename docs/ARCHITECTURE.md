@@ -57,6 +57,11 @@ API, Local Storage 등 외부 데이터 접근을 담당합니다.
 - DataSource
 - Repository Implementation
 
+DataSource 규칙:
+
+- 공통 응답 `{ success, data, error, timestamp }` 에서 `data` 를 꺼낼 때는 `core/network/api_response_x.dart` 의 확장(`response.apiData`)을 씁니다. 데이터소스마다 `_data` 를 따로 만들지 않습니다.
+- `data` 안의 값이 기대와 다르면(예: id 가 정수가 아님) `response.badResponse()` 를 던집니다. DataSource 는 예외를 잡지 않고, Repository 가 도메인 예외로 바꿉니다.
+
 ```text
 data/
 ├── datasources/

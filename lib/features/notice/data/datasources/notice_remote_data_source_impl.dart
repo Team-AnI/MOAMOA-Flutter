@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:moamoa/core/network/api_response_x.dart';
 
 import '../models/create_notice_request.dart';
 import '../models/delete_notice_request.dart';
@@ -24,7 +25,7 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
       '/v1/meetings/${request.meetingId}/notices',
       queryParameters: request.toJson(),
     );
-    return NoticeListModel.fromJson(_data(response));
+    return NoticeListModel.fromJson(response.apiData);
   }
 
   @override
@@ -34,7 +35,7 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
     final response = await _dio.get<Map<String, dynamic>>(
       '/v1/meetings/${request.meetingId}/notices/${request.noticeId}',
     );
-    return NoticeModel.fromJson(_data(response));
+    return NoticeModel.fromJson(response.apiData);
   }
 
   @override
@@ -43,7 +44,7 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
       '/v1/meetings/${request.meetingId}/notices',
       data: request.toJson(),
     );
-    return _data(response)['noticeId'] as int;
+    return response.apiData['noticeId'] as int;
   }
 
   @override
@@ -68,20 +69,5 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
     await _dio.put<Map<String, dynamic>>(
       '/v1/meetings/$meetingId/notices/$noticeId/reads/me',
     );
-  }
-
-  /// 공통 응답 { success, data, error, timestamp } 에서 data 를 꺼냅니다.
-  ///
-  /// 응답 형식이 다르면 크래시 대신 DioException 을 던져 Repository 에서 처리되게 합니다.
-  Map<String, dynamic> _data(Response<Map<String, dynamic>> response) {
-    final data = response.data?['data'];
-    if (data is! Map<String, dynamic>) {
-      throw DioException.badResponse(
-        statusCode: response.statusCode ?? 200,
-        requestOptions: response.requestOptions,
-        response: response,
-      );
-    }
-    return data;
   }
 }
