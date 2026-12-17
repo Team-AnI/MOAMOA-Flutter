@@ -7,16 +7,17 @@ import '../../features/group/presentation/viewmodels/group_state.dart';
 import '../../features/group/presentation/widgets/group_design.dart';
 import '../../features/group/presentation/widgets/group_icon.dart';
 import 'meeting_navigation.dart';
+import 'meeting_tab.dart';
 
 class MeetingTabs extends ConsumerWidget {
   const MeetingTabs({
     super.key,
     required this.meetingId,
-    required this.isNoticeTab,
+    required this.selectedTab,
   });
 
   final int? meetingId;
-  final bool isNoticeTab;
+  final MeetingTab selectedTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,9 +35,9 @@ class MeetingTabs extends ConsumerWidget {
       child: Row(
         children: [
           _HomeTab(
-            icon: 'home',
+            icon: selectedTab.homeIcon,
             label: '홈',
-            isSelected: !isNoticeTab,
+            isSelected: selectedTab == MeetingTab.home,
             disabledTooltip: '모임 정보를 불러오는 중',
             onTap: busy
                 ? null
@@ -47,16 +48,17 @@ class MeetingTabs extends ConsumerWidget {
                   ),
           ),
           _HomeTab(
-            icon: 'home_calendar',
+            icon: selectedTab.scheduleIcon,
             label: '일정',
+            isSelected: selectedTab == MeetingTab.schedule,
             onTap: id == null
                 ? null
-                : () => context.push('/meetings/$id/schedules'),
+                : () => context.go('/meetings/$id/schedules'),
           ),
           _HomeTab(
             icon: 'home_megaphone',
             label: '공지',
-            isSelected: isNoticeTab,
+            isSelected: selectedTab == MeetingTab.notice,
             onTap: id == null
                 ? null
                 : () => context.go('/meetings/$id/notices'),

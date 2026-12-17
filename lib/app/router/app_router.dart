@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/group/presentation/group_routes.dart';
-import '../../features/schedule/presentation/schedule_routes.dart';
 import 'meeting_routes.dart';
 
-/// 각 feature의 경로를 모으고 홈·공지의 공통 모임 쉘을 조립합니다.
+/// 각 feature의 경로를 모으고 홈·일정·공지의 공통 모임 쉘을 조립합니다.
 ///
 /// 새 화면의 route 는 해당 feature 의 `presentation/` 안에 정의하고
 /// (예: `features/auth/presentation/auth_routes.dart`),
@@ -17,7 +16,6 @@ List<RouteBase> _featureRoutes({
 }) => [
   // ...authRoutes,
   ...groupRoutes,
-  ...scheduleRoutes,
   buildMeetingShellRoute(rootNavigatorKey: rootNavigatorKey),
   // ...settlementRoutes,
 ];

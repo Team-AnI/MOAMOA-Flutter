@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/app/meeting/meeting_shell.dart';
+import 'package:moamoa/app/meeting/meeting_tab.dart';
 import 'package:moamoa/features/group/domain/entities/group.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
@@ -41,7 +42,10 @@ void main() {
         await vm.selectGroup(1);
         final widget = switch (page) {
           '목록' => const GroupListPage(),
-          '홈' => const MeetingShell(isNoticeTab: false, child: GroupHomePage()),
+          '홈' => const MeetingShell(
+            selectedTab: MeetingTab.home,
+            child: GroupHomePage(),
+          ),
           '관리' => const GroupListManagePage(),
           _ => Scaffold(body: GroupJoinSummary(group: group.group)),
         };

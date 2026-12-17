@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/group/presentation/group_routes.dart';
 import '../../features/notice/presentation/notice_routes.dart';
+import '../../features/schedule/presentation/schedule_routes.dart';
 import '../meeting/meeting_shell.dart';
+import '../meeting/meeting_tab.dart';
 
 /// 여러 기능의 모임 탭을 앱의 공통 탐색 영역에 조립합니다.
 ShellRoute buildMeetingShellRoute({
@@ -11,11 +13,12 @@ ShellRoute buildMeetingShellRoute({
 }) => ShellRoute(
   builder: (_, state, child) => MeetingShell(
     meetingId: state.meetingId,
-    isNoticeTab: state.isNoticeTab,
+    selectedTab: state.selectedTab,
     child: child,
   ),
   routes: [
     ...groupShellRoutes,
+    ...scheduleShellRoutes(rootNavigatorKey: rootNavigatorKey),
     ...noticeShellRoutes(rootNavigatorKey: rootNavigatorKey),
   ],
 );
@@ -23,5 +26,9 @@ ShellRoute buildMeetingShellRoute({
 extension _MeetingRouteStateX on GoRouterState {
   int? get meetingId => int.tryParse(pathParameters['meetingId'] ?? '');
 
-  bool get isNoticeTab => fullPath == '/meetings/:meetingId/notices';
+  MeetingTab get selectedTab => switch (fullPath) {
+    '/meetings/:meetingId/notices' => MeetingTab.notice,
+    '/meetings/:meetingId/schedules' => MeetingTab.schedule,
+    _ => MeetingTab.home,
+  };
 }

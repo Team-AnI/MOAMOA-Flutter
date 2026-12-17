@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/app/meeting/meeting_header.dart';
 import 'package:moamoa/app/meeting/meeting_shell.dart';
+import 'package:moamoa/app/meeting/meeting_tab.dart';
 import 'package:moamoa/app/meeting/meeting_tabs.dart';
 import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/app/theme/app_theme.dart';
+import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
@@ -19,6 +21,7 @@ import 'package:moamoa/features/notice/presentation/pages/notice_write_page.dart
 import 'package:moamoa/features/notice/presentation/providers/notice_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
+import 'package:moamoa/features/schedule/presentation/pages/schedule_detail_page.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_list_page.dart';
 import 'package:moamoa/features/schedule/presentation/providers/schedule_providers.dart';
 
@@ -71,6 +74,7 @@ void main() {
     double width = 393,
     bool selected = true,
     bool scheduleFailure = false,
+    bool scheduleAdmin = false,
     String location = '/groups/home',
   }) async {
     tester.view.physicalSize = Size(width, 852);
@@ -102,6 +106,7 @@ void main() {
         if (!scheduleFailure)
           scheduleRepositoryProvider.overrideWithValue(schedules),
         noticeRepositoryProvider.overrideWithValue(notices),
+        scheduleAdminProvider.overrideWithValue(scheduleAdmin),
       ],
     );
     addTearDown(container.dispose);
@@ -129,6 +134,93 @@ void main() {
   }
 
   group(GroupHomePage, () {
+    for (final width in [393.0, 320.0]) {
+      testWidgets('${width.toInt()}px 일정 조회 오류 화면에서도 하단 홈 탭으로 나간다', (
+        tester,
+      ) async {
+        await open(tester, width: width, scheduleFailure: true);
+        await tester.tap(find.byTooltip('공지'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('일정'));
+        await tester.pumpAndSettle();
+        expect(find.text('일정을 불러오지 못했어요'), findsOneWidget);
+        expect(find.byType(MeetingTabs), findsOneWidget);
+        expect(find.byType(MeetingHeader), findsNothing);
+        expect(
+          tester.widget<MeetingTabs>(find.byType(MeetingTabs)).selectedTab,
+          MeetingTab.schedule,
+        );
+        await tester.tap(find.byTooltip('홈'));
+        await tester.pumpAndSettle();
+        expect(find.byType(GroupHomePage), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('일정 목록과 캘린더가 비어 있어도 하단 공지 탭으로 이동한다', (tester) async {
+      await open(tester);
+      schedules.schedules.clear();
+      await tester.tap(find.byTooltip('일정'));
+      await tester.pumpAndSettle();
+      expect(find.text('등록된 일정이 없어요'), findsOneWidget);
+      await tester.tap(find.text('캘린더'));
+      await tester.pumpAndSettle();
+      expect(find.text('선택한 날짜에 일정이 없어요'), findsOneWidget);
+      expect(find.byType(MeetingTabs), findsOneWidget);
+      await tester.tap(find.byTooltip('공지'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoticeListPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('다른 모임 일정 주소에서 홈 탭을 누르면 주소의 모임 홈을 연다', (tester) async {
+      await open(tester, location: '/meetings/19/schedules');
+      expect(find.byType(MeetingHeader), findsNothing);
+      await tester.tap(find.byTooltip('홈'));
+      await tester.pumpAndSettle();
+      expect(container.read(groupProvider).currentGroup!.group.id, 19);
+      expect(find.text('주소의 모임'), findsOneWidget);
+      expect(find.byType(GroupHomePage), findsOneWidget);
+    });
+
+    for (final path in [
+      '/meetings/7/schedules/31',
+      '/meetings/7/schedules/new',
+      '/meetings/7/schedules/31/edit',
+    ]) {
+      testWidgets('$path 직접 진입 후 화면 뒤로 버튼으로 일정 목록과 탭에 복귀한다', (tester) async {
+        await open(tester, location: path, scheduleAdmin: true);
+        expect(find.byType(MeetingTabs), findsNothing);
+        expect(find.byType(MoaAppBar), findsOneWidget);
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(MoaAppBar),
+                matching: find.byType(IconButton),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        if (path.endsWith('/edit')) {
+          expect(find.byType(ScheduleDetailPage), findsOneWidget);
+          expect(find.byType(MeetingTabs), findsNothing);
+          await tester.tap(
+            find
+                .descendant(
+                  of: find.byType(MoaAppBar),
+                  matching: find.byType(IconButton),
+                )
+                .first,
+          );
+          await tester.pumpAndSettle();
+        }
+        expect(find.byType(ScheduleListPage), findsOneWidget);
+        expect(find.byType(MeetingTabs), findsOneWidget);
+        expect(find.byType(MeetingHeader), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     for (final (roleLabel, role) in [
       ('관리자', MemberRole.admin),
       ('일반 구성원', MemberRole.member),
@@ -211,8 +303,8 @@ void main() {
         expect(find.text('스터디 모아'), findsOneWidget);
         expect(find.byTooltip('모임 설정'), findsOneWidget);
         expect(
-          tester.widget<MeetingTabs>(find.byType(MeetingTabs)).isNoticeTab,
-          isTrue,
+          tester.widget<MeetingTabs>(find.byType(MeetingTabs)).selectedTab,
+          MeetingTab.notice,
         );
         final calls = notices.getNoticesCallCount;
         await tester.tap(find.byTooltip('공지'));
@@ -223,8 +315,8 @@ void main() {
         expect(router.routeInformationProvider.value.uri.path, '/groups/home');
         expect(find.byType(GroupHomePage), findsOneWidget);
         expect(
-          tester.widget<MeetingTabs>(find.byType(MeetingTabs)).isNoticeTab,
-          isFalse,
+          tester.widget<MeetingTabs>(find.byType(MeetingTabs)).selectedTab,
+          MeetingTab.home,
         );
         expect(tester.takeException(), isNull);
       });
@@ -243,7 +335,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('공지 탭에서 일정으로 이동하면 기존 모임 ID를 사용하고 뒤로 공지에 복귀한다', (tester) async {
+    testWidgets('공지 탭에서 일정으로 이동해도 하단 공지 탭으로 복귀한다', (tester) async {
       await open(tester, groupId: 19);
       await tester.tap(find.byTooltip('공지'));
       await tester.pumpAndSettle();
@@ -251,7 +343,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(schedules.requestedIds, [19]);
       expect(find.byType(ScheduleListPage), findsOneWidget);
-      await tester.binding.handlePopRoute();
+      expect(find.byType(MeetingTabs), findsOneWidget);
+      expect(find.byType(MeetingHeader), findsNothing);
+      await tester.tap(find.byTooltip('공지'));
       await tester.pumpAndSettle();
       expect(find.byType(NoticeListPage), findsOneWidget);
       expect(find.byType(MeetingTabs), findsOneWidget);
@@ -367,8 +461,19 @@ void main() {
         }
         await tester.tap(find.byTooltip('일정'));
         await tester.pumpAndSettle();
-        expect(rootPageCount(), 2);
-        await tester.binding.handlePopRoute();
+        expect(rootPageCount(), 1);
+        expect(find.byType(MeetingTabs), findsOneWidget);
+        final nested = tester
+            .widgetList<Navigator>(find.byType(Navigator, skipOffstage: false))
+            .where(
+              (navigator) => navigator.key != router.configuration.navigatorKey,
+            );
+        expect(nested.single.pages.length, 1);
+        final calls = schedules.listCallCount;
+        await tester.tap(find.byTooltip('일정'));
+        await tester.pumpAndSettle();
+        expect(schedules.listCallCount, calls);
+        await tester.tap(find.byTooltip('공지'));
         await tester.pumpAndSettle();
         expect(find.byType(NoticeListPage), findsOneWidget);
         expect(rootPageCount(), 1);

@@ -44,7 +44,9 @@ void main() {
           scheduleRepositoryProvider.overrideWithValue(repository),
           scheduleAdminProvider.overrideWithValue(isAdmin),
         ],
-        child: MaterialApp(home: page),
+        child: MaterialApp(
+          home: page is ScheduleListPage ? Scaffold(body: page) : page,
+        ),
       ),
     );
     await tester.pumpAndSettle();
