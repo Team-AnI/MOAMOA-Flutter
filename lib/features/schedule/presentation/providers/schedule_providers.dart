@@ -69,7 +69,7 @@ final scheduleAdminProvider = Provider.autoDispose.family<bool, int>((
 ) {
   final role = ref.watch(groupMyRoleProvider(meetingId));
   final isSettled = !role.isLoading && !role.hasError;
-  return isSettled && (role.value?.canCreateSchedules ?? false);
+  return isSettled && role.requireValue.canCreateSchedules;
 });
 
 final scheduleListProvider =
