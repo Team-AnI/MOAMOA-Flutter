@@ -10,7 +10,7 @@ int _id(GoRouterState state, String name) =>
     int.parse(state.pathParameters[name]!);
 
 /// 앱의 모임 쉘 안에는 목록을, 루트 화면에는 상세·입력을 표시합니다.
-List<RouteBase> scheduleShellRoutes({
+List<GoRoute> scheduleShellRoutes({
   required GlobalKey<NavigatorState> rootNavigatorKey,
 }) => [
   GoRoute(

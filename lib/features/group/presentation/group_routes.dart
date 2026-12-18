@@ -52,6 +52,6 @@ final List<RouteBase> groupRoutes = [
 ];
 
 /// 앱 라우터의 공통 모임 쉘 안에 표시할 경로입니다.
-final List<RouteBase> groupShellRoutes = [
+final List<GoRoute> groupShellRoutes = [
   GoRoute(path: '/groups/home', builder: (_, _) => const GroupHomePage()),
 ];

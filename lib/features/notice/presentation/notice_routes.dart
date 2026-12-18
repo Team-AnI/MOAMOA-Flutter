@@ -14,7 +14,7 @@ import 'pages/notice_write_page.dart';
 /// - /meetings/:meetingId/notices/new                공지 작성 (관리자만)
 /// - /meetings/:meetingId/notices/:noticeId          공지 상세
 /// - /meetings/:meetingId/notices/:noticeId/edit     공지 수정 (관리자만)
-List<RouteBase> noticeShellRoutes({
+List<GoRoute> noticeShellRoutes({
   required GlobalKey<NavigatorState> rootNavigatorKey,
 }) => [
   GoRoute(
