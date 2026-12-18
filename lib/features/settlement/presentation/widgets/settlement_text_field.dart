@@ -20,6 +20,7 @@ class SettlementTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final bool numeric;
+
   /// 총 금액처럼 포커스가 없어도 강조하는 필드입니다(정산 등록 468:1900,
   /// 등록 실패 468:2098). 입력 중인지는 TextFormField의 포커스로 구분합니다.
   final bool outlined;
@@ -39,6 +40,11 @@ class SettlementTextField extends StatelessWidget {
     borderRadius: _radius,
     gapPadding: 0,
     borderSide: BorderSide(color: MoaColors.accent, width: 2),
+  );
+  static const _focusedAccent = OutlineInputBorder(
+    borderRadius: _radius,
+    gapPadding: 0,
+    borderSide: BorderSide(color: MoaColors.accent, width: 2.5),
   );
   static const _errorBorder = OutlineInputBorder(
     borderRadius: _radius,
@@ -84,7 +90,7 @@ class SettlementTextField extends StatelessWidget {
           contentPadding: _padding,
           border: _border,
           enabledBorder: _border,
-          focusedBorder: _accent,
+          focusedBorder: outlined ? _focusedAccent : _accent,
           errorBorder: _errorBorder,
           focusedErrorBorder: _errorBorder,
           errorStyle: MoaText.caption.copyWith(color: MoaColors.danger),

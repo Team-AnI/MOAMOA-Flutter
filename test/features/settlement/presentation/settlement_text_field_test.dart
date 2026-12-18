@@ -40,6 +40,43 @@ void main() {
       expect(tester.getTopLeft(find.byType(EditableText)).dx - field.left, 20);
       expect(tester.takeException(), isNull);
     });
+    for (final outlined in [false, true]) {
+      testWidgets('강조 여부가 $outlined 이면 포커스 시 기본 상태보다 굵은 테두리를 표시한다', (
+        tester,
+      ) async {
+        final controller = TextEditingController();
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: SettlementTextField(
+                controller: controller,
+                label: '총 금액',
+                outlined: outlined,
+              ),
+            ),
+          ),
+        );
+        InputDecorator field() =>
+            tester.widget<InputDecorator>(find.byType(InputDecorator));
+        expect(field().isFocused, isFalse);
+        final normal = field().decoration.enabledBorder!;
+        expect(normal.borderSide.width, outlined ? 2 : 0);
+        await tester.tap(find.byType(TextFormField));
+        await tester.pumpAndSettle();
+        expect(field().isFocused, isTrue);
+        expect(
+          field().decoration.focusedBorder!.borderSide.width,
+          outlined ? 2.5 : 2,
+        );
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        expect(field().isFocused, isFalse);
+        expect(field().decoration.enabledBorder, same(normal));
+      });
+    }
+
     testWidgets('320px 화면에서 글자를 두 배로 키워도 라벨과 입력이 겹치지 않는다', (tester) async {
       final controller = TextEditingController(text: '120,000원');
       addTearDown(controller.dispose);
