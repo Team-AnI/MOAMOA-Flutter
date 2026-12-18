@@ -27,8 +27,14 @@ extension _MeetingRouteStateX on GoRouterState {
   int? get meetingId => int.tryParse(pathParameters['meetingId'] ?? '');
 
   MeetingTab get selectedTab => switch (fullPath) {
-    '/meetings/:meetingId/notices' => MeetingTab.notice,
-    '/meetings/:meetingId/schedules' => MeetingTab.schedule,
+    final path?
+        when path == '/meetings/:meetingId/notices' ||
+            path.startsWith('/meetings/:meetingId/notices/') =>
+      MeetingTab.notice,
+    final path?
+        when path == '/meetings/:meetingId/schedules' ||
+            path.startsWith('/meetings/:meetingId/schedules/') =>
+      MeetingTab.schedule,
     _ => MeetingTab.home,
   };
 }

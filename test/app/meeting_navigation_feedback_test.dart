@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/app/app.dart';
+import 'package:moamoa/app/meeting/meeting_header.dart';
 import 'package:moamoa/app/meeting/meeting_shell.dart';
+import 'package:moamoa/app/meeting/meeting_tab.dart';
+import 'package:moamoa/app/meeting/meeting_tabs.dart';
 import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/features/group/domain/entities/current_group.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
@@ -54,6 +57,7 @@ void main() {
     WidgetTester tester, {
     bool selected = true,
     String location = '/meetings/19/notices',
+    bool admin = false,
   }) async {
     groups = _Groups()
       ..groups = [
@@ -65,7 +69,8 @@ void main() {
       retry: (_, _) => null,
       overrides: [
         groupRepositoryProvider.overrideWithValue(groups),
-        FakeGroupMyRole().override,
+        FakeGroupMyRole(role: admin ? MemberRole.admin : MemberRole.member)
+            .override,
         noticeRepositoryProvider.overrideWithValue(FakeNoticeRepository()),
         scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository()),
       ],
@@ -82,6 +87,50 @@ void main() {
   }
 
   group(MeetingShell, () {
+    for (final feature in ['schedules', 'notices']) {
+      for (final suffix in ['1', 'new', '1/edit']) {
+        testWidgets('$feature/$suffix 주소로 직접 진입하면 뒤의 목록 탭과 헤더를 유지한다', (
+          tester,
+        ) async {
+          final router = await open(
+            tester,
+            location: '/meetings/19/$feature/$suffix',
+            admin: true,
+          );
+          final expectedTab = feature == 'schedules'
+              ? MeetingTab.schedule
+              : MeetingTab.notice;
+          final shellFinder = find.byType(MeetingShell, skipOffstage: false);
+          final shell = tester.widget<MeetingShell>(shellFinder);
+          expect(shell.selectedTab, expectedTab);
+          final tabs = tester.widget<MeetingTabs>(
+            find.byType(MeetingTabs, skipOffstage: false),
+          );
+          expect(tabs.selectedTab, expectedTab);
+          expect(
+            find.byType(MeetingHeader, skipOffstage: false),
+            feature == 'schedules' ? findsNothing : findsOneWidget,
+          );
+          expect(
+            router.routeInformationProvider.value.uri.path,
+            '/meetings/19/$feature/$suffix',
+          );
+          while (router.canPop()) {
+            router.pop();
+            await tester.pumpAndSettle();
+          }
+          expect(
+            router.routeInformationProvider.value.uri.path,
+            '/meetings/19/$feature',
+          );
+          expect(
+            tester.widget<MeetingShell>(find.byType(MeetingShell)).selectedTab,
+            expectedTab,
+          );
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
     for (final selected in [true, false]) {
       testWidgets(
         '${selected ? '다른 모임을 선택한' : '선택한 모임이 없는'} 상태에서 공지의 홈을 누르면 주소의 모임 홈을 연다',
