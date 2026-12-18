@@ -293,6 +293,26 @@ void main() {
       expect(container.read(groupProvider), previous);
     });
 
+    testWidgets('공지 뒤로가기 중 Error가 발생하면 보고하고 재시도할 수 있다', (tester) async {
+      await open(tester);
+      final pending = groups.pending[19] = Completer<CurrentGroup>();
+      await tester.binding.handlePopRoute();
+      final error = StateError('unexpected');
+      pending.completeError(error);
+      await tester.pump();
+      expect(tester.takeException(), same(error));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoticeListPage), findsOneWidget);
+      expect(find.text('모임 정보를 불러오지 못했어요. 다시 시도해주세요.'), findsOneWidget);
+      groups.pending.clear();
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(GroupHomePage), findsOneWidget);
+      expect(container.read(groupProvider).currentGroup!.group.id, 19);
+    });
+
     testWidgets('공지에서 시스템 뒤로가기를 누르면 주소의 모임 홈으로 돌아간다', (tester) async {
       final router = await open(tester);
       await tester.binding.handlePopRoute();

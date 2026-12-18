@@ -22,7 +22,18 @@ Future<void> openMeetingHome({
     return;
   }
   if (state.currentGroup?.group.id != id) {
-    final selected = await ref.read(groupProvider.notifier).selectGroup(id);
+    var selected = false;
+    try {
+      selected = await ref.read(groupProvider.notifier).selectGroup(id);
+    } on Error catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          context: ErrorDescription('모임 홈으로 이동할 모임을 선택하는 중'),
+        ),
+      );
+    }
     if (!context.mounted ||
         router.routeInformationProvider.value.uri != sourceUri) {
       return;

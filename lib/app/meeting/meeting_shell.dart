@@ -19,9 +19,9 @@ class MeetingShell extends ConsumerWidget {
   final MeetingTab selectedTab;
   final int? meetingId;
 
-  void _onPop(BuildContext context, WidgetRef ref, bool didPop) {
+  Future<void> _onPop(BuildContext context, WidgetRef ref, bool didPop) async {
     if (!didPop && selectedTab != MeetingTab.home) {
-      openMeetingHome(context: context, ref: ref, meetingId: meetingId);
+      await openMeetingHome(context: context, ref: ref, meetingId: meetingId);
     }
   }
 
