@@ -150,6 +150,12 @@ void main() {
       expect(form.currentState!.validate(), isFalse);
       await tester.pump();
       expect(find.text('금액을 입력해 주세요.'), findsOneWidget);
+      final field = tester.widget<InputDecorator>(find.byType(InputDecorator));
+      final decoration = field.decoration;
+      expect(decoration.errorBorder?.borderSide.width, 1.5);
+      expect(decoration.errorBorder?.borderSide.color, const Color(0xFFE30000));
+      expect(decoration.errorStyle?.color, const Color(0xFFE30000));
+      expect(decoration.focusedErrorBorder, same(decoration.errorBorder));
       expect(tester.takeException(), isNull);
     });
     testWidgets('비활성 필드를 눌러도 입력을 시작하지 않는다', (tester) async {

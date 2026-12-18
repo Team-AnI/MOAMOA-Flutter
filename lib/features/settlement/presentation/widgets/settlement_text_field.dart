@@ -54,7 +54,8 @@ class SettlementTextField extends StatelessWidget {
   static const _errorBorder = OutlineInputBorder(
     borderRadius: _radius,
     gapPadding: 0,
-    borderSide: BorderSide(color: MoaColors.danger, width: 2),
+    // 정산 금액 오류 시안(468:1960, 468:2029)의 alert/text 색상입니다.
+    borderSide: BorderSide(color: MoaColors.danger, width: 1.5),
   );
   OutlineInputBorder get _border => outlined ? _accent : _plain;
   EdgeInsets get _padding =>
