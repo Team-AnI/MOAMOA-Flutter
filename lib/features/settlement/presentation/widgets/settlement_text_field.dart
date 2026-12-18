@@ -20,6 +20,8 @@ class SettlementTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final bool numeric;
+  /// 총 금액처럼 포커스가 없어도 강조하는 필드입니다(정산 등록 468:1900,
+  /// 등록 실패 468:2098). 입력 중인지는 TextFormField의 포커스로 구분합니다.
   final bool outlined;
   final String? Function(String)? validator;
   final ValueChanged<String>? onChanged;
