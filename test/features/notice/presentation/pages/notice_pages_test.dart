@@ -42,7 +42,9 @@ void main() {
           (myRole ?? FakeGroupMyRole()).override,
         ],
         retry: (_, _) => null,
-        child: MaterialApp(home: Scaffold(body: page)),
+        child: MaterialApp(
+          home: page is NoticeListPage ? Scaffold(body: page) : page,
+        ),
       ),
     );
   }
@@ -65,9 +67,9 @@ void main() {
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => Scaffold(body: page)),
-                ),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => page)),
                 child: const Text('이전 화면'),
               ),
             ),
@@ -77,6 +79,25 @@ void main() {
     );
     await tester.tap(find.text('이전 화면'));
     await tester.pumpAndSettle();
+  }
+
+  for (final page in const [
+    NoticeListPage(meetingId: 1),
+    NoticeDetailPage(meetingId: 1, noticeId: 1),
+    NoticeWritePage(meetingId: 1),
+  ]) {
+    testWidgets('${page.runtimeType} 단독 표시 시 Scaffold를 하나만 사용한다', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        FakeNoticeRepository(),
+        page,
+        myRole: FakeGroupMyRole.admin(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(Scaffold), findsOneWidget);
+    });
   }
 
   group(NoticeListPage, () {
