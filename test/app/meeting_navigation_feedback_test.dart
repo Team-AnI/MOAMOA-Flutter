@@ -87,8 +87,63 @@ void main() {
   }
 
   group(MeetingShell, () {
+    testWidgets('공지 작성 중에는 iOS 스와이프로 입력 화면을 버리지 않는다', (tester) async {
+      final router = await open(
+        tester,
+        location: '/meetings/19/notices/new',
+        admin: true,
+      );
+      await tester.enterText(find.byType(TextField).first, '작성 중인 공지');
+      await tester.pumpAndSettle();
+      final route = ModalRoute.of(tester.element(find.byType(Scaffold).last))!;
+      expect(route.popGestureEnabled, isFalse);
+      await tester.dragFrom(const Offset(1, 300), const Offset(600, 0));
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/meetings/19/notices/new',
+      );
+      expect(find.text('작성 중인 공지'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
     for (final feature in ['schedules', 'notices']) {
       for (final suffix in ['1', 'new', '1/edit']) {
+        testWidgets(
+          '$feature/$suffix 직접 진입 후 iOS 가장자리를 끌면 뒤의 탭을 유지하고 이전 화면으로 복귀한다',
+          (tester) async {
+            final location = '/meetings/19/$feature/$suffix';
+            final router = await open(tester, location: location, admin: true);
+            final route = ModalRoute.of(
+              tester.element(find.byType(Scaffold).last),
+            )!;
+            expect(route.settings, isA<MaterialPage<void>>());
+            final gesture = await tester.startGesture(const Offset(1, 300));
+            await gesture.moveBy(const Offset(40, 0));
+            await tester.pump(const Duration(milliseconds: 100));
+            await gesture.moveBy(
+              Offset(tester.view.physicalSize.width * .7, 0),
+            );
+            await tester.pump(const Duration(milliseconds: 100));
+            expect(route.popGestureInProgress, isTrue);
+            expect(
+              tester
+                  .widget<MeetingShell>(
+                    find.byType(MeetingShell, skipOffstage: false),
+                  )
+                  .selectedTab,
+              feature == 'schedules' ? MeetingTab.schedule : MeetingTab.notice,
+            );
+            await gesture.up();
+            await tester.pumpAndSettle();
+            expect(
+              router.routeInformationProvider.value.uri.path,
+              suffix == '1/edit'
+                  ? '/meetings/19/$feature/1'
+                  : '/meetings/19/$feature',
+            );
+            expect(tester.takeException(), isNull);
+          },
+          variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+        );
         testWidgets('$feature/$suffix 주소로 직접 진입하면 뒤의 목록 탭과 헤더를 유지한다', (
           tester,
         ) async {

@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'pages/schedule_create_page.dart';
@@ -20,23 +20,31 @@ List<RouteBase> scheduleShellRoutes({
       GoRoute(
         path: 'new',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, state) =>
-            ScheduleCreatePage(meetingId: _id(state, 'meetingId')),
+        pageBuilder: (_, state) => MaterialPage<void>(
+          key: state.pageKey,
+          child: ScheduleCreatePage(meetingId: _id(state, 'meetingId')),
+        ),
       ),
       GoRoute(
         path: ':scheduleId',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, state) => ScheduleDetailPage(
-          meetingId: _id(state, 'meetingId'),
-          scheduleId: _id(state, 'scheduleId'),
+        pageBuilder: (_, state) => MaterialPage<void>(
+          key: state.pageKey,
+          child: ScheduleDetailPage(
+            meetingId: _id(state, 'meetingId'),
+            scheduleId: _id(state, 'scheduleId'),
+          ),
         ),
         routes: [
           GoRoute(
             path: 'edit',
             parentNavigatorKey: rootNavigatorKey,
-            builder: (_, state) => ScheduleEditPage(
-              meetingId: _id(state, 'meetingId'),
-              scheduleId: _id(state, 'scheduleId'),
+            pageBuilder: (_, state) => MaterialPage<void>(
+              key: state.pageKey,
+              child: ScheduleEditPage(
+                meetingId: _id(state, 'meetingId'),
+                scheduleId: _id(state, 'scheduleId'),
+              ),
             ),
           ),
         ],

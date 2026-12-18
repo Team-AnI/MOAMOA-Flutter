@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,23 +27,32 @@ List<RouteBase> noticeShellRoutes({
         path: 'new',
         parentNavigatorKey: rootNavigatorKey,
         redirect: _adminOnly,
-        builder: (_, state) => NoticeWritePage(meetingId: _meetingId(state)),
+        pageBuilder: (_, state) => MaterialPage<void>(
+          key: state.pageKey,
+          child: NoticeWritePage(meetingId: _meetingId(state)),
+        ),
       ),
       GoRoute(
         path: ':noticeId',
         parentNavigatorKey: rootNavigatorKey,
-        builder: (_, state) => NoticeDetailPage(
-          meetingId: _meetingId(state),
-          noticeId: _noticeId(state),
+        pageBuilder: (_, state) => MaterialPage<void>(
+          key: state.pageKey,
+          child: NoticeDetailPage(
+            meetingId: _meetingId(state),
+            noticeId: _noticeId(state),
+          ),
         ),
         routes: [
           GoRoute(
             path: 'edit',
             parentNavigatorKey: rootNavigatorKey,
             redirect: _adminOnly,
-            builder: (_, state) => NoticeWritePage(
-              meetingId: _meetingId(state),
-              noticeId: _noticeId(state),
+            pageBuilder: (_, state) => MaterialPage<void>(
+              key: state.pageKey,
+              child: NoticeWritePage(
+                meetingId: _meetingId(state),
+                noticeId: _noticeId(state),
+              ),
             ),
           ),
         ],
