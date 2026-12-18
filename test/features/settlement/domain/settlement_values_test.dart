@@ -56,6 +56,20 @@ void main() {
       });
     }
 
+    test('알 수 없는 주기는 서버 요청 값으로 변환할 수 없다', () {
+      expect(() => DuesCycle.unknown.serverValue, throwsStateError);
+    });
+
+    test('부분 수정에서 주기 미변경과 알 수 없는 주기를 구분한다', () {
+      const unchanged = RegularDueUpdate();
+      final unsupported = RegularDueUpdate(
+        cycle: DuesCycle.fromServer('YEARLY'),
+      );
+
+      expect(unchanged.cycle?.serverValue, isNull);
+      expect(() => unsupported.cycle?.serverValue, throwsStateError);
+    });
+
     test('알 수 없거나 없는 응답은 월간으로 추정하지 않고 unknown으로 해석한다', () {
       expect(DuesCycle.fromServer('YEARLY'), DuesCycle.unknown);
       expect(DuesCycle.fromServer(null), DuesCycle.unknown);
