@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/settlement/domain/entities/dues_cycle.dart';
 import 'package:moamoa/features/settlement/domain/entities/payment_status.dart';
 import 'package:moamoa/features/settlement/domain/entities/regular_due_update.dart';
+import 'package:moamoa/features/settlement/domain/entities/settlement_payment.dart';
 import 'package:moamoa/features/settlement/domain/entities/settlement_status.dart';
 
 void main() {
@@ -73,6 +74,33 @@ void main() {
     test('알 수 없거나 없는 응답은 월간으로 추정하지 않고 unknown으로 해석한다', () {
       expect(DuesCycle.fromServer('YEARLY'), DuesCycle.unknown);
       expect(DuesCycle.fromServer(null), DuesCycle.unknown);
+    });
+  });
+
+  group(SettlementPayment, () {
+    test('내 납부 내역은 회원 정보 없이 납부 ID와 상태를 유지한다', () {
+      const mine = SettlementPayment(
+        id: 81,
+        amount: 15000,
+        status: PaymentStatus.unpaid,
+      );
+      expect(mine.memberId, isNull);
+      expect(mine.userName, isNull);
+      expect(mine.id, 81);
+      expect(mine.status, PaymentStatus.unpaid);
+    });
+
+    test('관리자 목록은 탈퇴한 사용자도 회원 ID와 서버 표시 이름을 유지한다', () {
+      const payment = SettlementPayment(
+        id: 81,
+        amount: 15000,
+        status: PaymentStatus.paid,
+        memberId: 3,
+        userName: '탈퇴한 사용자',
+      );
+      final refunded = payment.copyWith(status: PaymentStatus.refunded);
+      expect(refunded.memberId, 3);
+      expect(refunded.userName, '탈퇴한 사용자');
     });
   });
 
