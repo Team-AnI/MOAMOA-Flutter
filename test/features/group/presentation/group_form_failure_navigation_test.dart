@@ -70,6 +70,37 @@ void main() {
       expect(find.text('유효하지 않은 초대 코드입니다.'), findsOneWidget);
     });
 
+    for (final retryFails in [false, true]) {
+      testWidgets(
+        retryFails
+            ? '가입 후 목록 재조회가 실패하면 재시도 안내를 유지한다'
+            : '가입 후 목록 재조회가 성공하면 이전 오류를 해제한다',
+        (tester) async {
+          final repository = FakeGroupRepository()
+            ..loadFailure = const GroupFailure(GroupFailureReason.unavailable);
+          await _openGroups(tester, repository);
+          expect(find.text('다시 시도'), findsOneWidget);
+          await tester.tap(find.text('초대 코드로 가입'));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(TextFormField), 'CODE');
+          await tester.tap(find.text('가입하기'));
+          await tester.pumpAndSettle();
+          if (!retryFails) {
+            repository.loadFailure = null;
+            repository.groups = [makeGroup(MemberRole.member)];
+          }
+          await tester.tap(find.text('내 모임으로'));
+          await tester.pumpAndSettle();
+          expect(find.byType(GroupListPage), findsOneWidget);
+          expect(
+            find.text('다시 시도'),
+            retryFails ? findsOneWidget : findsNothing,
+          );
+          expect(_groupCard, findsOneWidget);
+        },
+      );
+    }
+
     for (final submit in [false, true]) {
       testWidgets(
         '목록 조회 실패 후 가입 화면에서 ${submit ? '가입 실패 뒤' : '제출 없이'} 복귀하면 목록 오류와 재시도를 유지한다',
