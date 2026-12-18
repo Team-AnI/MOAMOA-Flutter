@@ -11,7 +11,7 @@ import 'package:moamoa/features/group/presentation/widgets/group_list_section.da
 
 import '../fake_group_repository.dart';
 
-Future<State> _openGroups(
+Future<State<GroupListPage>> _openGroups(
   WidgetTester tester,
   FakeGroupRepository repository,
 ) async {
