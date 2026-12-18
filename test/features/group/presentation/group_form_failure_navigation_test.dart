@@ -41,6 +41,35 @@ Finder get _groupCard => find.descendant(
 
 void main() {
   group(GroupFormPage, () {
+    testWidgets('가입 오류 안내 중 다른 요청이 시작되면 중복 제출을 막고 안내를 유지한다', (tester) async {
+      final repository = FakeGroupRepository()
+        ..groups = [makeGroup(MemberRole.member)]
+        ..joinFailure = const GroupFailure(GroupFailureReason.notFound);
+      await _openGroups(tester, repository);
+      await _openForm(tester, '초대 코드로 가입');
+      await tester.enterText(find.byType(TextFormField), 'WRONG');
+      await tester.tap(find.text('가입하기'));
+      await tester.pumpAndSettle();
+      expect(find.text('유효하지 않은 초대 코드입니다.'), findsOneWidget);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(GroupFormPage)),
+        listen: false,
+      );
+      final pending = container
+          .read(groupProvider.notifier)
+          .create(name: '새 모임', description: '소개');
+      // 버튼이 비활성으로 다시 그려지기 전에 탭합니다.
+      repository.joinFailure = null;
+      await tester.tap(find.text('가입하기'));
+      await tester.pump();
+      expect(find.text('유효하지 않은 초대 코드입니다.'), findsOneWidget);
+      repository.pendingCreate.complete(makeGroup(MemberRole.admin));
+      await pending;
+      await tester.pumpAndSettle();
+      expect(find.text('유효하지 않은 초대 코드입니다.'), findsOneWidget);
+    });
+
     for (final submit in [false, true]) {
       testWidgets(
         '목록 조회 실패 후 가입 화면에서 ${submit ? '가입 실패 뒤' : '제출 없이'} 복귀하면 목록 오류와 재시도를 유지한다',
