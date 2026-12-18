@@ -29,19 +29,23 @@ class SettlementTextField extends StatelessWidget {
   final int? maxLength;
   final bool enabled;
 
-  OutlineInputBorder get _border => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
+  static const _radius = BorderRadius.all(Radius.circular(16));
+  static const _plain = OutlineInputBorder(
+    borderRadius: _radius,
     gapPadding: 0,
-    borderSide: outlined
-        ? const BorderSide(color: MoaColors.accent, width: 2)
-        : BorderSide.none,
+    borderSide: BorderSide.none,
   );
-  OutlineInputBorder get _focusedBorder => _border.copyWith(
-    borderSide: const BorderSide(color: MoaColors.accent, width: 2),
+  static const _accent = OutlineInputBorder(
+    borderRadius: _radius,
+    gapPadding: 0,
+    borderSide: BorderSide(color: MoaColors.accent, width: 2),
   );
-  OutlineInputBorder get _errorBorder => _border.copyWith(
-    borderSide: const BorderSide(color: MoaColors.danger, width: 2),
+  static const _errorBorder = OutlineInputBorder(
+    borderRadius: _radius,
+    gapPadding: 0,
+    borderSide: BorderSide(color: MoaColors.danger, width: 2),
   );
+  OutlineInputBorder get _border => outlined ? _accent : _plain;
   EdgeInsets get _padding =>
       EdgeInsets.symmetric(horizontal: outlined ? 20 : 18, vertical: 16);
   TextInputType get _keyboard =>
@@ -80,7 +84,7 @@ class SettlementTextField extends StatelessWidget {
           contentPadding: _padding,
           border: _border,
           enabledBorder: _border,
-          focusedBorder: _focusedBorder,
+          focusedBorder: _accent,
           errorBorder: _errorBorder,
           focusedErrorBorder: _errorBorder,
           errorStyle: MoaText.caption.copyWith(color: MoaColors.danger),
