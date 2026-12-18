@@ -282,6 +282,17 @@ void main() {
       }
     });
 
+    testWidgets('모임 선택 중 Error가 발생하면 이전 상태를 복구하고 호출자에게 전달한다', (tester) async {
+      await open(tester);
+      final previous = container.read(groupProvider);
+      final pending = groups.pending[19] = Completer<CurrentGroup>();
+      final selection = container.read(groupProvider.notifier).selectGroup(19);
+      final error = StateError('unexpected');
+      pending.completeError(error);
+      await expectLater(selection, throwsA(same(error)));
+      expect(container.read(groupProvider), previous);
+    });
+
     testWidgets('공지에서 시스템 뒤로가기를 누르면 주소의 모임 홈으로 돌아간다', (tester) async {
       final router = await open(tester);
       await tester.binding.handlePopRoute();
