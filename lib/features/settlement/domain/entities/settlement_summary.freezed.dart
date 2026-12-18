@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SettlementSummary {
 
- int get totalCount; int get unpaidCount; int get pendingCount; int get paidCount; int? get refundedCount; int get paidAmount;
+ int get totalCount; int get unpaidCount; int get pendingCount; int get paidCount; int get refundedCount; int get paidAmount;
 /// Create a copy of SettlementSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -46,7 +46,7 @@ abstract mixin class $SettlementSummaryCopyWith<$Res>  {
   factory $SettlementSummaryCopyWith(SettlementSummary value, $Res Function(SettlementSummary) _then) = _$SettlementSummaryCopyWithImpl;
 @useResult
 $Res call({
- int totalCount, int unpaidCount, int pendingCount, int paidCount, int? refundedCount, int paidAmount
+ int totalCount, int unpaidCount, int pendingCount, int paidCount, int refundedCount, int paidAmount
 });
 
 
@@ -63,14 +63,14 @@ class _$SettlementSummaryCopyWithImpl<$Res>
 
 /// Create a copy of SettlementSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? totalCount = null,Object? unpaidCount = null,Object? pendingCount = null,Object? paidCount = null,Object? refundedCount = freezed,Object? paidAmount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? totalCount = null,Object? unpaidCount = null,Object? pendingCount = null,Object? paidCount = null,Object? refundedCount = null,Object? paidAmount = null,}) {
   return _then(SettlementSummary(
 totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,unpaidCount: null == unpaidCount ? _self.unpaidCount : unpaidCount // ignore: cast_nullable_to_non_nullable
 as int,pendingCount: null == pendingCount ? _self.pendingCount : pendingCount // ignore: cast_nullable_to_non_nullable
 as int,paidCount: null == paidCount ? _self.paidCount : paidCount // ignore: cast_nullable_to_non_nullable
-as int,refundedCount: freezed == refundedCount ? _self.refundedCount : refundedCount // ignore: cast_nullable_to_non_nullable
-as int?,paidAmount: null == paidAmount ? _self.paidAmount : paidAmount // ignore: cast_nullable_to_non_nullable
+as int,refundedCount: null == refundedCount ? _self.refundedCount : refundedCount // ignore: cast_nullable_to_non_nullable
+as int,paidAmount: null == paidAmount ? _self.paidAmount : paidAmount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -156,7 +156,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalCount,  int unpaidCount,  int pendingCount,  int paidCount,  int? refundedCount,  int paidAmount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalCount,  int unpaidCount,  int pendingCount,  int paidCount,  int refundedCount,  int paidAmount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettlementSummary() when $default != null:
 return $default(_that.totalCount,_that.unpaidCount,_that.pendingCount,_that.paidCount,_that.refundedCount,_that.paidAmount);case _:
@@ -177,7 +177,7 @@ return $default(_that.totalCount,_that.unpaidCount,_that.pendingCount,_that.paid
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalCount,  int unpaidCount,  int pendingCount,  int paidCount,  int? refundedCount,  int paidAmount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalCount,  int unpaidCount,  int pendingCount,  int paidCount,  int refundedCount,  int paidAmount)  $default,) {final _that = this;
 switch (_that) {
 case _SettlementSummary():
 return $default(_that.totalCount,_that.unpaidCount,_that.pendingCount,_that.paidCount,_that.refundedCount,_that.paidAmount);case _:
@@ -197,7 +197,7 @@ return $default(_that.totalCount,_that.unpaidCount,_that.pendingCount,_that.paid
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalCount,  int unpaidCount,  int pendingCount,  int paidCount,  int? refundedCount,  int paidAmount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalCount,  int unpaidCount,  int pendingCount,  int paidCount,  int refundedCount,  int paidAmount)?  $default,) {final _that = this;
 switch (_that) {
 case _SettlementSummary() when $default != null:
 return $default(_that.totalCount,_that.unpaidCount,_that.pendingCount,_that.paidCount,_that.refundedCount,_that.paidAmount);case _:
@@ -212,14 +212,14 @@ return $default(_that.totalCount,_that.unpaidCount,_that.pendingCount,_that.paid
 
 
 class _SettlementSummary implements SettlementSummary {
-  const _SettlementSummary({required this.totalCount, required this.unpaidCount, required this.pendingCount, required this.paidCount, this.refundedCount, required this.paidAmount});
+  const _SettlementSummary({required this.totalCount, required this.unpaidCount, required this.pendingCount, required this.paidCount, required this.refundedCount, required this.paidAmount});
   
 
 @override final  int totalCount;
 @override final  int unpaidCount;
 @override final  int pendingCount;
 @override final  int paidCount;
-@override final  int? refundedCount;
+@override final  int refundedCount;
 @override final  int paidAmount;
 
 /// Create a copy of SettlementSummary
@@ -252,7 +252,7 @@ abstract mixin class _$SettlementSummaryCopyWith<$Res> implements $SettlementSum
   factory _$SettlementSummaryCopyWith(_SettlementSummary value, $Res Function(_SettlementSummary) _then) = __$SettlementSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- int totalCount, int unpaidCount, int pendingCount, int paidCount, int? refundedCount, int paidAmount
+ int totalCount, int unpaidCount, int pendingCount, int paidCount, int refundedCount, int paidAmount
 });
 
 
@@ -269,14 +269,14 @@ class __$SettlementSummaryCopyWithImpl<$Res>
 
 /// Create a copy of SettlementSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? totalCount = null,Object? unpaidCount = null,Object? pendingCount = null,Object? paidCount = null,Object? refundedCount = freezed,Object? paidAmount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? totalCount = null,Object? unpaidCount = null,Object? pendingCount = null,Object? paidCount = null,Object? refundedCount = null,Object? paidAmount = null,}) {
   return _then(_SettlementSummary(
 totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,unpaidCount: null == unpaidCount ? _self.unpaidCount : unpaidCount // ignore: cast_nullable_to_non_nullable
 as int,pendingCount: null == pendingCount ? _self.pendingCount : pendingCount // ignore: cast_nullable_to_non_nullable
 as int,paidCount: null == paidCount ? _self.paidCount : paidCount // ignore: cast_nullable_to_non_nullable
-as int,refundedCount: freezed == refundedCount ? _self.refundedCount : refundedCount // ignore: cast_nullable_to_non_nullable
-as int?,paidAmount: null == paidAmount ? _self.paidAmount : paidAmount // ignore: cast_nullable_to_non_nullable
+as int,refundedCount: null == refundedCount ? _self.refundedCount : refundedCount // ignore: cast_nullable_to_non_nullable
+as int,paidAmount: null == paidAmount ? _self.paidAmount : paidAmount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
