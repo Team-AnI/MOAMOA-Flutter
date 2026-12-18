@@ -21,6 +21,15 @@ void main() {
     });
     tearDown(() => container.dispose());
 
+    test('가입에 성공하면 선택한 모임과 제출 완료 상태를 한 번에 알린다', () async {
+      final changes = <(bool, int?)>[];
+      container.listen(groupProvider, (_, next) {
+        changes.add((next.isSubmitting, next.currentGroup?.group.id));
+      });
+      await container.read(groupProvider.notifier).join('CODE');
+      expect(changes, [(true, null), (false, 1)]);
+    });
+
     test('소개 없는 목록 응답이 선택된 모임 상세 소개를 지우지 않는다', () async {
       final detail = makeGroup(MemberRole.admin);
       repository.groups = [detail];

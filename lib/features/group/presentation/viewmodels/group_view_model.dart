@@ -132,12 +132,14 @@ class GroupViewModel extends Notifier<GroupState> {
       final current = await action();
       if (!ref.mounted) return null;
       state = state.copyWith(
+        isSubmitting: false,
         groups: _groupsWith(groups: state.groups, current: current),
         currentGroup: current,
       );
       return current;
-    } finally {
+    } catch (_) {
       if (ref.mounted) state = state.copyWith(isSubmitting: false);
+      rethrow;
     }
   }
 
