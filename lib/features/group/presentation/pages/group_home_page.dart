@@ -21,35 +21,32 @@ class GroupHomePage extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
       child: current == null
           ? const Text('내 모임 목록에서 모임을 선택해주세요.', style: GroupDesign.body)
-          : const Column(
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _MembersHeader(),
-                SizedBox(height: 8),
-                _MemberSummary(),
+                _MembersHeader(groupId: current.group.id),
+                const SizedBox(height: 8),
+                _MemberSummary(current: current),
               ],
             ),
     );
   }
 }
 
-class _MembersHeader extends ConsumerWidget {
-  const _MembersHeader();
+class _MembersHeader extends StatelessWidget {
+  const _MembersHeader({required this.groupId});
+
+  final int groupId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final groupId = ref.watch(
-      groupProvider.select((state) => state.currentGroup?.group.id),
-    );
+  Widget build(BuildContext context) {
     return Row(
       children: [
         const Expanded(child: Text('구성원', style: GroupDesign.heading)),
         Tooltip(
           message: '구성원 목록',
           child: TextButton(
-            onPressed: groupId == null
-                ? null
-                : () => context.push('/groups/$groupId/members'),
+            onPressed: () => context.push('/groups/$groupId/members'),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -65,14 +62,13 @@ class _MembersHeader extends ConsumerWidget {
   }
 }
 
-class _MemberSummary extends ConsumerWidget {
-  const _MemberSummary();
+class _MemberSummary extends StatelessWidget {
+  const _MemberSummary({required this.current});
+
+  final CurrentGroup current;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(
-      groupProvider.select((state) => state.currentGroup),
-    );
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -99,13 +95,11 @@ class _MemberSummary extends ConsumerWidget {
   }
 }
 
-extension _CurrentGroupSummaryX on CurrentGroup? {
-  String get memberSummaryText => this?.group.memberCountText ?? '구성원';
+extension _CurrentGroupSummaryX on CurrentGroup {
+  String get memberSummaryText => group.memberCountText ?? '구성원';
 
   TextStyle get memberSummaryStyle => GroupDesign.sub.copyWith(
     fontWeight: FontWeight.w600,
-    color: this?.canViewInviteCode ?? false
-        ? GroupDesign.blue
-        : GroupDesign.ink,
+    color: canViewInviteCode ? GroupDesign.blue : GroupDesign.ink,
   );
 }
