@@ -46,6 +46,11 @@ class SettlementTextField extends StatelessWidget {
     gapPadding: 0,
     borderSide: BorderSide(color: MoaColors.accent, width: 2.5),
   );
+  static const _disabledBorder = OutlineInputBorder(
+    borderRadius: _radius,
+    gapPadding: 0,
+    borderSide: BorderSide(color: MoaColors.textTertiary),
+  );
   static const _errorBorder = OutlineInputBorder(
     borderRadius: _radius,
     gapPadding: 0,
@@ -90,6 +95,7 @@ class SettlementTextField extends StatelessWidget {
           contentPadding: _padding,
           border: _border,
           enabledBorder: _border,
+          disabledBorder: _disabledBorder,
           focusedBorder: outlined ? _focusedAccent : _accent,
           errorBorder: _errorBorder,
           focusedErrorBorder: _errorBorder,

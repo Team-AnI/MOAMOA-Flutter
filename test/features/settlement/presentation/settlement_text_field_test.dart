@@ -163,6 +163,7 @@ void main() {
             body: SettlementTextField(
               controller: controller,
               label: '총 금액',
+              outlined: true,
               enabled: false,
               onChanged: (_) => changes++,
             ),
@@ -171,6 +172,9 @@ void main() {
       );
       await tester.tap(find.byType(TextFormField));
       await tester.pump();
+      final field = tester.widget<InputDecorator>(find.byType(InputDecorator));
+      expect(field.isFocused, isFalse);
+      expect(field.decoration.disabledBorder?.borderSide.width, 1);
       expect(tester.testTextInput.hasAnyClients, isFalse);
       expect(changes, 0);
       expect(controller.text, '1000');
