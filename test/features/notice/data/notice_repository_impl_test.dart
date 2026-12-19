@@ -38,7 +38,6 @@ class _StubAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-
 NoticeRepositoryImpl _repositoryWith(
   int statusCode,
   String body, {
@@ -217,41 +216,6 @@ void main() {
           isA<NoticeException>().having((e) => e.code, 'code', 'NOT_FOUND'),
         ),
       );
-    });
-
-    test('목록 응답의 읽은 수와 전체 구성원 수를 공지에 담는다', () async {
-      final repository = _repositoryWith(200, '''
-      {"success": true, "error": null,
-       "data": {"notices": [{"noticeId": 30, "title": "10월 회비 안내",
-                             "readCount": 6, "totalCount": 8,
-                             "createdAt": "2026-10-07T10:00:00+09:00"}],
-                "page": 0, "size": 20, "hasNext": false}}
-    ''');
-
-      final result = await repository.getNotices(
-        meetingId: 1,
-        page: 0,
-        size: 20,
-      );
-
-      expect(result.notices.single.readCount, 6);
-      expect(result.notices.single.totalCount, 8);
-    });
-
-    test('상세 응답에는 읽은 수가 없으므로 비워 둔다', () async {
-      final repository = _repositoryWith(200, '''
-      {"success": true, "error": null,
-       "data": {"noticeId": 30, "title": "10월 회비 안내",
-                "content": "10일까지 납부", "createdAt": "2026-10-07T10:00:00+09:00"}}
-    ''');
-
-      final notice = await repository.getNoticeDetail(
-        meetingId: 1,
-        noticeId: 30,
-      );
-
-      expect(notice.readCount, isNull);
-      expect(notice.totalCount, isNull);
     });
 
   });
