@@ -17,7 +17,7 @@ import 'package:moamoa/core/storage/token_storage_impl.dart';
 class _FakeServer implements HttpClientAdapter {
   String validAccessToken = 'access';
 
-  /// 유효하지 않은 토큰에 돌려줄 상태 코드 (명세 401, 멘토 리뷰 기준 403)
+  /// 유효하지 않은 토큰에 돌려줄 상태 코드 (기본 401)
   int invalidTokenStatus = 401;
   int refreshStatus = 200;
   int refreshCount = 0;
@@ -193,7 +193,7 @@ void main() {
       expect(server.refreshCount, 0);
     });
 
-    test('401·403 이 아닌 오류(500)는 재발급하지 않는다', () async {
+    test('401 이 아닌 오류(403·500)는 재발급하지 않는다', () async {
       server.fixedStatus = 500;
 
       await expectLater(
@@ -204,32 +204,26 @@ void main() {
       expect(server.refreshCount, 0);
     });
 
-    test('유효하지 않은 토큰이 403 이면 토큰을 재발급해 원래 요청을 다시 보내 성공한다', () async {
+    test('403 은 재발급 없이 그대로 전달한다', () async {
       server
         ..validAccessToken = 'expired-on-server'
         ..invalidTokenStatus = 403;
 
-      final response = await dio.get<dynamic>('/v1/me');
-
-      expect(response.statusCode, 200);
-      expect(server.refreshCount, 1);
-    });
-
-    test('유효하지 않은 토큰이 403 이고 재발급도 401 이면 다시 로그인해야 한다고 알린다', () async {
-      server
-        ..validAccessToken = 'expired-on-server'
-        ..invalidTokenStatus = 403
-        ..refreshStatus = 401;
-
       await expectLater(
         dio.get<dynamic>('/v1/me'),
-        throwsA(isA<DioException>()),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.response?.statusCode,
+            'statusCode',
+            403,
+          ),
+        ),
       );
 
-      expect(expiredCount, 1);
+      expect(server.refreshCount, 0);
     });
 
-    test('권한이 없어 403 이면 재발급 뒤 다시 보내도 403 오류를 그대로 넘긴다', () async {
+    test('권한이 없어 403 이면 재발급 없이 그대로 넘긴다', () async {
       server.fixedStatus = 403;
 
       await expectLater(
@@ -243,6 +237,7 @@ void main() {
         ),
       );
 
+      expect(server.refreshCount, 0);
       expect(expiredCount, 0);
     });
 
