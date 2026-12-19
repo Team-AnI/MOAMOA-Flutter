@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/errors/api_field_error.dart';
-import 'package:moamoa/core/errors/app_failure.dart';
+import 'package:moamoa/core/domain/api_field_error.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 
 void main() {
   const commonMessage = '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';

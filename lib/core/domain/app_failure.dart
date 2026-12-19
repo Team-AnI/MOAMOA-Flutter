@@ -6,7 +6,8 @@ part 'app_failure.freezed.dart';
 
 /// 서버 요청이 실패한 이유 (통신규약 3·5장)
 ///
-/// data 계층(Repository 구현체)이 `DioException` 을 `toAppFailure()` 로 바꿔 던집니다.
+/// 도메인에서 쓰는 실패 타입이라 Dio 를 모릅니다. data 계층(Repository 구현체)이
+/// `core/network` 의 `toAppFailure()` 로 `DioException` 을 바꿔 던집니다.
 /// 통신규약의 error.code 는 기능과 상관없이 고정이라, 기능별 예외 없이 이 타입 하나를 씁니다.
 /// 화면·ViewModel 은 종류(예: [NotFoundFailure])로 분기하고, 보여줄 문구는 `userMessage` 를 씁니다.
 @freezed

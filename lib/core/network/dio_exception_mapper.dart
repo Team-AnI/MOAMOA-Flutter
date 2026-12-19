@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 
+import '../domain/api_field_error.dart';
+import '../domain/app_failure.dart';
 import 'api_error_code.dart';
-import 'api_field_error.dart';
-import 'app_failure.dart';
 
 /// Dio 오류를 [AppFailure] 로 바꿉니다.
 ///

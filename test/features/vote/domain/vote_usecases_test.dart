@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/errors/app_failure.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/features/vote/domain/entities/vote.dart';
 import 'package:moamoa/features/vote/domain/entities/vote_candidate.dart';
 import 'package:moamoa/features/vote/domain/entities/vote_member_response.dart';

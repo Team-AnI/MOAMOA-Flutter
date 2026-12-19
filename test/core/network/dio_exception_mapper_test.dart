@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/errors/api_field_error.dart';
-import 'package:moamoa/core/errors/app_failure.dart';
-import 'package:moamoa/core/errors/dio_exception_mapper.dart';
+import 'package:moamoa/core/domain/api_field_error.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
+import 'package:moamoa/core/network/dio_exception_mapper.dart';
 
 void main() {
   final options = RequestOptions(path: '/v1/meetings/1/notices/30');

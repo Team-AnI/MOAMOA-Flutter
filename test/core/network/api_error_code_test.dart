@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/errors/api_error_code.dart';
+import 'package:moamoa/core/network/api_error_code.dart';
 
 void main() {
   group('ApiErrorCode.fromServer', () {
