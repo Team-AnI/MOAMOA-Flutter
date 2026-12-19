@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:moamoa/core/network/api_response_x.dart';
 
+import '../../../../core/network/api_response_x.dart';
 import '../models/create_notice_request.dart';
 import '../models/delete_notice_request.dart';
 import '../models/fetch_notice_detail_request.dart';
