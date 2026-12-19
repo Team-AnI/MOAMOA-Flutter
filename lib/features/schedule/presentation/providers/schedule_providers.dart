@@ -55,11 +55,6 @@ final deleteScheduleProvider = Provider<DeleteSchedule>(
   ),
 );
 
-/// 현재 사용자가 이 모임의 관리자인지 알려줍니다.
-/// 권한 정보가 연동되기 전에는 관리자가 아닌 것으로 보고 일정 만들기 버튼을 숨깁니다.
-/// TODO(#29): 모임 상세 응답의 myRole 로 교체합니다.
-final scheduleAdminProvider = Provider<bool>((ref) => false);
-
 final scheduleListProvider =
     AsyncNotifierProvider.family<
       ScheduleListViewModel,
