@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_response_x.dart';
 import '../models/create_vote_request.dart';
 import '../models/fetch_vote_request.dart';
+import '../models/submit_my_vote_request.dart';
 import '../models/vote_model.dart';
 import 'vote_remote_data_source.dart';
 
@@ -34,5 +35,13 @@ class VoteRemoteDataSourceImpl implements VoteRemoteDataSource {
     final data = response.data;
     if (data == null) throw response.badResponse();
     return VoteModel.fromJson(data);
+  }
+
+  @override
+  Future<void> submitMyVote(SubmitMyVoteRequest request) async {
+    await _dio.put<Map<String, dynamic>>(
+      '/v1/meetings/${request.meetingId}/schedules/${request.scheduleId}/votes/me',
+      data: request.toJson(),
+    );
   }
 }

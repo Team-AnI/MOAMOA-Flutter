@@ -6,6 +6,7 @@ import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/vote/data/datasources/vote_remote_data_source_impl.dart';
 import 'package:moamoa/features/vote/data/models/create_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/fetch_vote_request.dart';
+import 'package:moamoa/features/vote/data/models/submit_my_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/vote_candidate_model.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
@@ -161,6 +162,62 @@ void main() {
         dataSource.fetchVote(fetchRequest),
         throwsA(isA<DioException>()),
       );
+    });
+  });
+
+  group('5-3 내 투표 제출·수정', () {
+    const submitted = '''
+      {"success": true, "error": null,
+       "data": {"scheduleId": 21, "meetingTimes": ["2026-10-24T19:00:00+09:00"],
+                "submittedAt": "2026-10-20T10:00:00+09:00"}}
+    ''';
+
+    test('내 투표 경로로 고른 후보 시각을 UTC 로 바꿔 PUT 한다', () async {
+      respond(200, submitted);
+
+      await dataSource.submitMyVote(
+        SubmitMyVoteRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTimes: [DateTime.parse('2026-10-24T19:00:00+09:00')],
+        ),
+      );
+
+      expect(adapter.request!.method, 'PUT');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/21/votes/me');
+      expect(adapter.request!.data, {
+        'meetingTimes': ['2026-10-24T10:00:00.000Z'],
+      });
+    });
+
+    test('기기 시간대로 고른 후보 시각도 UTC 로 바꿔 보낸다', () async {
+      respond(200, submitted);
+      final meetingTime = DateTime(2026, 10, 24, 19);
+
+      await dataSource.submitMyVote(
+        SubmitMyVoteRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTimes: [meetingTime],
+        ),
+      );
+
+      final body = adapter.request!.data as Map<String, dynamic>;
+      expect(body['meetingTimes'], [meetingTime.toUtc().toIso8601String()]);
+    });
+
+    test('가능한 시간이 없으면 빈 목록을 보낸다', () async {
+      respond(200, submitted);
+
+      await dataSource.submitMyVote(
+        const SubmitMyVoteRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTimes: [],
+        ),
+      );
+
+      expect(adapter.request!.data, {'meetingTimes': <String>[]});
     });
   });
 }
