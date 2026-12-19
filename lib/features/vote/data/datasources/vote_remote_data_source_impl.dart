@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_response_x.dart';
+import '../models/confirm_schedule_request.dart';
 import '../models/create_vote_request.dart';
 import '../models/fetch_vote_request.dart';
 import '../models/fetch_vote_responses_request.dart';
@@ -57,5 +58,13 @@ class VoteRemoteDataSourceImpl implements VoteRemoteDataSource {
     final data = response.data;
     if (data == null) throw response.badResponse();
     return VoteResponsesModel.fromJson(data);
+  }
+
+  @override
+  Future<void> confirmSchedule(ConfirmScheduleRequest request) async {
+    await _dio.post<Map<String, dynamic>>(
+      '/v1/meetings/${request.meetingId}/schedules/${request.scheduleId}/confirmation',
+      data: request.toJson(),
+    );
   }
 }
