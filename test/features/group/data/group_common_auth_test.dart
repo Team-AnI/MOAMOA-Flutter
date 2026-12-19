@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/core/network/auth_interceptor.dart';
 import 'package:moamoa/core/network/auth_session.dart';
 import 'package:moamoa/core/network/dio_provider.dart';
@@ -221,17 +222,19 @@ void main() {
               dioProvider.overrideWith((ref) {
                 final base = ref.watch(apiBaseUrlProvider);
                 final plain = Dio(BaseOptions(baseUrl: base))
-                  ..httpClientAdapter = server;
+                  ..httpClientAdapter = server
+                  ..interceptors.add(const ApiResponseInterceptor());
                 final dio = Dio(BaseOptions(baseUrl: base))
                   ..httpClientAdapter = server;
-                dio.interceptors.add(
+                dio.interceptors.addAll([
                   AuthInterceptor(
                     tokenStorage: ref.watch(tokenStorageProvider),
                     plainDio: plain,
                     onSessionExpired: () =>
                         ref.read(authSessionProvider.notifier).expire(),
                   ),
-                );
+                  const ApiResponseInterceptor(),
+                ]);
                 ref.onDispose(() {
                   dio.close(force: true);
                   plain.close(force: true);

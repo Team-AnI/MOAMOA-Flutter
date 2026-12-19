@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../models/group_api_failure.dart';
 import '../models/group_member_model.dart';
 import '../models/group_update_model.dart';
 import '../models/meeting_model.dart';
@@ -88,34 +87,17 @@ class GroupRemoteDataSourceImpl implements GroupRemoteDataSource {
     return data['inviteCode'] as String;
   }
 
+  /// 공통 응답의 data 는 core 인터셉터가 꺼내 주므로 그대로 돌려줍니다.
   Future<Map<String, dynamic>> _request(
     String method,
     String path, {
     Map<String, dynamic>? body,
   }) async {
-    final response = await _dio.request<Object?>(
+    final response = await _dio.request<Map<String, dynamic>>(
       path,
       data: body,
       options: Options(method: method, contentType: Headers.jsonContentType),
     );
-    return _data(response.data);
+    return response.data!;
   }
-
-  Map<String, dynamic> _data(Object? payload) {
-    if (payload is! Map<String, dynamic>) {
-      throw const FormatException('잘못된 API 응답');
-    }
-    if (payload['success'] == false) {
-      final error = payload['error'];
-      throw _failure(error is Map<String, dynamic> ? error['code'] : null);
-    }
-    if (payload['success'] != true ||
-        payload['data'] is! Map<String, dynamic>) {
-      throw const FormatException('잘못된 API 응답');
-    }
-    return payload['data'] as Map<String, dynamic>;
-  }
-
-  GroupApiFailure _failure(Object? code) =>
-      GroupApiFailure(code is String ? code : 'UNAVAILABLE');
 }
