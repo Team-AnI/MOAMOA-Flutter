@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 
@@ -140,7 +141,8 @@ class _EditButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isAdmin = ref.watch(
-      groupRoleAccessProvider(id.meetingId).select((a) => a.canCreateSchedules),
+      groupRoleAccessProvider(id.meetingId)
+          .select((a) => a.role?.canCreateSchedules ?? false),
     );
     if (!isAdmin) {
       return const SizedBox.shrink();
@@ -383,7 +385,8 @@ class _CancelButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isAdmin = ref.watch(
-      groupRoleAccessProvider(id.meetingId).select((a) => a.canCreateSchedules),
+      groupRoleAccessProvider(id.meetingId)
+          .select((a) => a.role?.canCreateSchedules ?? false),
     );
     if (!isAdmin) {
       return const SizedBox.shrink();

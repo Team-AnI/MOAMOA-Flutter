@@ -39,27 +39,23 @@ void main() {
       }
     }
 
-    test('관리자이면 공지·일정 권한이 있고 다시 시도 동작은 없다', () async {
+    test('관리자이면 역할이 관리자이고 다시 시도 동작은 없다', () async {
       final container = containerWith(() async => MemberRole.admin);
       await settleRole(container);
 
       final access = container.read(groupRoleAccessProvider(1));
 
       expect(access.role, MemberRole.admin);
-      expect(access.canWriteNotices, isTrue);
-      expect(access.canCreateSchedules, isTrue);
       expect(access.retryRole, isNull);
     });
 
-    test('일반 구성원이면 공지·일정 권한이 없고 다시 시도 동작은 없다', () async {
+    test('일반 구성원이면 역할이 일반 구성원이고 다시 시도 동작은 없다', () async {
       final container = containerWith(() async => MemberRole.member);
       await settleRole(container);
 
       final access = container.read(groupRoleAccessProvider(1));
 
       expect(access.role, MemberRole.member);
-      expect(access.canWriteNotices, isFalse);
-      expect(access.canCreateSchedules, isFalse);
       expect(access.retryRole, isNull);
     });
 
@@ -70,7 +66,6 @@ void main() {
       final access = container.read(groupRoleAccessProvider(1));
 
       expect(access.role, isNull);
-      expect(access.canCreateSchedules, isFalse);
       expect(access.retryRole, isNull);
     });
 
@@ -81,11 +76,10 @@ void main() {
       final access = container.read(groupRoleAccessProvider(1));
 
       expect(access.role, isNull);
-      expect(access.canWriteNotices, isFalse);
       expect(access.retryRole, isNotNull);
     });
 
-    test('다시 시도하면 역할을 다시 조회해 성공 시 관리자 권한이 생긴다', () async {
+    test('다시 시도하면 역할을 다시 조회해 성공 시 관리자 역할이 된다', () async {
       Object? error = roleError;
       final requested = <int>[];
       final container = containerWith(() async {
@@ -100,7 +94,7 @@ void main() {
 
       expect(requested, [1, 1]);
       final access = container.read(groupRoleAccessProvider(1));
-      expect(access.canCreateSchedules, isTrue);
+      expect(access.role, MemberRole.admin);
       expect(access.retryRole, isNull);
     });
 
@@ -147,7 +141,7 @@ void main() {
         expect(access.retryRole, isNotNull);
       });
 
-      test('재조회 결과가 일반 구성원이면 권한이 없다', () async {
+      test('재조회 결과가 일반 구성원이면 역할이 일반 구성원이 된다', () async {
         var role = MemberRole.admin;
         final container = containerWith(() async => role);
         await settleRole(container);
@@ -157,7 +151,7 @@ void main() {
         await settleRole(container);
 
         final access = container.read(groupRoleAccessProvider(1));
-        expect(access.canCreateSchedules, isFalse);
+        expect(access.role, MemberRole.member);
         expect(access.retryRole, isNull);
       });
     });

@@ -5,6 +5,7 @@ import 'package:moamoa/core/utils/moa_dialogs.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_error_widget.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 
 import '../../domain/entities/notice.dart';
@@ -79,7 +80,7 @@ class NoticeDetailPage extends ConsumerWidget {
     if (notice.hasValue) ref.watch(noticeReadProvider(_request));
     final isDeleting = ref.watch(noticeDeleteProvider(_request)).isDeleting;
     final access = ref.watch(groupRoleAccessProvider(meetingId));
-    final canWrite = access.canWriteNotices;
+    final canWrite = access.role?.canWriteNotices ?? false;
 
     // 삭제 요청 중에는 화면을 닫지 않습니다. 닫으면 삭제 결과 안내와 목록 새로고침이 빠집니다.
     return PopScope(
