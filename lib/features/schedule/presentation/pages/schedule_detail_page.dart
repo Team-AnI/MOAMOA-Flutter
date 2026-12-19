@@ -142,7 +142,7 @@ class _EditButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isAdmin = ref.watch(
       groupRoleAccessProvider(id.meetingId)
-          .select((a) => a.role?.canCreateSchedules ?? false),
+          .select((a) => a.role?.canManageSchedules ?? false),
     );
     if (!isAdmin) {
       return const SizedBox.shrink();
@@ -386,7 +386,7 @@ class _CancelButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isAdmin = ref.watch(
       groupRoleAccessProvider(id.meetingId)
-          .select((a) => a.role?.canCreateSchedules ?? false),
+          .select((a) => a.role?.canManageSchedules ?? false),
     );
     if (!isAdmin) {
       return const SizedBox.shrink();

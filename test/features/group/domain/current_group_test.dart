@@ -72,6 +72,7 @@ void main() {
       expect(role.canManageGroup, isFalse);
       expect(role.canWriteNotices, isFalse);
       expect(role.canCreateSchedules, isFalse);
+      expect(role.canManageSchedules, isFalse);
       expect(role.canConfirmSchedules, isFalse);
       expect(role.canViewInviteCode, isFalse);
     }
@@ -80,9 +81,11 @@ void main() {
   test('역할이 관리자이면 공지·일정 관리 권한을 허용하고 구성원이면 거부한다', () {
     expect(MemberRole.admin.canWriteNotices, isTrue);
     expect(MemberRole.admin.canCreateSchedules, isTrue);
+    expect(MemberRole.admin.canManageSchedules, isTrue);
     expect(MemberRole.admin.canConfirmSchedules, isTrue);
     expect(MemberRole.member.canWriteNotices, isFalse);
     expect(MemberRole.member.canCreateSchedules, isFalse);
+    expect(MemberRole.member.canManageSchedules, isFalse);
     expect(MemberRole.member.canConfirmSchedules, isFalse);
   });
 
