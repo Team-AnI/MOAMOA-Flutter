@@ -60,7 +60,7 @@ API, Local Storage 등 외부 데이터 접근을 담당합니다.
 DataSource 규칙:
 
 - 공통 응답 `{ success, data, error, timestamp }` 의 `data` 는 공통 Dio(`dioProvider`)의 `ApiResponseInterceptor` 가 꺼내 줍니다. DataSource 는 `response.data` 를 바로 쓰고, 데이터소스마다 `_data` 를 따로 만들지 않습니다.
-- `success` 가 `true` 가 아니거나 `data` 가 객체가 아닌 성공 응답은 인터셉터가 badResponse `DioException` 으로 바꿉니다. 실패 응답(4xx·5xx)의 본문은 그대로라 Repository 가 `error` 를 읽을 수 있습니다.
+- 인터셉터는 공통 응답인지(`success == true`)만 보고 `data` 는 있는 그대로 넘깁니다. 공통 응답이 아니면 badResponse `DioException` 으로 바꿉니다. 실패 응답(4xx·5xx)의 본문은 그대로라 Repository 가 `error` 를 읽을 수 있습니다.
 - `data` 안의 값이 기대와 다르면(예: id 가 정수가 아님) `response.badResponse()`(`core/network/api_response_x.dart`)를 던집니다. DataSource 는 예외를 잡지 않고, Repository 가 도메인 예외로 바꿉니다.
 - 테스트에서 Dio 를 직접 만들면 `ApiResponseInterceptor` 를 붙여 실제와 같은 응답을 받게 합니다.
 

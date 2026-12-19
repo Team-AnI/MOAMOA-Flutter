@@ -51,16 +51,27 @@ void main() {
       expect(response.data, {'noticeId': 3});
     });
 
+    for (final (name, data) in [('null 이어도', null), ('목록이어도', <Object>[])]) {
+      test('success 가 true 이면 data 가 $name 그대로 넘긴다', () async {
+        final dio = dioWith(
+          statusCode: 200,
+          body: {'success': true, 'data': data},
+        );
+
+        final response = await dio.get<Object?>('/v1/notices/30');
+
+        expect(response.data, data);
+      });
+    }
+
     for (final (name, body) in [
-      ('data 가 없으면', <String, dynamic>{'success': true}),
-      ('data 가 목록이면', <String, dynamic>{'success': true, 'data': <Object>[]}),
-      ('data 가 문자열이면', <String, dynamic>{'success': true, 'data': 'ok'}),
       (
         'success 가 true 가 아니면',
         <String, dynamic>{
           'data': {'noticeId': 3},
         },
       ),
+      ('success 가 false 이면', <String, dynamic>{'success': false}),
       ('본문이 객체가 아니면', <Object>[]),
     ]) {
       test('$name 원래 본문을 담은 badResponse DioException 으로 거절한다', () async {
