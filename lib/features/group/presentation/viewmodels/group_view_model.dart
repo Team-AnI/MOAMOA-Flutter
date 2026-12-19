@@ -89,6 +89,9 @@ class GroupViewModel extends Notifier<GroupState> {
         );
       }
       return false;
+    } on Error {
+      if (ref.mounted) state = previous;
+      rethrow;
     }
   }
 

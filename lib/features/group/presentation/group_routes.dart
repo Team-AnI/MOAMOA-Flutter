@@ -49,8 +49,9 @@ final List<RouteBase> groupRoutes = [
     path: '/groups/join',
     builder: (context, state) => const GroupFormPage(isJoining: true),
   ),
-  GoRoute(
-    path: '/groups/home',
-    builder: (context, state) => const GroupHomePage(),
-  ),
+];
+
+/// 앱 라우터의 공통 모임 쉘 안에 표시할 경로입니다.
+final List<GoRoute> groupShellRoutes = [
+  GoRoute(path: '/groups/home', builder: (_, _) => const GroupHomePage()),
 ];

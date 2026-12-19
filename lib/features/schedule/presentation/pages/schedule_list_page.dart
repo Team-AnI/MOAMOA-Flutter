@@ -24,7 +24,9 @@ ScheduleListRequest _monthRequest(int meetingId, DateTime month) =>
       endDate: DateTime(month.year, month.month + 1, 0),
     );
 
-/// 일정 탭 화면. 위에서부터 다음 순서로 구성됩니다.
+/// 모임 쉘의 유한한 콘텐츠 영역에 놓는 일정 탭 화면입니다.
+/// 자체 Scaffold·SafeArea·하단 탭 없이 부모의 공통 탐색 UI를 사용합니다.
+/// 위에서부터 다음 순서로 구성됩니다.
 ///
 /// 1. 헤더: 제목 "일정"과 일정 만들기 `+` 버튼(관리자에게만 보임)
 /// 2. 목록 / 캘린더 전환 토글
@@ -50,30 +52,25 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
     // 목록 탭으로 가서 캘린더 탭이 사라져도 보던 달/선택 날짜가 남도록 구독을 유지합니다.
     ref.listen(scheduleCalendarProvider, (_, _) {});
 
-    return Scaffold(
-      backgroundColor: MoaColors.page,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _Header(
-              showAdd: ref.watch(scheduleAdminProvider),
-              onAdd: () => context.push('${_basePath(widget.meetingId)}/new'),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: _Segmented(
-                calendar: _calendar,
-                onChanged: (value) => setState(() => _calendar = value),
-              ),
-            ),
-            Expanded(
-              child: _calendar
-                  ? _CalendarTab(meetingId: widget.meetingId)
-                  : _ListTab(meetingId: widget.meetingId),
-            ),
-          ],
+    return Column(
+      children: [
+        _Header(
+          showAdd: ref.watch(scheduleAdminProvider),
+          onAdd: () => context.push('${_basePath(widget.meetingId)}/new'),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          child: _Segmented(
+            calendar: _calendar,
+            onChanged: (value) => setState(() => _calendar = value),
+          ),
+        ),
+        Expanded(
+          child: _calendar
+              ? _CalendarTab(meetingId: widget.meetingId)
+              : _ListTab(meetingId: widget.meetingId),
+        ),
+      ],
     );
   }
 }

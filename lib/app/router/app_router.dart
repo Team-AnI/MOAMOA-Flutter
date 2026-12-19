@@ -1,33 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:moamoa/features/schedule/presentation/schedule_routes.dart';
 
 import '../../features/group/presentation/group_routes.dart';
-import '../../features/notice/presentation/notice_routes.dart';
+import 'meeting_routes.dart';
 
-/// 각 feature 의 route 목록을 모으기만 합니다.
+/// 각 feature의 경로를 모으고 홈·일정·공지의 공통 모임 쉘을 조립합니다.
 ///
 /// 새 화면의 route 는 해당 feature 의 `presentation/` 안에 정의하고
 /// (예: `features/auth/presentation/auth_routes.dart`),
-/// 여기서는 아래 [_featureRoutes] 에 한 줄만 추가합니다.
+/// 독립 화면은 [_featureRoutes], 모임 탭 콘텐츠는 공통 ShellRoute에 추가합니다.
 /// (동시 작업 시 충돌을 줄이기 위함)
-final List<RouteBase> _featureRoutes = [
+List<RouteBase> _featureRoutes({
+  required GlobalKey<NavigatorState> rootNavigatorKey,
+}) => [
   // ...authRoutes,
   ...groupRoutes,
-  ...scheduleRoutes,
-  ...noticeRoutes,
+  buildMeetingShellRoute(rootNavigatorKey: rootNavigatorKey),
   // ...settlementRoutes,
 ];
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', builder: (context, state) => const _PlaceholderPage()),
-      ..._featureRoutes,
+      ..._featureRoutes(rootNavigatorKey: rootNavigatorKey),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
 
 /// 첫 화면이 생기기 전까지 사용하는 임시 화면입니다. (첫 화면 구현 시 제거)
