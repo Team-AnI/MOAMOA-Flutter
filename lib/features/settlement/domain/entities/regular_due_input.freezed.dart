@@ -217,7 +217,7 @@ return $default(_that.title,_that.amount,_that.cycle,_that.cycleDay,_that.sendTi
 
 
 class _RegularDueInput implements RegularDueInput {
-  const _RegularDueInput({required this.title, required this.amount, required this.cycle, required this.cycleDay, required this.sendTime, required this.dueDays, required this.bankName, required this.accountNumber, required this.accountHolder, required this.postNotice, this.billCurrentPeriod = false});
+  const _RegularDueInput({required this.title, required this.amount, required this.cycle, required this.cycleDay, required this.sendTime, required this.dueDays, required this.bankName, required this.accountNumber, required this.accountHolder, required this.postNotice, this.billCurrentPeriod = false}): assert(cycle != DuesCycle.unknown, '알 수 없는 회비 주기는 요청 입력에 사용할 수 없습니다.');
   
 
 @override final  String title;

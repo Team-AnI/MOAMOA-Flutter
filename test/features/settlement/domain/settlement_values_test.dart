@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/settlement/domain/entities/dues_cycle.dart';
 import 'package:moamoa/features/settlement/domain/entities/payment_status.dart';
+import 'package:moamoa/features/settlement/domain/entities/regular_due_input.dart';
 import 'package:moamoa/features/settlement/domain/entities/regular_due_update.dart';
 import 'package:moamoa/features/settlement/domain/entities/settlement_payment.dart';
 import 'package:moamoa/features/settlement/domain/entities/settlement_status.dart';
@@ -61,16 +62,6 @@ void main() {
       expect(() => DuesCycle.unknown.serverValue, throwsStateError);
     });
 
-    test('부분 수정에서 주기 미변경과 알 수 없는 주기를 구분한다', () {
-      const unchanged = RegularDueUpdate();
-      final unsupported = RegularDueUpdate(
-        cycle: DuesCycle.fromServer('YEARLY'),
-      );
-
-      expect(unchanged.cycle?.serverValue, isNull);
-      expect(() => unsupported.cycle?.serverValue, throwsStateError);
-    });
-
     test('알 수 없거나 없는 응답은 월간으로 추정하지 않고 unknown으로 해석한다', () {
       expect(DuesCycle.fromServer('YEARLY'), DuesCycle.unknown);
       expect(DuesCycle.fromServer(null), DuesCycle.unknown);
@@ -104,7 +95,78 @@ void main() {
     });
   });
 
+  group(RegularDueInput, () {
+    for (final entry in {
+      '주간': DuesCycle.weekly,
+      '월간': DuesCycle.monthly,
+    }.entries) {
+      test('${entry.key} 주기로 생성하면 해당 주기를 유지한다', () {
+        expect(_input(cycle: entry.value).cycle, entry.value);
+      });
+    }
+
+    test('지원하지 않는 응답 주기를 요청 입력에 지정하면 생성 시 단언에 실패한다', () {
+      expect(
+        () => _input(cycle: DuesCycle.fromServer('YEARLY')),
+        throwsAssertionError,
+      );
+    });
+
+    test('복사할 때 unknown 주기를 지정하면 단언에 실패하고 원본은 유지된다', () {
+      final original = _input(cycle: DuesCycle.monthly);
+
+      expect(
+        () => original.copyWith(cycle: DuesCycle.unknown),
+        throwsAssertionError,
+      );
+      expect(original.cycle, DuesCycle.monthly);
+    });
+  });
+
   group(RegularDueUpdate, () {
+    for (final entry in {
+      '주간': DuesCycle.weekly,
+      '월간': DuesCycle.monthly,
+    }.entries) {
+      test('${entry.key} 주기로 변경하면 해당 주기를 유지한다', () {
+        expect(RegularDueUpdate(cycle: entry.value).cycle, entry.value);
+      });
+    }
+
+    test('지원하지 않는 응답 주기를 부분 수정에 지정하면 생성 시 단언에 실패한다', () {
+      expect(
+        () => RegularDueUpdate(cycle: DuesCycle.fromServer('YEARLY')),
+        throwsAssertionError,
+      );
+    });
+
+    test('복사할 때 unknown 주기를 지정하면 단언에 실패하고 원본은 유지된다', () {
+      const original = RegularDueUpdate(cycle: DuesCycle.weekly);
+
+      expect(
+        () => original.copyWith(cycle: DuesCycle.unknown),
+        throwsAssertionError,
+      );
+      expect(original.cycle, DuesCycle.weekly);
+    });
+
+    test('주기를 지정하지 않으면 미변경으로 유지하고 전송 값 변환을 생략한다', () {
+      const unchanged = RegularDueUpdate();
+
+      expect(unchanged.cycle, isNull);
+      expect(unchanged.cycle?.serverValue, isNull);
+      expect(unchanged.isEmpty, isTrue);
+    });
+
+    test('복사할 때 주기를 null로 바꾸면 미변경을 허용하고 원본은 유지된다', () {
+      const original = RegularDueUpdate(cycle: DuesCycle.weekly);
+      final unchanged = original.copyWith(cycle: null);
+
+      expect(unchanged.cycle, isNull);
+      expect(unchanged.isEmpty, isTrue);
+      expect(original.cycle, DuesCycle.weekly);
+    });
+
     test('변경할 항목과 이번 회차 반영 요청이 없으면 빈 변경으로 판단한다', () {
       expect(const RegularDueUpdate().isEmpty, isTrue);
     });
@@ -141,3 +203,16 @@ void main() {
     });
   });
 }
+
+RegularDueInput _input({required DuesCycle cycle}) => RegularDueInput(
+  title: '정기 회비',
+  amount: 10000,
+  cycle: cycle,
+  cycleDay: cycle == DuesCycle.weekly ? 'MON' : '10',
+  sendTime: '09:00',
+  dueDays: 7,
+  bankName: '국민은행',
+  accountNumber: '123456',
+  accountHolder: '김모아',
+  postNotice: false,
+);
