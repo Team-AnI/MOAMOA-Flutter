@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/vote/data/datasources/vote_remote_data_source_impl.dart';
 import 'package:moamoa/features/vote/data/models/create_vote_request.dart';
 
@@ -40,7 +41,9 @@ void main() {
   void respond(int statusCode, String body) {
     adapter = _StubAdapter(statusCode, body);
     dataSource = VoteRemoteDataSourceImpl(
-      dio: Dio()..httpClientAdapter = adapter,
+      dio: Dio()
+        ..httpClientAdapter = adapter
+        ..interceptors.add(const ApiResponseInterceptor()),
     );
   }
 
