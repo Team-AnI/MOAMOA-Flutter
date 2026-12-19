@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/notice/data/datasources/notice_remote_data_source_impl.dart';
 import 'package:moamoa/features/notice/data/repositories/notice_repository_impl.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
@@ -44,7 +45,8 @@ NoticeRepositoryImpl _repositoryWith(
   List<RequestOptions>? requests,
 }) {
   final dio = Dio()
-    ..httpClientAdapter = _StubAdapter(statusCode, body, requests);
+    ..httpClientAdapter = _StubAdapter(statusCode, body, requests)
+    ..interceptors.add(const ApiResponseInterceptor());
   return NoticeRepositoryImpl(
     noticeRemoteDataSource: NoticeRemoteDataSourceImpl(dio: dio),
   );

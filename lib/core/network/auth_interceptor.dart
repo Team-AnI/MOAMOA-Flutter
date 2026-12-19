@@ -98,13 +98,13 @@ class AuthInterceptor extends QueuedInterceptor {
   /// 재발급하는 사이 로그아웃하거나 다른 계정으로 로그인했으면 결과를 저장하거나 지우지 않습니다.
   Future<Jwt?> _refresh(Jwt previous) async {
     try {
-      // 점검 페이지처럼 JSON 이 아닌 본문이 와도 타입 오류가 나지 않게 dynamic 으로 받습니다.
+      // 공통 응답의 data 는 plainDio 의 ApiResponseInterceptor 가 꺼내 줍니다.
+      // 점검 페이지처럼 형식이 다른 본문은 DioException 으로 와서 아래에서 null 이 됩니다.
       final response = await _plainDio.post<dynamic>(
         '/v1/auth/refresh',
         data: {'refreshToken': previous.refreshToken},
       );
-      final body = response.data;
-      final data = body is Map ? body['data'] : null;
+      final data = response.data;
       if (data is! Map) return null;
       final accessToken = data['accessToken'];
       final newRefreshToken = data['refreshToken'];

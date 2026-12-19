@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/group/data/datasources/group_remote_data_source_impl.dart';
 import 'package:moamoa/features/group/data/repositories/group_repository_impl.dart';
 import 'package:moamoa/features/group/domain/entities/current_group.dart';
@@ -43,12 +44,15 @@ void main() {
     late GroupRepositoryImpl repository;
     setUp(() {
       adapter = StubAdapter();
-      dio = Dio(
-        BaseOptions(
-          baseUrl: 'https://example.test',
-          headers: {'Authorization': 'Bearer test'},
-        ),
-      )..httpClientAdapter = adapter;
+      dio =
+          Dio(
+              BaseOptions(
+                baseUrl: 'https://example.test',
+                headers: {'Authorization': 'Bearer test'},
+              ),
+            )
+            ..httpClientAdapter = adapter
+            ..interceptors.add(const ApiResponseInterceptor());
       repository = GroupRepositoryImpl(
         remoteDataSource: GroupRemoteDataSourceImpl(dio: dio),
       );

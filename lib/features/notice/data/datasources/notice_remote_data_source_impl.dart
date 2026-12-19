@@ -13,6 +13,7 @@ import 'notice_remote_data_source.dart';
 
 /// 공지 API 를 Dio 로 호출합니다.
 ///
+/// 공통 응답의 data 는 core 인터셉터가 꺼내 주므로 `response.data` 를 바로 씁니다.
 /// 실패 응답은 Dio 가 던지는 DioException 을 그대로 Repository 로 전달합니다.
 class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
   const NoticeRemoteDataSourceImpl({required Dio dio}) : _dio = dio;
@@ -25,7 +26,7 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
       '/v1/meetings/${request.meetingId}/notices',
       queryParameters: request.toJson(),
     );
-    return NoticeListModel.fromJson(response.apiData);
+    return NoticeListModel.fromJson(response.data!);
   }
 
   @override
@@ -35,7 +36,7 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
     final response = await _dio.get<Map<String, dynamic>>(
       '/v1/meetings/${request.meetingId}/notices/${request.noticeId}',
     );
-    return NoticeModel.fromJson(response.apiData);
+    return NoticeModel.fromJson(response.data!);
   }
 
   @override
@@ -44,7 +45,7 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
       '/v1/meetings/${request.meetingId}/notices',
       data: request.toJson(),
     );
-    final noticeId = response.apiData['noticeId'];
+    final noticeId = response.data!['noticeId'];
     if (noticeId is! int) throw response.badResponse();
     return noticeId;
   }

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/core/network/auth_interceptor.dart';
 import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/core/storage/token_storage.dart';
@@ -68,8 +69,12 @@ class _FakeServer implements HttpClientAdapter {
     final fixedStatus = this.fixedStatus;
     if (fixedStatus != null) return _json(fixedStatus, _error);
     final auth = options.headers['Authorization'];
-    if (auth == 'Bearer new-access') return _json(retryStatus, {'data': {}});
-    if (auth == 'Bearer $validAccessToken') return _json(200, {'data': {}});
+    if (auth == 'Bearer new-access') {
+      return _json(retryStatus, {'success': true, 'data': <String, dynamic>{}});
+    }
+    if (auth == 'Bearer $validAccessToken') {
+      return _json(200, {'success': true, 'data': <String, dynamic>{}});
+    }
     return _json(invalidTokenStatus, _error);
   }
 
@@ -144,10 +149,13 @@ void main() {
         ..interceptors.add(
           AuthInterceptor(
             tokenStorage: storage,
-            plainDio: Dio(options)..httpClientAdapter = server,
+            plainDio: Dio(options)
+              ..httpClientAdapter = server
+              ..interceptors.add(const ApiResponseInterceptor()),
             onSessionExpired: () => expiredCount++,
           ),
-        );
+        )
+        ..interceptors.add(const ApiResponseInterceptor());
     });
 
     test('저장된 액세스 토큰을 Authorization 헤더에 붙인다', () async {
@@ -258,12 +266,12 @@ void main() {
       );
     });
 
-    test('타입을 지정한 요청도 재발급 뒤 응답 본문을 그대로 받는다', () async {
+    test('타입을 지정한 요청도 재발급 뒤 공통 응답의 data 를 받는다', () async {
       server.validAccessToken = 'expired-on-server';
 
       final response = await dio.get<Map<String, dynamic>>('/v1/me');
 
-      expect(response.data, {'data': <String, dynamic>{}});
+      expect(response.data, <String, dynamic>{});
     });
 
     test('재발급하면 새 토큰을 저장한다', () async {
@@ -506,10 +514,13 @@ void main() {
           ..interceptors.add(
             AuthInterceptor(
               tokenStorage: tokenStorage,
-              plainDio: Dio(options)..httpClientAdapter = server,
+              plainDio: Dio(options)
+                ..httpClientAdapter = server
+                ..interceptors.add(const ApiResponseInterceptor()),
               onSessionExpired: () => expiredCount++,
             ),
-          );
+          )
+          ..interceptors.add(const ApiResponseInterceptor());
       }
 
       test('토큰을 읽지 못해도 멈추지 않고 토큰 없이 요청을 보낸다', () async {

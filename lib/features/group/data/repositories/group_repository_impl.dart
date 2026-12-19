@@ -5,7 +5,6 @@ import '../../domain/entities/group.dart';
 import '../../domain/entities/group_member_profile.dart';
 import '../../domain/repositories/group_repository.dart';
 import '../datasources/group_remote_data_source.dart';
-import '../models/group_api_failure.dart';
 import '../models/group_member_model.dart';
 import '../models/group_update_model.dart';
 import '../models/meeting_model.dart';
@@ -27,6 +26,11 @@ class GroupRepositoryImpl implements GroupRepository {
     try {
       return await operation();
     } on DioException catch (error) {
+      // 공통 응답 형식이 아니어서 인터셉터가 거절한 성공 응답(2xx)은 응답을 해석하지 못한 경우로 봅니다.
+      final statusCode = error.response?.statusCode;
+      if (statusCode != null && statusCode >= 200 && statusCode < 300) {
+        throw GroupFailure(parseFailureReason);
+      }
       final payload = error.response?.data;
       final details = payload is Map<String, dynamic> ? payload['error'] : null;
       final code = details is Map<String, dynamic> ? details['code'] : null;
@@ -46,8 +50,6 @@ class GroupRepositoryImpl implements GroupRepository {
       throw GroupFailure(parseFailureReason);
     } on TypeError {
       throw GroupFailure(parseFailureReason);
-    } on GroupApiFailure catch (error) {
-      throw _failure(error.code);
     }
   }
 
