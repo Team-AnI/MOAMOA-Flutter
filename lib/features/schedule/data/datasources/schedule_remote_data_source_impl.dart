@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_response_x.dart';
 import '../models/create_schedule_request.dart';
-import '../models/schedule_model.dart';
 import 'schedule_remote_data_source.dart';
 
 /// 일정 API 를 Dio 로 호출합니다.
@@ -17,13 +16,13 @@ class ScheduleRemoteDataSourceImpl implements ScheduleRemoteDataSource {
   String _schedulesPath(int meetingId) => '/v1/meetings/$meetingId/schedules';
 
   @override
-  Future<ScheduleModel> createSchedule(CreateScheduleRequest request) async {
+  Future<int> createSchedule(CreateScheduleRequest request) async {
     final response = await _dio.post<Map<String, dynamic>>(
       _schedulesPath(request.meetingId),
       data: request.toJson(),
     );
-    final data = response.data;
-    if (data == null) throw response.badResponse();
-    return ScheduleModel.fromJson(data);
+    final scheduleId = response.data?['scheduleId'];
+    if (scheduleId is! int) throw response.badResponse();
+    return scheduleId;
   }
 }

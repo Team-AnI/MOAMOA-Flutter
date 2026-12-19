@@ -48,14 +48,14 @@ void main() {
   }
 
   group('2-1 일정 생성', () {
-    test('모임 일정 경로로 POST 하고, 응답의 id·이름·시작 일시를 돌려준다', () async {
+    test('모임 일정 경로로 POST 하고, 만든 일정 id 를 돌려준다', () async {
       respond(201, '''
         {"success": true, "error": null,
          "data": {"scheduleId": 20, "title": "10월 정기 러닝",
                   "startAt": "2026-10-11T07:00:00+09:00"}}
       ''');
 
-      final created = await dataSource.createSchedule(
+      final scheduleId = await dataSource.createSchedule(
         CreateScheduleRequest(
           meetingId: 1,
           title: '10월 정기 러닝',
@@ -75,12 +75,7 @@ void main() {
         'endAt': '2026-10-11T00:00:00.000Z',
         'location': '반포 한강공원',
       });
-      expect(created.id, 20);
-      expect(created.title, '10월 정기 러닝');
-      expect(
-        created.startAt.isAtSameMomentAs(DateTime.utc(2026, 10, 10, 22)),
-        isTrue,
-      );
+      expect(scheduleId, 20);
     });
 
     test('선택 항목(설명·종료 일시·장소)이 없으면 본문에서 뺀다', () async {
@@ -129,6 +124,21 @@ void main() {
 
     test('응답에 data 가 없으면 DioException 을 던진다', () async {
       respond(201, '{"success": true, "error": null, "data": null}');
+
+      await expectLater(
+        dataSource.createSchedule(
+          CreateScheduleRequest(
+            meetingId: 1,
+            title: '정모',
+            startAt: DateTime.utc(2026, 10, 10, 22),
+          ),
+        ),
+        throwsA(isA<DioException>()),
+      );
+    });
+
+    test('응답의 scheduleId 가 정수가 아니면 DioException 을 던진다', () async {
+      respond(201, '{"success": true, "error": null, "data": {"title": "정모"}}');
 
       await expectLater(
         dataSource.createSchedule(
