@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/app/theme/app_theme.dart';
+import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/features/settlement/presentation/widgets/settlement_text_field.dart';
 
 void main() {
@@ -158,32 +159,88 @@ void main() {
       expect(decoration.focusedErrorBorder, same(decoration.errorBorder));
       expect(tester.takeException(), isNull);
     });
-    testWidgets('비활성 필드를 눌러도 입력을 시작하지 않는다', (tester) async {
-      final controller = TextEditingController(text: '1000');
-      addTearDown(controller.dispose);
-      var changes = 0;
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: SettlementTextField(
-              controller: controller,
-              label: '총 금액',
-              outlined: true,
-              enabled: false,
-              onChanged: (_) => changes++,
+    for (final outlined in [false, true]) {
+      testWidgets('강조 여부가 $outlined 이면 비활성 스타일과 입력 차단을 유지하고 활성화 후 편집된다', (
+        tester,
+      ) async {
+        final controller = TextEditingController(text: '1000');
+        addTearDown(controller.dispose);
+        var changes = 0;
+        var enabled = false;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: StatefulBuilder(
+                builder: (context, setState) => Column(
+                  children: [
+                    SettlementTextField(
+                      controller: controller,
+                      label: '총 금액',
+                      outlined: outlined,
+                      enabled: enabled,
+                      onChanged: (_) => changes++,
+                    ),
+                    TextButton(
+                      onPressed: () => setState(() => enabled = !enabled),
+                      child: Text(enabled ? '입력 비활성화' : '입력 활성화'),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.tap(find.byType(TextFormField));
-      await tester.pump();
-      final field = tester.widget<InputDecorator>(find.byType(InputDecorator));
-      expect(field.isFocused, isFalse);
-      expect(field.decoration.disabledBorder?.borderSide.width, 1);
-      expect(tester.testTextInput.hasAnyClients, isFalse);
-      expect(changes, 0);
-      expect(controller.text, '1000');
-    });
+        );
+        InputDecorator field() =>
+            tester.widget<InputDecorator>(find.byType(InputDecorator));
+        expect(field().decoration.enabled, isFalse);
+        expect(
+          field().decoration.disabledBorder!.borderSide.style,
+          outlined ? BorderStyle.solid : BorderStyle.none,
+        );
+        expect(
+          field().decoration.disabledBorder!.borderSide.width,
+          outlined ? 1 : 0,
+        );
+        if (outlined) {
+          expect(
+            field().decoration.disabledBorder!.borderSide.color,
+            MoaColors.textTertiary,
+          );
+        }
+        await tester.tap(find.byType(TextFormField));
+        await tester.pump();
+        expect(field().isFocused, isFalse);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+        expect(changes, 0);
+        expect(controller.text, '1000');
+
+        await tester.tap(find.text('입력 활성화'));
+        await tester.pumpAndSettle();
+        expect(field().decoration.enabled, isTrue);
+        expect(
+          field().decoration.enabledBorder!.borderSide.width,
+          outlined ? 2 : 0,
+        );
+        await tester.tap(find.byType(TextFormField));
+        await tester.pumpAndSettle();
+        expect(field().isFocused, isTrue);
+        expect(tester.testTextInput.hasAnyClients, isTrue);
+        await tester.enterText(find.byType(TextFormField), '2000');
+        expect(changes, 1);
+        expect(controller.text, '2000');
+
+        await tester.tap(find.text('입력 비활성화'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(TextFormField));
+        await tester.pump();
+        expect(field().decoration.enabled, isFalse);
+        expect(field().isFocused, isFalse);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+        expect(changes, 1);
+        expect(controller.text, '2000');
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

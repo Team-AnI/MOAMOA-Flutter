@@ -96,7 +96,7 @@ class SettlementTextField extends StatelessWidget {
           contentPadding: _padding,
           border: _border,
           enabledBorder: _border,
-          disabledBorder: _disabledBorder,
+          disabledBorder: outlined ? _disabledBorder : _plain,
           focusedBorder: outlined ? _focusedAccent : _accent,
           errorBorder: _errorBorder,
           focusedErrorBorder: _errorBorder,
