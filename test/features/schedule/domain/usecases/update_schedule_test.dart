@@ -34,5 +34,33 @@ void main() {
         ),
       );
     });
+
+    test('종료 일시 비우기를 요청 객체에 그대로 넘기고, 주지 않으면 false 가 된다', () async {
+      await updateSchedule(
+        const UpdateScheduleParams(
+          meetingId: 1,
+          scheduleId: 20,
+          clearEndAt: true,
+        ),
+      );
+      await updateSchedule(
+        const UpdateScheduleParams(meetingId: 1, scheduleId: 20, title: '정모'),
+      );
+
+      expect(repository.updateCalls.first.clearEndAt, isTrue);
+      expect(repository.updateCalls.last.clearEndAt, isFalse);
+    });
+
+    test('종료 일시 비우기와 종료 일시를 함께 넣으면 AssertionError 가 난다', () {
+      expect(
+        () => UpdateScheduleParams(
+          meetingId: 1,
+          scheduleId: 20,
+          endAt: DateTime(2030, 10, 20, 21),
+          clearEndAt: true,
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
   });
 }
