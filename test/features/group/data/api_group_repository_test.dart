@@ -298,6 +298,24 @@ void main() {
       );
     });
 
+    test('2xx 에 success false 와 error.code 가 오면 코드별 사유로 바꾼다', () async {
+      adapter.response = {
+        'success': false,
+        'data': null,
+        'error': {'code': 'CONFLICT', 'message': '이미 참여한 모임입니다.'},
+      };
+      await expectLater(
+        repository.getMyGroups(),
+        throwsA(
+          isA<GroupFailure>().having(
+            (error) => error.reason,
+            'reason',
+            GroupFailureReason.conflict,
+          ),
+        ),
+      );
+    });
+
     test('인증 처리를 별도로 주입하지 않고 공통 Dio의 응답을 따른다', () async {
       dio.options.headers.remove('Authorization');
       adapter.status = 401;

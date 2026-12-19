@@ -26,26 +26,24 @@ class GroupRepositoryImpl implements GroupRepository {
     try {
       return await operation();
     } on DioException catch (error) {
-      // 공통 응답 형식이 아니어서 인터셉터가 거절한 성공 응답(2xx)은 응답을 해석하지 못한 경우로 봅니다.
-      final statusCode = error.response?.statusCode;
-      if (statusCode != null && statusCode >= 200 && statusCode < 300) {
-        throw GroupFailure(parseFailureReason);
-      }
+      // 인터셉터가 거절한 2xx 도 원래 본문이 남아 있어, error.code 가 있으면 상태 코드와 상관없이 그 사유로 바꿉니다.
       final payload = error.response?.data;
       final details = payload is Map<String, dynamic> ? payload['error'] : null;
       final code = details is Map<String, dynamic> ? details['code'] : null;
-      throw _failure(
-        code is String
-            ? code
-            : switch (error.response?.statusCode) {
-                401 => 'UNAUTHORIZED',
-                403 => 'FORBIDDEN',
-                404 => 'NOT_FOUND',
-                409 => 'CONFLICT',
-                400 => 'VALIDATION_ERROR',
-                _ => 'UNAVAILABLE',
-              },
-      );
+      if (code is String) throw _failure(code);
+      final statusCode = error.response?.statusCode;
+      // code 없이 공통 응답 형식도 아닌 성공 응답(2xx)은 응답을 해석하지 못한 경우로 봅니다.
+      if (statusCode != null && statusCode >= 200 && statusCode < 300) {
+        throw GroupFailure(parseFailureReason);
+      }
+      throw _failure(switch (statusCode) {
+        401 => 'UNAUTHORIZED',
+        403 => 'FORBIDDEN',
+        404 => 'NOT_FOUND',
+        409 => 'CONFLICT',
+        400 => 'VALIDATION_ERROR',
+        _ => 'UNAVAILABLE',
+      });
     } on FormatException {
       throw GroupFailure(parseFailureReason);
     } on TypeError {
