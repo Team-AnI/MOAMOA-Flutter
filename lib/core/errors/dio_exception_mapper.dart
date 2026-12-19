@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import 'api_error_code.dart';
 import 'api_field_error.dart';
 import 'app_failure.dart';
 
@@ -22,20 +23,28 @@ extension DioExceptionMapperX on DioException {
     final message = rawMessage is String ? rawMessage : null;
     final details = errorBody is Map ? errorBody['details'] : null;
 
-    return switch (code) {
-      'VALIDATION_ERROR' || 'INPUT_ERROR' => ValidationFailure(
+    // 실패 응답에 code 가 없으면 HTTP 상태 코드로 보완합니다.
+    if (code == null) return _fromStatusCode(response.statusCode, message);
+
+    return switch (ApiErrorCode.fromServer(code)) {
+      ApiErrorCode.validation || ApiErrorCode.input => ValidationFailure(
         message: message,
         details: _fieldErrors(details),
       ),
-      'UNAUTHORIZED' => UnauthorizedFailure(message: message),
-      'FORBIDDEN' => ForbiddenFailure(message: message),
-      'NOT_FOUND' => NotFoundFailure(message: message),
-      'CONFLICT' => ConflictFailure(message: message),
-      'UNPROCESSABLE_ENTITY' => UnprocessableFailure(message: message),
-      // 실패 응답에 code 가 없으면 HTTP 상태 코드로 보완합니다.
-      null => _fromStatusCode(response.statusCode, message),
-      // 공통 문구를 쓰는 code(JSON_PARSE_ERROR 등)와 명세에 없는 code
-      _ => const UnexpectedFailure(),
+      ApiErrorCode.unauthorized => UnauthorizedFailure(message: message),
+      ApiErrorCode.forbidden => ForbiddenFailure(message: message),
+      ApiErrorCode.notFound => NotFoundFailure(message: message),
+      ApiErrorCode.conflict => ConflictFailure(message: message),
+      ApiErrorCode.unprocessableEntity => UnprocessableFailure(
+        message: message,
+      ),
+      // 통신규약 5장에서 공통 문구를 쓰는 code 와 명세에 없는 code
+      ApiErrorCode.jsonParse ||
+      ApiErrorCode.missingRequiredValue ||
+      ApiErrorCode.methodNotAllowed ||
+      ApiErrorCode.unsupportedMediaType ||
+      ApiErrorCode.internal ||
+      ApiErrorCode.unknown => const UnexpectedFailure(),
     };
   }
 
