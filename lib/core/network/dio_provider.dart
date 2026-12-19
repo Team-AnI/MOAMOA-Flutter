@@ -17,6 +17,9 @@ final dioProvider = Provider<Dio>((ref) {
     receiveTimeout: const Duration(seconds: 10),
   );
   // 인증만 뺀 Dio. 재발급·재시도 응답도 같은 공통 응답 처리를 거칩니다.
+  // AuthInterceptor 는 재시도 응답으로 요청을 끝내면서(ErrorInterceptorHandler.resolve) 뒤의 인터셉터를
+  // 다시 부르지 않습니다. 그래서 재시도 응답의 data 는 여기 plainDio 의 인터셉터에서 한 번만 꺼냅니다.
+  // 이 동작이 바뀌어 data 를 두 번 꺼내면 auth_interceptor_test 의 재시도 테스트가 실패합니다.
   final plainDio = Dio(options)
     ..interceptors.add(const ApiResponseInterceptor());
   return Dio(options)

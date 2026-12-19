@@ -70,7 +70,11 @@ class _FakeServer implements HttpClientAdapter {
     if (fixedStatus != null) return _json(fixedStatus, _error);
     final auth = options.headers['Authorization'];
     if (auth == 'Bearer new-access') {
-      return _json(retryStatus, {'success': true, 'data': <String, dynamic>{}});
+      // 빈 객체가 아닌 data 라서, 두 번 꺼내면 공통 응답이 아니라고 거절되어 드러납니다.
+      return _json(retryStatus, {
+        'success': true,
+        'data': {'retried': true},
+      });
     }
     if (auth == 'Bearer $validAccessToken') {
       return _json(200, {'success': true, 'data': <String, dynamic>{}});
@@ -266,12 +270,12 @@ void main() {
       );
     });
 
-    test('타입을 지정한 요청도 재발급 뒤 공통 응답의 data 를 받는다', () async {
+    test('재발급 뒤 다시 보낸 요청도 공통 응답의 data 를 한 번만 꺼내 받는다', () async {
       server.validAccessToken = 'expired-on-server';
 
       final response = await dio.get<Map<String, dynamic>>('/v1/me');
 
-      expect(response.data, <String, dynamic>{});
+      expect(response.data, {'retried': true});
     });
 
     test('재발급하면 새 토큰을 저장한다', () async {
