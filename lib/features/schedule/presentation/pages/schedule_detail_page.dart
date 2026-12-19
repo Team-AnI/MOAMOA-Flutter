@@ -4,6 +4,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
+import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_role_retry_button.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 
 import '../providers/schedule_providers.dart';
@@ -18,7 +21,7 @@ const _alertTint = Color(0xFFFDECEC);
 
 /// 일정 상세 화면입니다. 목록이나 캘린더에서 일정을 누르면 열립니다.
 ///
-/// 위에서부터 뒤로가기 바(관리자는 오른쪽에 수정 버튼), 제목, 일시·장소·메모 카드, 일정 취소하기 순서로 보여줍니다.
+/// 위에서부터 뒤로가기 바(관리자는 오른쪽에 수정 버튼, 역할 조회에 실패하면 다시 시도 버튼), 제목, 일시·장소·메모 카드, 일정 취소하기 순서로 보여줍니다.
 /// - [meetingId], [scheduleId]: 조회할 모임과 일정. 라우트(`…/schedules/:scheduleId`)에서 전달됩니다.
 /// - 불러오는 중에는 로딩 표시, 실패하면 안내 문구를 보여줍니다.
 /// - 관리자에게만 수정(연필) 버튼과 "일정 취소하기"가 보입니다. 구성원은 보기만 합니다.
@@ -54,7 +57,12 @@ class ScheduleDetailPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: MoaColors.page,
-      appBar: MoaAppBar(actions: [_EditButton(id: id)]),
+      appBar: MoaAppBar(
+        actions: [
+          _RoleRetryButton(meetingId: meetingId),
+          _EditButton(id: id),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -105,6 +113,25 @@ class _Body extends StatelessWidget {
   }
 }
 
+/// 상단 바 오른쪽의 권한 확인 다시 시도 버튼입니다. [meetingId] 모임에서 내 역할 조회에 실패했을 때만 보입니다.
+class _RoleRetryButton extends ConsumerWidget {
+  const _RoleRetryButton({required this.meetingId});
+
+  final int meetingId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final retryRole = ref.watch(groupRoleAccessProvider(meetingId)).retryRole;
+    if (retryRole == null) return const SizedBox.shrink();
+
+    // 수정 버튼과 같은 오른쪽 여백(16)에 맞춥니다. IconButton 이 아이콘 둘레에 12 를 두므로 4 만 더합니다.
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: GroupRoleRetryButton(onPressed: retryRole),
+    );
+  }
+}
+
 /// 상단 바 오른쪽의 수정(연필) 버튼입니다. 관리자에게만 보이고, 누르면 [id] 일정의 수정 화면으로 이동합니다.
 class _EditButton extends ConsumerWidget {
   const _EditButton({required this.id});
@@ -113,7 +140,13 @@ class _EditButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(scheduleAdminProvider)) return const SizedBox.shrink();
+    final isAdmin = ref.watch(
+      groupRoleAccessProvider(id.meetingId)
+          .select((a) => a.role?.canManageSchedules ?? false),
+    );
+    if (!isAdmin) {
+      return const SizedBox.shrink();
+    }
     final isCancelling = ref.watch(
       scheduleDeleteProvider(id)
           .select((s) => s.status == ScheduleDeleteStatus.submitting),
@@ -351,7 +384,13 @@ class _CancelButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(scheduleAdminProvider)) return const SizedBox.shrink();
+    final isAdmin = ref.watch(
+      groupRoleAccessProvider(id.meetingId)
+          .select((a) => a.role?.canManageSchedules ?? false),
+    );
+    if (!isAdmin) {
+      return const SizedBox.shrink();
+    }
     final isCancelling = ref.watch(
       scheduleDeleteProvider(id)
           .select((s) => s.status == ScheduleDeleteStatus.submitting),

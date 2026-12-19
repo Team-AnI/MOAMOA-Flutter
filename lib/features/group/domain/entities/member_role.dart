@@ -19,6 +19,7 @@ extension MemberRoleX on MemberRole {
   bool get canManageGroup => this == MemberRole.admin;
   bool get canWriteNotices => this == MemberRole.admin;
   bool get canCreateSchedules => this == MemberRole.admin;
+  bool get canManageSchedules => this == MemberRole.admin;
   bool get canConfirmSchedules => this == MemberRole.admin;
   bool get canViewInviteCode => this == MemberRole.admin;
 }

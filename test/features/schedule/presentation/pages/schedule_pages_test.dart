@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
+import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
+import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_create_page.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_detail_page.dart';
@@ -25,11 +28,15 @@ void main() {
 
   late FakeScheduleRepository repository;
 
+  /// 값이 있으면 내 역할 조회가 이 오류로 실패합니다.
+  Object? roleError;
+
   FilledButton submitButton(WidgetTester tester) =>
       tester.widget<FilledButton>(find.widgetWithText(FilledButton, '일정 만들기'));
 
   setUp(() {
     repository = FakeScheduleRepository(schedules: [run]);
+    roleError = null;
   });
 
   Future<void> pumpPage(
@@ -42,7 +49,10 @@ void main() {
         retry: (_, _) => null,
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(repository),
-          scheduleAdminProvider.overrideWithValue(isAdmin),
+          groupMyRoleProvider.overrideWith((ref, groupId) async {
+            if (roleError case final error?) throw error;
+            return isAdmin ? MemberRole.admin : MemberRole.member;
+          }),
         ],
         child: MaterialApp(home: page),
       ),
@@ -73,12 +83,36 @@ void main() {
       await pumpPage(tester, const ScheduleListPage(meetingId: 1));
       expect(find.byKey(const Key('schedule-add-button')), findsOneWidget);
 
+      // pumpWidget 은 기존 ProviderScope 를 그대로 다시 쓰고, 이때 overrideWith 로 넘긴 새 값은
+      // 반영되지 않는다. 그래서 화면을 비워 스코프를 없앤 뒤 새로 띄운다.
+      await tester.pumpWidget(const SizedBox());
       await pumpPage(
         tester,
         const ScheduleListPage(meetingId: 1),
         isAdmin: false,
       );
       expect(find.byKey(const Key('schedule-add-button')), findsNothing);
+    });
+
+    testWidgets('역할 조회에 실패하면 일정 만들기 버튼 대신 다시 시도 버튼을 보여준다', (tester) async {
+      roleError = const GroupFailure(GroupFailureReason.unavailable);
+
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      expect(find.byKey(const Key('schedule-add-button')), findsNothing);
+      expect(find.byKey(const Key('group-role-retry-button')), findsOneWidget);
+    });
+
+    testWidgets('다시 시도해 관리자로 확인되면 일정 만들기 버튼을 보여준다', (tester) async {
+      roleError = const GroupFailure(GroupFailureReason.unavailable);
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      roleError = null;
+      await tester.tap(find.byKey(const Key('group-role-retry-button')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('schedule-add-button')), findsOneWidget);
+      expect(find.byKey(const Key('group-role-retry-button')), findsNothing);
     });
 
     testWidgets('캘린더 탭에서 선택한 날짜의 일정을 보여준다', (tester) async {
