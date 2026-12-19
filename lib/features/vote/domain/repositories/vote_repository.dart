@@ -3,7 +3,7 @@ import '../entities/vote_responses.dart';
 
 /// 투표 Repository
 ///
-/// 실패하면 공통 `ApiException` 을 던집니다.
+/// 실패하면 core `AppFailure` 를 던집니다.
 abstract interface class VoteRepository {
   /// 5-1 투표 만들기. 투표로 만든 일정의 id 를 돌려줍니다.
   Future<int> createVote({

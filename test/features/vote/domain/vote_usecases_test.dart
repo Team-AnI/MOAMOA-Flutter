@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/errors/app_failure.dart';
 import 'package:moamoa/features/vote/domain/entities/vote.dart';
 import 'package:moamoa/features/vote/domain/entities/vote_candidate.dart';
 import 'package:moamoa/features/vote/domain/entities/vote_member_response.dart';
@@ -82,16 +81,13 @@ void main() {
       expect(result, vote);
     });
 
-    test('저장소에서 ApiException 이 나면 같은 예외가 발생한다', () async {
-      repository.error = const ApiException(
-        code: ApiErrorCode.notFound,
-        message: '투표를 찾을 수 없습니다.',
-      );
+    test('저장소에서 AppFailure 가 나면 같은 예외가 발생한다', () async {
+      repository.error = const AppFailure.notFound(message: '투표를 찾을 수 없습니다.');
       final getVote = GetVoteImpl(voteRepository: repository);
 
       await expectLater(
         getVote(const GetVoteParams(meetingId: 1, scheduleId: 21)),
-        throwsA(isA<ApiException>()),
+        throwsA(isA<NotFoundFailure>()),
       );
     });
   });

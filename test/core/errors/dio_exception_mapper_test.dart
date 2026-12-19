@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/errors/api_field_error.dart';
+import 'package:moamoa/core/errors/app_failure.dart';
 import 'package:moamoa/core/errors/dio_exception_mapper.dart';
 
 void main() {
@@ -19,25 +19,37 @@ void main() {
     ),
   );
 
-  group('DioExceptionMapperX', () {
-    test('실패 응답의 code 와 message 를 담는다', () {
-      final exception = failure(404, {
-        'success': false,
-        'data': null,
-        'error': {'code': 'NOT_FOUND', 'message': '공지사항을 찾을 수 없습니다.'},
-      }).toApiException();
+  /// 실제 Dio 로 [body] 를 받아 실패를 [AppFailure] 로 바꿉니다.
+  Future<AppFailure> mapRealResponse(int statusCode, String body) {
+    final dio = Dio()..httpClientAdapter = _JsonBodyAdapter(statusCode, body);
+    return dio
+        .get<Map<String, dynamic>>('/v1/meetings/1/notices')
+        .then<AppFailure>(
+          (_) => fail('요청이 성공하면 안 됩니다.'),
+          onError: (Object e) => (e as DioException).toAppFailure(),
+        );
+  }
 
-      expect(
-        exception,
-        const ApiException(
-          code: ApiErrorCode.notFound,
-          message: '공지사항을 찾을 수 없습니다.',
-        ),
-      );
-    });
+  group('DioExceptionMapperX', () {
+    const serverCodes = {
+      'UNAUTHORIZED': AppFailure.unauthorized(message: '서버 문구'),
+      'FORBIDDEN': AppFailure.forbidden(message: '서버 문구'),
+      'NOT_FOUND': AppFailure.notFound(message: '서버 문구'),
+      'CONFLICT': AppFailure.conflict(message: '서버 문구'),
+      'UNPROCESSABLE_ENTITY': AppFailure.unprocessable(message: '서버 문구'),
+    };
+    for (final MapEntry(:key, :value) in serverCodes.entries) {
+      test('서버 code 가 $key 이면 ${value.runtimeType} 로 바꾸고 서버 문구를 담는다', () {
+        final result = failure(400, {
+          'error': {'code': key, 'message': '서버 문구'},
+        }).toAppFailure();
+
+        expect(result, value);
+      });
+    }
 
     test('검증 실패의 details 를 항목별 이유로 담는다', () {
-      final exception = failure(400, {
+      final result = failure(400, {
         'success': false,
         'data': null,
         'error': {
@@ -52,154 +64,162 @@ void main() {
             },
           ],
         },
-      }).toApiException();
+      }).toAppFailure();
 
-      expect(exception.code, ApiErrorCode.validation);
-      expect(exception.details, const [
-        ApiFieldError(field: 'name', reason: '모임 이름은 필수입니다.'),
-        ApiFieldError(field: 'email', reason: '이메일 형식이 아닙니다.'),
-      ]);
+      expect(
+        result,
+        const AppFailure.validation(
+          message: '요청값 검증에 실패했습니다.',
+          details: [
+            ApiFieldError(field: 'name', reason: '모임 이름은 필수입니다.'),
+            ApiFieldError(field: 'email', reason: '이메일 형식이 아닙니다.'),
+          ],
+        ),
+      );
+    });
+
+    test('INPUT_ERROR 는 details 없는 검증 실패로 바꾼다', () {
+      final result = failure(400, {
+        'error': {'code': 'INPUT_ERROR', 'message': '날짜 형식이 올바르지 않습니다.'},
+      }).toAppFailure();
+
+      expect(result, const AppFailure.validation(message: '날짜 형식이 올바르지 않습니다.'));
     });
 
     test('details 가 없거나 형식이 다른 항목은 건너뛴다', () {
-      ApiException map(Object? details) => failure(400, {
-        'error': {
-          'code': 'VALIDATION_ERROR',
-          'message': '요청값 검증에 실패했습니다.',
-          'details': ?details,
-        },
-      }).toApiException();
+      List<ApiFieldError> map(Object? details) =>
+          (failure(400, {
+                    'error': {
+                      'code': 'VALIDATION_ERROR',
+                      'message': '요청값 검증에 실패했습니다.',
+                      'details': ?details,
+                    },
+                  }).toAppFailure()
+                  as ValidationFailure)
+              .details;
 
-      expect(map(null).details, isEmpty);
-      expect(map('name').details, isEmpty);
+      expect(map(null), isEmpty);
+      expect(map('name'), isEmpty);
       expect(
         map([
           {'field': 'name'},
           {'field': 1, 'reason': '이유'},
           {'field': 'title', 'reason': '제목은 필수입니다.'},
-        ]).details,
+        ]),
         const [ApiFieldError(field: 'title', reason: '제목은 필수입니다.')],
       );
     });
 
-    test('서버 code 가 있으면 HTTP 상태보다 code 를 따른다', () {
-      final exception = failure(400, {
-        'error': {'code': 'VALIDATION_ERROR', 'message': '제목을 입력해 주세요.'},
-      }).toApiException();
+    // 통신규약 5장: 정상 사용 중에는 나오지 않는 code 는 공통 문구
+    for (final code in [
+      'JSON_PARSE_ERROR',
+      'MISSING_REQUIRED_VALUE',
+      'METHOD_NOT_ALLOWED',
+      'UNSUPPORTED_MEDIA_TYPE',
+      'INTERNAL_ERROR',
+      'TOO_MANY_REQUESTS',
+      404,
+    ]) {
+      test('서버 code 가 $code 이면 서버 문구 없이 unexpected 로 바꾼다', () {
+        final result = failure(404, {
+          'error': {'code': code, 'message': '서버 내부 오류가 발생했습니다.'},
+        }).toAppFailure();
 
-      expect(exception.code, ApiErrorCode.validation);
+        expect(result, const AppFailure.unexpected());
+      });
+    }
+
+    test('서버 code 가 있으면 HTTP 상태보다 code 를 따른다', () {
+      final result = failure(404, {
+        'error': {'code': 'CONFLICT', 'message': '이미 참여한 모임입니다.'},
+      }).toAppFailure();
+
+      expect(result, isA<ConflictFailure>());
     });
 
     test('응답 본문이 Map<dynamic, dynamic> 이어도 code 와 message 를 담는다', () {
-      final exception = failure(404, <dynamic, dynamic>{
+      final result = failure(404, <dynamic, dynamic>{
         'error': <dynamic, dynamic>{
           'code': 'NOT_FOUND',
           'message': '공지사항을 찾을 수 없습니다.',
         },
-      }).toApiException();
+      }).toAppFailure();
 
-      expect(
-        exception,
-        const ApiException(
-          code: ApiErrorCode.notFound,
-          message: '공지사항을 찾을 수 없습니다.',
-        ),
-      );
+      expect(result, const AppFailure.notFound(message: '공지사항을 찾을 수 없습니다.'));
     });
 
-    test('응답을 받지 못하면 network 로 바꾸고 문구는 비워 둔다', () {
-      final exception = DioException(
-        requestOptions: options,
-        type: DioExceptionType.connectionError,
-      ).toApiException();
+    const statusCodes = {
+      401: AppFailure.unauthorized(),
+      403: AppFailure.forbidden(),
+      404: AppFailure.notFound(),
+      409: AppFailure.conflict(),
+      422: AppFailure.unprocessable(),
+    };
+    for (final MapEntry(:key, :value) in statusCodes.entries) {
+      test('실패 응답 형식이 아니고 HTTP 상태가 $key 이면 ${value.runtimeType} 로 바꾼다', () {
+        final result = failure(key, '<html>error</html>').toAppFailure();
 
-      expect(exception, const ApiException(code: ApiErrorCode.network));
-    });
+        expect(result, value);
+      });
+    }
 
-    test('실패 응답 형식이 아니면 HTTP 상태 코드로 정한다', () {
-      final exception = failure(403, '<html>Forbidden</html>').toApiException();
+    for (final statusCode in [400, 405, 415, 500, 502]) {
+      test('실패 응답 형식이 아니고 HTTP 상태가 $statusCode 이면 unexpected 로 바꾼다', () {
+        final result = failure(statusCode, '<html>error</html>').toAppFailure();
 
-      expect(exception, const ApiException(code: ApiErrorCode.forbidden));
-    });
+        expect(result, const AppFailure.unexpected());
+      });
+    }
 
-    test('error 에 code 가 없으면 HTTP 상태 코드로 정한다', () {
-      final exception = failure(409, {
+    test('error 에 code 가 없으면 HTTP 상태로 정하고 서버 message 는 담는다', () {
+      final result = failure(409, {
         'error': {'message': '이미 처리된 요청입니다.'},
-      }).toApiException();
+      }).toAppFailure();
 
-      expect(exception.code, ApiErrorCode.conflict);
-    });
-
-    test('error 에 code 가 없어도 서버 message 는 담는다', () {
-      final exception = failure(409, {
-        'error': {'message': '이미 처리된 요청입니다.'},
-      }).toApiException();
-
-      expect(exception.message, '이미 처리된 요청입니다.');
+      expect(result, const AppFailure.conflict(message: '이미 처리된 요청입니다.'));
     });
 
     test('message 가 문자열이 아니면 문구를 비워 둔다', () {
-      final exception = failure(404, {
+      final result = failure(404, {
         'error': {'code': 'NOT_FOUND', 'message': 404},
-      }).toApiException();
+      }).toAppFailure();
 
-      expect(exception.message, isNull);
+      expect(result, const AppFailure.notFound());
     });
 
-    // 실제 TypeError 는 아래 Dio 로 최상위 배열·문자열을 받는 테스트가 확인합니다.
-    test('TypeError 가 아닌 Error 가 원인이어도 network 가 아니라 unknown 으로 바꾼다', () {
-      final exception = DioException(
+    test('응답을 받지 못하면 unexpected 로 바꾼다', () {
+      final result = DioException(
+        requestOptions: options,
+        type: DioExceptionType.connectionError,
+      ).toAppFailure();
+
+      expect(result, const AppFailure.unexpected());
+    });
+
+    test('응답 없이 Error 가 원인이어도 unexpected 로 바꾼다', () {
+      final result = DioException(
         requestOptions: options,
         type: DioExceptionType.unknown,
         error: StateError('bad state'),
-      ).toApiException();
+      ).toAppFailure();
 
-      expect(exception, const ApiException(code: ApiErrorCode.unknown));
-    });
-
-    test('연결 실패처럼 Exception 이 원인이면 network 로 바꾼다', () {
-      final exception = DioException(
-        requestOptions: options,
-        type: DioExceptionType.unknown,
-        error: Exception('unreachable'),
-      ).toApiException();
-
-      expect(exception, const ApiException(code: ApiErrorCode.network));
+      expect(result, const AppFailure.unexpected());
     });
 
     // 실제 Dio 가 응답 본문(JSON)을 해석하다 실패하면 response 없이 FormatException 을 넘깁니다.
     for (final statusCode in [200, 500]) {
-      test(
-        'HTTP $statusCode 응답의 JSON 이 깨져 있으면 network 가 아니라 unknown 으로 바꾼다',
-        () async {
-          final dio = Dio()
-            ..httpClientAdapter = _JsonBodyAdapter(statusCode, '{broken-json');
-
-          final exception = await dio
-              .get<Map<String, dynamic>>('/v1/meetings/1/notices')
-              .then<ApiException>(
-                (_) => fail('요청이 성공하면 안 됩니다.'),
-                onError: (Object e) => (e as DioException).toApiException(),
-              );
-
-          expect(exception, const ApiException(code: ApiErrorCode.unknown));
-        },
-      );
+      test('HTTP $statusCode 응답의 JSON 이 깨져 있으면 unexpected 로 바꾼다', () async {
+        expect(
+          await mapRealResponse(statusCode, '{broken-json'),
+          const AppFailure.unexpected(),
+        );
+      });
     }
 
     // Map 으로 받기로 한 요청에 최상위 배열·문자열이 오면 Dio 가 TypeError 를 response 없이 넘깁니다.
     for (final body in ['[]', '"maintenance"']) {
-      test('HTTP 200 응답의 최상위가 $body 이면 network 가 아니라 unknown 으로 바꾼다', () async {
-        final dio = Dio()..httpClientAdapter = _JsonBodyAdapter(200, body);
-
-        final exception = await dio
-            .get<Map<String, dynamic>>('/v1/meetings/1/notices')
-            .then<ApiException>(
-              (_) => fail('요청이 성공하면 안 됩니다.'),
-              onError: (Object e) => (e as DioException).toApiException(),
-            );
-
-        expect(exception, const ApiException(code: ApiErrorCode.unknown));
+      test('HTTP 200 응답의 최상위가 $body 이면 unexpected 로 바꾼다', () async {
+        expect(await mapRealResponse(200, body), const AppFailure.unexpected());
       });
     }
   });
