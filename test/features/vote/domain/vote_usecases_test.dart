@@ -82,7 +82,7 @@ void main() {
     });
 
     test('저장소에서 AppFailure 가 나면 같은 예외가 발생한다', () async {
-      repository.error = const AppFailure.notFound(message: '투표를 찾을 수 없습니다.');
+      repository.error = const NotFoundFailure(message: '투표를 찾을 수 없습니다.');
       final getVote = GetVoteImpl(voteRepository: repository);
 
       await expectLater(

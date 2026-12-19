@@ -31,12 +31,12 @@ void main() {
   }
 
   group('DioExceptionMapperX', () {
-    const serverCodes = {
-      'UNAUTHORIZED': AppFailure.unauthorized(message: '서버 문구'),
-      'FORBIDDEN': AppFailure.forbidden(message: '서버 문구'),
-      'NOT_FOUND': AppFailure.notFound(message: '서버 문구'),
-      'CONFLICT': AppFailure.conflict(message: '서버 문구'),
-      'UNPROCESSABLE_ENTITY': AppFailure.unprocessable(message: '서버 문구'),
+    const serverCodes = <String, AppFailure>{
+      'UNAUTHORIZED': UnauthorizedFailure(message: '서버 문구'),
+      'FORBIDDEN': ForbiddenFailure(message: '서버 문구'),
+      'NOT_FOUND': NotFoundFailure(message: '서버 문구'),
+      'CONFLICT': ConflictFailure(message: '서버 문구'),
+      'UNPROCESSABLE_ENTITY': UnprocessableFailure(message: '서버 문구'),
     };
     for (final MapEntry(:key, :value) in serverCodes.entries) {
       test('서버 code 가 $key 이면 ${value.runtimeType} 로 바꾸고 서버 문구를 담는다', () {
@@ -68,7 +68,7 @@ void main() {
 
       expect(
         result,
-        const AppFailure.validation(
+        const ValidationFailure(
           message: '요청값 검증에 실패했습니다.',
           details: [
             ApiFieldError(field: 'name', reason: '모임 이름은 필수입니다.'),
@@ -83,7 +83,7 @@ void main() {
         'error': {'code': 'INPUT_ERROR', 'message': '날짜 형식이 올바르지 않습니다.'},
       }).toAppFailure();
 
-      expect(result, const AppFailure.validation(message: '날짜 형식이 올바르지 않습니다.'));
+      expect(result, const ValidationFailure(message: '날짜 형식이 올바르지 않습니다.'));
     });
 
     test('details 가 없거나 형식이 다른 항목은 건너뛴다', () {
@@ -125,7 +125,7 @@ void main() {
           'error': {'code': code, 'message': '서버 내부 오류가 발생했습니다.'},
         }).toAppFailure();
 
-        expect(result, const AppFailure.unexpected());
+        expect(result, const UnexpectedFailure());
       });
     }
 
@@ -145,15 +145,15 @@ void main() {
         },
       }).toAppFailure();
 
-      expect(result, const AppFailure.notFound(message: '공지사항을 찾을 수 없습니다.'));
+      expect(result, const NotFoundFailure(message: '공지사항을 찾을 수 없습니다.'));
     });
 
-    const statusCodes = {
-      401: AppFailure.unauthorized(),
-      403: AppFailure.forbidden(),
-      404: AppFailure.notFound(),
-      409: AppFailure.conflict(),
-      422: AppFailure.unprocessable(),
+    const statusCodes = <int, AppFailure>{
+      401: UnauthorizedFailure(),
+      403: ForbiddenFailure(),
+      404: NotFoundFailure(),
+      409: ConflictFailure(),
+      422: UnprocessableFailure(),
     };
     for (final MapEntry(:key, :value) in statusCodes.entries) {
       test('실패 응답 형식이 아니고 HTTP 상태가 $key 이면 ${value.runtimeType} 로 바꾼다', () {
@@ -167,7 +167,7 @@ void main() {
       test('실패 응답 형식이 아니고 HTTP 상태가 $statusCode 이면 unexpected 로 바꾼다', () {
         final result = failure(statusCode, '<html>error</html>').toAppFailure();
 
-        expect(result, const AppFailure.unexpected());
+        expect(result, const UnexpectedFailure());
       });
     }
 
@@ -176,7 +176,7 @@ void main() {
         'error': {'message': '이미 처리된 요청입니다.'},
       }).toAppFailure();
 
-      expect(result, const AppFailure.conflict(message: '이미 처리된 요청입니다.'));
+      expect(result, const ConflictFailure(message: '이미 처리된 요청입니다.'));
     });
 
     test('message 가 문자열이 아니면 문구를 비워 둔다', () {
@@ -184,7 +184,7 @@ void main() {
         'error': {'code': 'NOT_FOUND', 'message': 404},
       }).toAppFailure();
 
-      expect(result, const AppFailure.notFound());
+      expect(result, const NotFoundFailure());
     });
 
     test('응답을 받지 못하면 unexpected 로 바꾼다', () {
@@ -193,7 +193,7 @@ void main() {
         type: DioExceptionType.connectionError,
       ).toAppFailure();
 
-      expect(result, const AppFailure.unexpected());
+      expect(result, const UnexpectedFailure());
     });
 
     test('응답 없이 Error 가 원인이어도 unexpected 로 바꾼다', () {
@@ -203,7 +203,7 @@ void main() {
         error: StateError('bad state'),
       ).toAppFailure();
 
-      expect(result, const AppFailure.unexpected());
+      expect(result, const UnexpectedFailure());
     });
 
     // 실제 Dio 가 응답 본문(JSON)을 해석하다 실패하면 response 없이 FormatException 을 넘깁니다.
@@ -211,7 +211,7 @@ void main() {
       test('HTTP $statusCode 응답의 JSON 이 깨져 있으면 unexpected 로 바꾼다', () async {
         expect(
           await mapRealResponse(statusCode, '{broken-json'),
-          const AppFailure.unexpected(),
+          const UnexpectedFailure(),
         );
       });
     }
@@ -219,7 +219,7 @@ void main() {
     // Map 으로 받기로 한 요청에 최상위 배열·문자열이 오면 Dio 가 TypeError 를 response 없이 넘깁니다.
     for (final body in ['[]', '"maintenance"']) {
       test('HTTP 200 응답의 최상위가 $body 이면 unexpected 로 바꾼다', () async {
-        expect(await mapRealResponse(200, body), const AppFailure.unexpected());
+        expect(await mapRealResponse(200, body), const UnexpectedFailure());
       });
     }
   });

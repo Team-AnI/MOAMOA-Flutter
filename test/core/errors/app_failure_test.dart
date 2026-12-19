@@ -7,11 +7,11 @@ void main() {
 
   group('AppFailureMessageX', () {
     for (final failure in const [
-      AppFailure.unauthorized(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
-      AppFailure.forbidden(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
-      AppFailure.notFound(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
-      AppFailure.conflict(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
-      AppFailure.unprocessable(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
+      UnauthorizedFailure(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
+      ForbiddenFailure(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
+      NotFoundFailure(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
+      ConflictFailure(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
+      UnprocessableFailure(message: '이메일 또는 비밀번호가 올바르지 않습니다.'),
     ]) {
       test('${failure.runtimeType} 에 서버 문구가 있으면 그대로 보여준다', () {
         expect(failure.userMessage, '이메일 또는 비밀번호가 올바르지 않습니다.');
@@ -19,22 +19,22 @@ void main() {
     }
 
     test('서버 문구가 없으면 공통 문구를 보여준다', () {
-      expect(const AppFailure.notFound().userMessage, commonMessage);
+      expect(const NotFoundFailure().userMessage, commonMessage);
     });
 
     test('unexpected 는 공통 문구를 보여준다', () {
-      expect(const AppFailure.unexpected().userMessage, commonMessage);
+      expect(const UnexpectedFailure().userMessage, commonMessage);
     });
 
     test('검증 실패는 첫 항목의 이유를 보여주고, 항목이 없으면 서버 문구를 보여준다', () {
-      const withDetails = AppFailure.validation(
+      const withDetails = ValidationFailure(
         message: '요청값 검증에 실패했습니다.',
         details: [
           ApiFieldError(field: 'title', reason: '제목은 50자 이하여야 합니다.'),
           ApiFieldError(field: 'startAt', reason: '시작 일시는 필수입니다.'),
         ],
       );
-      const withoutDetails = AppFailure.validation(
+      const withoutDetails = ValidationFailure(
         message: '시작 일시는 현재 시각 이후여야 합니다.',
       );
 
@@ -43,14 +43,14 @@ void main() {
     });
 
     test('검증 실패 이유가 비어 있으면 건너뛰고, 모두 비어 있으면 서버 문구를 보여준다', () {
-      const withBlankFirst = AppFailure.validation(
+      const withBlankFirst = ValidationFailure(
         message: '요청값 검증에 실패했습니다.',
         details: [
           ApiFieldError(field: 'title', reason: ''),
           ApiFieldError(field: 'startAt', reason: '시작 일시는 필수입니다.'),
         ],
       );
-      const allBlank = AppFailure.validation(
+      const allBlank = ValidationFailure(
         message: '요청값 검증에 실패했습니다.',
         details: [ApiFieldError(field: 'title', reason: ' ')],
       );
@@ -60,7 +60,7 @@ void main() {
     });
 
     test('검증 실패에 이유도 서버 문구도 없으면 공통 문구를 보여준다', () {
-      expect(const AppFailure.validation().userMessage, commonMessage);
+      expect(const ValidationFailure().userMessage, commonMessage);
     });
   });
 
