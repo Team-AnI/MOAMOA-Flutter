@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:moamoa/core/constants/profile_color.dart';
 
 part 'notice_read_member_model.freezed.dart';
 part 'notice_read_member_model.g.dart';
