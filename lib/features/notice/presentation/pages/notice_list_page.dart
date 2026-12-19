@@ -5,6 +5,7 @@ import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_error_widget.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_role_retry_button.dart';
 
 import '../../domain/entities/notice.dart';
 import '../notice_error.dart';
@@ -12,7 +13,6 @@ import '../notice_format.dart';
 import '../providers/notice_providers.dart';
 import '../viewmodels/notice_list_state.dart';
 import '../widgets/notice_colors.dart';
-import '../widgets/notice_role_retry_button.dart';
 
 /// 공지 목록 화면
 class NoticeListPage extends ConsumerStatefulWidget {
@@ -137,7 +137,7 @@ class _Header extends StatelessWidget {
               ),
             ),
             if (onRetryRole != null)
-              NoticeRoleRetryButton(onPressed: onRetryRole!),
+              GroupRoleRetryButton(onPressed: onRetryRole!),
             if (onWrite != null)
               IconButton.filled(
                 onPressed: onWrite,

@@ -114,10 +114,7 @@ void main() {
 
       expect(find.byKey(const Key('schedule-edit-button')), findsNothing);
       expect(find.byKey(const Key('schedule-cancel-button')), findsNothing);
-      expect(
-        find.byKey(const Key('schedule-role-retry-button')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('group-role-retry-button')), findsOneWidget);
     });
 
     testWidgets('다시 시도해 관리자로 확인되면 수정 버튼과 일정 취소하기를 보여준다', (tester) async {
@@ -125,12 +122,12 @@ void main() {
       await pumpDetailPage(tester);
 
       roleError = null;
-      await tester.tap(find.byKey(const Key('schedule-role-retry-button')));
+      await tester.tap(find.byKey(const Key('group-role-retry-button')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('schedule-edit-button')), findsOneWidget);
       expect(find.byKey(const Key('schedule-cancel-button')), findsOneWidget);
-      expect(find.byKey(const Key('schedule-role-retry-button')), findsNothing);
+      expect(find.byKey(const Key('group-role-retry-button')), findsNothing);
     });
 
     testWidgets('일정 취소하기를 누르면 확인 팝업을 보여주고 닫기를 누르면 취소하지 않는다', (tester) async {

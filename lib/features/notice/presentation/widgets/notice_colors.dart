@@ -11,7 +11,6 @@ abstract final class NoticeColors {
 
   /// text/tertiary
   static const subText = MoaColors.textTertiary;
-  static const icon = Color(0xFF4E5968);
   static const hint = Color(0xFFB0B8C1);
 
   /// bg/fill

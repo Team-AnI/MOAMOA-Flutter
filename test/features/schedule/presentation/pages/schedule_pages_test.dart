@@ -100,10 +100,7 @@ void main() {
       await pumpPage(tester, const ScheduleListPage(meetingId: 1));
 
       expect(find.byKey(const Key('schedule-add-button')), findsNothing);
-      expect(
-        find.byKey(const Key('schedule-role-retry-button')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('group-role-retry-button')), findsOneWidget);
     });
 
     testWidgets('다시 시도해 관리자로 확인되면 일정 만들기 버튼을 보여준다', (tester) async {
@@ -111,11 +108,11 @@ void main() {
       await pumpPage(tester, const ScheduleListPage(meetingId: 1));
 
       roleError = null;
-      await tester.tap(find.byKey(const Key('schedule-role-retry-button')));
+      await tester.tap(find.byKey(const Key('group-role-retry-button')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('schedule-add-button')), findsOneWidget);
-      expect(find.byKey(const Key('schedule-role-retry-button')), findsNothing);
+      expect(find.byKey(const Key('group-role-retry-button')), findsNothing);
     });
 
     testWidgets('캘린더 탭에서 선택한 날짜의 일정을 보여준다', (tester) async {

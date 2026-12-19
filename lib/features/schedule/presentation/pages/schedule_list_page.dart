@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_role_retry_button.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
 
@@ -13,7 +14,6 @@ import '../schedule_format.dart';
 import '../widgets/schedule_calendar.dart';
 import '../widgets/schedule_card.dart';
 import '../widgets/schedule_event_tile.dart';
-import '../widgets/schedule_role_retry_button.dart';
 
 /// 일정 화면들의 라우트 기본 경로입니다. 예: `/meetings/1/schedules`
 /// (일정 만들기는 `…/new`, 상세는 `…/{일정 id}` 로 이어집니다.)
@@ -251,7 +251,7 @@ class _Header extends StatelessWidget {
         children: [
           Expanded(child: Text('일정', style: MoaText.titleXl)),
           if (onRetryRole case final onRetryRole?)
-            ScheduleRoleRetryButton(onPressed: onRetryRole),
+            GroupRoleRetryButton(onPressed: onRetryRole),
           // 관리자에게만 보입니다.
           if (showAdd)
             GestureDetector(

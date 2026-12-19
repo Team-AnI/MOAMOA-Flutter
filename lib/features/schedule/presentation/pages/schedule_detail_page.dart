@@ -6,6 +6,7 @@ import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_role_retry_button.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 
 import '../providers/schedule_providers.dart';
@@ -13,7 +14,6 @@ import '../schedule_format.dart';
 import '../schedule_id.dart';
 import '../viewmodels/schedule_delete_status.dart';
 import '../widgets/schedule_failure_snack_bar.dart';
-import '../widgets/schedule_role_retry_button.dart';
 
 // Figma 의 alert/text, alert/tint 색입니다. 공통 테마(MoaColors)에 아직 없어서 이 화면에서만 씁니다.
 const _alertText = Color(0xFFE30000);
@@ -127,7 +127,7 @@ class _RoleRetryButton extends ConsumerWidget {
     // 수정 버튼과 같은 오른쪽 여백(16)에 맞춥니다. IconButton 이 아이콘 둘레에 12 를 두므로 4 만 더합니다.
     return Padding(
       padding: const EdgeInsets.only(right: 4),
-      child: ScheduleRoleRetryButton(onPressed: retryRole),
+      child: GroupRoleRetryButton(onPressed: retryRole),
     );
   }
 }
