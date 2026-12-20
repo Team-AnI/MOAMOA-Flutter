@@ -1,4 +1,5 @@
 import '../models/create_schedule_request.dart';
+import '../models/delete_schedule_request.dart';
 import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
@@ -17,4 +18,9 @@ abstract interface class ScheduleRemoteDataSource {
 
   /// GET /v1/meetings/{meetingId}/schedules/{scheduleId}. 설명까지 담긴 일정 한 건을 돌려줍니다.
   Future<ScheduleModel> fetchSchedule(FetchScheduleRequest request);
+
+  /// DELETE /v1/meetings/{meetingId}/schedules/{scheduleId}. 일정의 출석·투표·참석 응답도 함께 지워집니다.
+  ///
+  /// 응답의 scheduleId 는 요청한 값과 같아 돌려주지 않습니다.
+  Future<void> deleteSchedule(DeleteScheduleRequest request);
 }

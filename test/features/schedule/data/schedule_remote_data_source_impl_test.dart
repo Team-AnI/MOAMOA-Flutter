@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source_impl.dart';
 import 'package:moamoa/features/schedule/data/models/create_schedule_request.dart';
+import 'package:moamoa/features/schedule/data/models/delete_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedules_request.dart';
 
@@ -247,6 +248,22 @@ void main() {
         dataSource.fetchSchedule(detailRequest),
         throwsA(isA<DioException>()),
       );
+    });
+  });
+
+  group('2-5 일정 삭제', () {
+    test('일정 경로로 DELETE 한다', () async {
+      respond(
+        200,
+        '{"success": true, "error": null, "data": {"scheduleId": 20}}',
+      );
+
+      await dataSource.deleteSchedule(
+        const DeleteScheduleRequest(meetingId: 1, scheduleId: 20),
+      );
+
+      expect(adapter.request!.method, 'DELETE');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/20');
     });
   });
 }
