@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/features/notice/domain/entities/notice_detail_request.dart';
 import 'package:moamoa/core/domain/app_failure.dart';
+import 'package:moamoa/features/notice/domain/entities/notice_detail_request.dart';
 import 'package:moamoa/features/notice/presentation/providers/notice_providers.dart';
 import 'package:moamoa/features/notice/presentation/viewmodels/notice_delete_state.dart';
 import 'package:moamoa/features/notice/presentation/viewmodels/notice_delete_status.dart';
