@@ -20,4 +20,3 @@ abstract class NoticeReadMemberModel with _$NoticeReadMemberModel {
   factory NoticeReadMemberModel.fromJson(Map<String, dynamic> json) =>
       _$NoticeReadMemberModelFromJson(json);
 }
-
