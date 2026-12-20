@@ -52,6 +52,7 @@
 - Repository 인터페이스는 `abstract interface class`. UseCase 는 `XxxParams` + 추상 `Xxx` + `XxxImpl` 을 한 파일에 둡니다.
 - Entity·Model·Request·State 는 freezed. 데이터 모델은 `data/models/*_model.dart`, 변환은 `extension XxxModelX { Xxx toEntity() }`.
 - DataSource 인자는 `XxxRequest` 로 받습니다. 경로 변수는 `@JsonKey(includeToJson: false)`, 일부만 보내는 수정은 `@JsonKey(includeIfNull: false)`.
+- 공통 응답의 `data` 는 공통 Dio 의 `ApiResponseInterceptor` 가 꺼내 줍니다. 데이터소스는 `response.data` 를 바로 쓰고 `_data` 를 따로 만들지 않습니다. `data` 안의 값이 기대와 다르면 `response.badResponse()` 를 던집니다.
 - `DioException` 은 Repository 구현체에서 도메인 예외로 바꿉니다. UseCase·ViewModel·화면은 dio 를 모릅니다. 화면에는 예외 객체가 아니라 메시지만 보여줍니다.
 - Riverpod 은 코드 생성(`@riverpod`) 없이 Inline 으로 선언합니다. `pubspec.yaml` 에 `riverpod_generator` 가 있고 Makefile `gen` 설명에 riverpod 이 적혀 있어도 쓰지 않습니다. family 키는 freezed 값 객체로 받고(record typedef 금지), ViewModel 은 키 객체를 그대로 받습니다.
 - 위젯

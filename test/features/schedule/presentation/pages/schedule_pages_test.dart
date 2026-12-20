@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
+import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
+import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_create_page.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_detail_page.dart';
@@ -25,11 +28,15 @@ void main() {
 
   late FakeScheduleRepository repository;
 
+  /// 값이 있으면 내 역할 조회가 이 오류로 실패합니다.
+  Object? roleError;
+
   FilledButton submitButton(WidgetTester tester) =>
       tester.widget<FilledButton>(find.widgetWithText(FilledButton, '일정 만들기'));
 
   setUp(() {
     repository = FakeScheduleRepository(schedules: [run]);
+    roleError = null;
   });
 
   Future<void> pumpPage(
@@ -42,7 +49,10 @@ void main() {
         retry: (_, _) => null,
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(repository),
-          scheduleAdminProvider.overrideWithValue(isAdmin),
+          groupMyRoleProvider.overrideWith((ref, groupId) async {
+            if (roleError case final error?) throw error;
+            return isAdmin ? MemberRole.admin : MemberRole.member;
+          }),
         ],
         child: MaterialApp(
           home: page is ScheduleListPage ? Scaffold(body: page) : page,
@@ -75,12 +85,36 @@ void main() {
       await pumpPage(tester, const ScheduleListPage(meetingId: 1));
       expect(find.byKey(const Key('schedule-add-button')), findsOneWidget);
 
+      // pumpWidget 은 기존 ProviderScope 를 그대로 다시 쓰고, 이때 overrideWith 로 넘긴 새 값은
+      // 반영되지 않는다. 그래서 화면을 비워 스코프를 없앤 뒤 새로 띄운다.
+      await tester.pumpWidget(const SizedBox());
       await pumpPage(
         tester,
         const ScheduleListPage(meetingId: 1),
         isAdmin: false,
       );
       expect(find.byKey(const Key('schedule-add-button')), findsNothing);
+    });
+
+    testWidgets('역할 조회에 실패하면 일정 만들기 버튼 대신 다시 시도 버튼을 보여준다', (tester) async {
+      roleError = const GroupFailure(GroupFailureReason.unavailable);
+
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      expect(find.byKey(const Key('schedule-add-button')), findsNothing);
+      expect(find.byKey(const Key('group-role-retry-button')), findsOneWidget);
+    });
+
+    testWidgets('다시 시도해 관리자로 확인되면 일정 만들기 버튼을 보여준다', (tester) async {
+      roleError = const GroupFailure(GroupFailureReason.unavailable);
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      roleError = null;
+      await tester.tap(find.byKey(const Key('group-role-retry-button')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('schedule-add-button')), findsOneWidget);
+      expect(find.byKey(const Key('group-role-retry-button')), findsNothing);
     });
 
     testWidgets('캘린더 탭에서 선택한 날짜의 일정을 보여준다', (tester) async {
@@ -151,6 +185,19 @@ void main() {
   });
 
   group('일정 만들기', () {
+    /// 시작 일시로 다음 달 15일을 고릅니다. 시작 일시는 지금 이후여야 합니다.
+    Future<void> pickNextMonthStart(WidgetTester tester) async {
+      await tester.tap(find.text('날짜와 시간을 선택해 주세요').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Next month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('15'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('상단 바는 AppBar 를 사용한다', (tester) async {
       await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
 
@@ -171,14 +218,63 @@ void main() {
       await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
 
       await tester.enterText(find.byType(TextField).first, '정모');
+      await pickNextMonthStart(tester);
+
+      expect(submitButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('시작 일시가 지금보다 이르면 오류 문구를 보여주고 만들 수 없다', (tester) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      await tester.enterText(find.byType(TextField).first, '정모');
       await tester.tap(find.text('날짜와 시간을 선택해 주세요').first);
       await tester.pumpAndSettle();
+      // 오늘 날짜 + 지금 시각(분 단위)은 이미 지난 시각입니다.
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 
-      expect(submitButton(tester).onPressed, isNotNull);
+      expect(find.text('시작 일시는 지금 이후로 골라 주세요'), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('일정 이름은 50자를 넘겨 입력할 수 없다', (tester) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      await tester.enterText(find.byType(TextField).first, '가' * 60);
+      await tester.pump();
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        '가' * 50,
+      );
+    });
+
+    testWidgets('이모지로 서버 기준 50자를 넘는 일정 이름은 오류 문구를 보여주고 만들 수 없다', (
+      tester,
+    ) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      // 화면 글자로는 50자라 입력 칸 제한을 통과하지만, 서버(UTF-16)로는 52자입니다.
+      await tester.enterText(find.byType(TextField).first, '${'가' * 48}🎉🎉');
+      await pickNextMonthStart(tester);
+
+      expect(find.textContaining('일정 이름은 50자 이하로'), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
+    });
+
+    testWidgets('이모지로 서버 기준 255자를 넘는 장소는 오류 문구를 보여주고 만들 수 없다', (tester) async {
+      await pumpPage(tester, const ScheduleCreatePage(meetingId: 1));
+
+      await tester.enterText(find.byType(TextField).first, '정모');
+      await pickNextMonthStart(tester);
+      // 화면 글자로는 255자라 입력 칸 제한을 통과하지만, 서버(UTF-16)로는 256자입니다.
+      await tester.enterText(find.byType(TextField).at(1), '${'가' * 254}🎉');
+      await tester.pump();
+
+      expect(find.textContaining('장소는 255자 이하로'), findsOneWidget);
+      expect(submitButton(tester).onPressed, isNull);
     });
   });
 

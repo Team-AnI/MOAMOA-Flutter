@@ -5,6 +5,9 @@ import 'package:moamoa/core/utils/moa_dialogs.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_error_widget.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
+import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_role_retry_button.dart';
 
 import '../../domain/entities/notice.dart';
 import '../../domain/entities/notice_detail_request.dart';
@@ -14,7 +17,6 @@ import '../providers/notice_providers.dart';
 import '../viewmodels/notice_delete_state.dart';
 import '../viewmodels/notice_delete_status.dart';
 import '../widgets/notice_colors.dart';
-import '../widgets/notice_role_retry_button.dart';
 
 /// 공지 상세 화면
 class NoticeDetailPage extends ConsumerWidget {
@@ -77,8 +79,8 @@ class NoticeDetailPage extends ConsumerWidget {
     // 공지를 보여줄 수 있게 되면 읽음으로 기록합니다. 화면을 닫을 때까지 한 번만 보냅니다. (3-6)
     if (notice.hasValue) ref.watch(noticeReadProvider(_request));
     final isDeleting = ref.watch(noticeDeleteProvider(_request)).isDeleting;
-    final access = ref.watch(noticeWriteAccessProvider(meetingId));
-    final canWrite = access.canWrite;
+    final access = ref.watch(groupRoleAccessProvider(meetingId));
+    final canWrite = access.role?.canWriteNotices ?? false;
 
     // 삭제 요청 중에는 화면을 닫지 않습니다. 닫으면 삭제 결과 안내와 목록 새로고침이 빠집니다.
     return PopScope(
@@ -168,7 +170,7 @@ class _DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
-        if (onRetryRole != null) NoticeRoleRetryButton(onPressed: onRetryRole),
+        if (onRetryRole != null) GroupRoleRetryButton(onPressed: onRetryRole),
         if (onEdit != null && onDelete != null) ...[
           _CircleIconButton(
             icon: Icons.edit_outlined,

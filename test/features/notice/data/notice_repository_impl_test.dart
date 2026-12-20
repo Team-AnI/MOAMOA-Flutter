@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/notice/data/datasources/notice_remote_data_source_impl.dart';
 import 'package:moamoa/features/notice/data/repositories/notice_repository_impl.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
@@ -44,7 +45,8 @@ NoticeRepositoryImpl _repositoryWith(
   List<RequestOptions>? requests,
 }) {
   final dio = Dio()
-    ..httpClientAdapter = _StubAdapter(statusCode, body, requests);
+    ..httpClientAdapter = _StubAdapter(statusCode, body, requests)
+    ..interceptors.add(const ApiResponseInterceptor());
   return NoticeRepositoryImpl(
     noticeRemoteDataSource: NoticeRemoteDataSourceImpl(dio: dio),
   );
@@ -170,6 +172,52 @@ void main() {
 
       await expectLater(
         repository.getNoticeDetail(meetingId: 1, noticeId: 30),
+        throwsA(isA<NoticeException>()),
+      );
+    });
+
+    test('목록 응답의 notices 가 문자열이면 크래시 대신 NoticeException 예외가 발생한다', () async {
+      final repository = _repositoryWith(
+        200,
+        '{"success": true, "data": {"notices": "none", "page": 0, "size": 20, "hasNext": false}}',
+      );
+
+      await expectLater(
+        repository.getNotices(meetingId: 1, page: 0, size: 20),
+        throwsA(isA<NoticeException>()),
+      );
+    });
+
+    test('공통 응답 처리가 없는 Dio 여도 크래시 대신 NoticeException 예외가 발생한다', () async {
+      final repository = NoticeRepositoryImpl(
+        noticeRemoteDataSource: NoticeRemoteDataSourceImpl(
+          dio: Dio()
+            ..httpClientAdapter = _StubAdapter(
+              200,
+              '{"success": true, "data": {"noticeId": 30, "title": "제목"}}',
+              null,
+            ),
+        ),
+      );
+
+      await expectLater(
+        repository.getNoticeDetail(meetingId: 1, noticeId: 30),
+        throwsA(isA<NoticeException>()),
+      );
+    });
+
+    test('작성 응답의 noticeId 가 정수가 아니면 크래시 대신 NoticeException 예외가 발생한다', () async {
+      final repository = _repositoryWith(
+        200,
+        '{"success": true, "data": {"noticeId": "30"}}',
+      );
+
+      await expectLater(
+        repository.createNotice(
+          meetingId: 1,
+          title: '10월 회비 안내',
+          content: '회비를 내 주세요.',
+        ),
         throwsA(isA<NoticeException>()),
       );
     });

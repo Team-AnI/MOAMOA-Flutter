@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/group/data/datasources/group_remote_data_source_impl.dart';
 import 'package:moamoa/features/group/data/repositories/group_repository_impl.dart';
 import 'package:moamoa/features/group/domain/entities/current_group.dart';
@@ -43,12 +44,15 @@ void main() {
     late GroupRepositoryImpl repository;
     setUp(() {
       adapter = StubAdapter();
-      dio = Dio(
-        BaseOptions(
-          baseUrl: 'https://example.test',
-          headers: {'Authorization': 'Bearer test'},
-        ),
-      )..httpClientAdapter = adapter;
+      dio =
+          Dio(
+              BaseOptions(
+                baseUrl: 'https://example.test',
+                headers: {'Authorization': 'Bearer test'},
+              ),
+            )
+            ..httpClientAdapter = adapter
+            ..interceptors.add(const ApiResponseInterceptor());
       repository = GroupRepositoryImpl(
         remoteDataSource: GroupRemoteDataSourceImpl(dio: dio),
       );
@@ -291,6 +295,24 @@ void main() {
       await expectLater(
         repository.getInviteCode(groupId: 1),
         throwsA(isA<GroupFailure>()),
+      );
+    });
+
+    test('2xx 에 success false 와 error.code 가 오면 코드별 사유로 바꾼다', () async {
+      adapter.response = {
+        'success': false,
+        'data': null,
+        'error': {'code': 'CONFLICT', 'message': '이미 참여한 모임입니다.'},
+      };
+      await expectLater(
+        repository.getMyGroups(),
+        throwsA(
+          isA<GroupFailure>().having(
+            (error) => error.reason,
+            'reason',
+            GroupFailureReason.conflict,
+          ),
+        ),
       );
     });
 

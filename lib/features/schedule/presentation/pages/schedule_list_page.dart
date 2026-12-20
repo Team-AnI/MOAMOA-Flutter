@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
+import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_role_retry_button.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
 
@@ -28,7 +31,7 @@ ScheduleListRequest _monthRequest(int meetingId, DateTime month) =>
 /// 자체 Scaffold·SafeArea·하단 탭 없이 부모의 공통 탐색 UI를 사용합니다.
 /// 위에서부터 다음 순서로 구성됩니다.
 ///
-/// 1. 헤더: 제목 "일정"과 일정 만들기 `+` 버튼(관리자에게만 보임)
+/// 1. 헤더: 제목 "일정"과 일정 만들기 `+` 버튼(관리자에게만 보임). 역할 조회에 실패하면 다시 시도 버튼
 /// 2. 목록 / 캘린더 전환 토글
 /// 3. 선택한 탭의 내용([_ListTab] 또는 [_CalendarTab])
 ///
@@ -51,11 +54,13 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
   Widget build(BuildContext context) {
     // 목록 탭으로 가서 캘린더 탭이 사라져도 보던 달/선택 날짜가 남도록 구독을 유지합니다.
     ref.listen(scheduleCalendarProvider, (_, _) {});
+    final access = ref.watch(groupRoleAccessProvider(widget.meetingId));
 
     return Column(
       children: [
         _Header(
-          showAdd: ref.watch(scheduleAdminProvider),
+          showAdd: access.role?.canCreateSchedules ?? false,
+          onRetryRole: access.retryRole,
           onAdd: () => context.push('${_basePath(widget.meetingId)}/new'),
         ),
         Padding(
@@ -223,10 +228,16 @@ class _SelectedDaySchedules extends ConsumerWidget {
 
 /// 화면 맨 위의 제목과 일정 만들기 `+` 버튼입니다.
 /// [showAdd] 가 false 이면(관리자가 아니면) 버튼을 그리지 않습니다.
+/// [onRetryRole] 이 있으면(역할 조회에 실패하면) 다시 시도 버튼을 보여줍니다.
 class _Header extends StatelessWidget {
-  const _Header({required this.showAdd, required this.onAdd});
+  const _Header({
+    required this.showAdd,
+    required this.onRetryRole,
+    required this.onAdd,
+  });
 
   final bool showAdd;
+  final VoidCallback? onRetryRole;
   final VoidCallback onAdd;
 
   @override
@@ -236,6 +247,8 @@ class _Header extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text('일정', style: MoaText.titleXl)),
+          if (onRetryRole case final onRetryRole?)
+            GroupRoleRetryButton(onPressed: onRetryRole),
           // 관리자에게만 보입니다.
           if (showAdd)
             GestureDetector(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +17,7 @@ import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
 import 'package:moamoa/features/group/presentation/pages/group_members_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/group/presentation/widgets/group_design.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_role_retry_button.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_list_result.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_detail_page.dart';
@@ -76,7 +79,7 @@ void main() {
     double width = 393,
     bool selected = true,
     bool scheduleFailure = false,
-    bool scheduleAdmin = false,
+    Future<MemberRole> Function(int)? loadRole,
     String location = '/groups/home',
   }) async {
     tester.view.physicalSize = Size(width, 852);
@@ -108,7 +111,8 @@ void main() {
         if (!scheduleFailure)
           scheduleRepositoryProvider.overrideWithValue(schedules),
         noticeRepositoryProvider.overrideWithValue(notices),
-        scheduleAdminProvider.overrideWithValue(scheduleAdmin),
+        if (loadRole != null)
+          groupMyRoleProvider.overrideWith((ref, groupId) => loadRole(groupId)),
       ],
     );
     addTearDown(container.dispose);
@@ -191,7 +195,7 @@ void main() {
       '/meetings/7/schedules/31/edit',
     ]) {
       testWidgets('$path 직접 진입 후 화면 뒤로 버튼으로 일정 목록과 탭에 복귀한다', (tester) async {
-        await open(tester, location: path, scheduleAdmin: true);
+        await open(tester, location: path, role: MemberRole.admin);
         expect(find.byType(MeetingTabs), findsNothing);
         expect(find.byType(MoaAppBar), findsOneWidget);
         await tester.tap(
@@ -247,6 +251,10 @@ void main() {
                 expect(find.byType(ScheduleListPage), findsOneWidget);
                 expect(schedules.requestedIds, [groupId]);
                 expect(find.text('연결된 일정'), findsOneWidget);
+                expect(
+                  find.byKey(const Key('schedule-add-button')),
+                  role == MemberRole.admin ? findsOneWidget : findsNothing,
+                );
               } else {
                 expect(find.byType(NoticeListPage), findsOneWidget);
                 expect(notices.requestedIds, [groupId]);
@@ -661,6 +669,59 @@ void main() {
       expect(find.text('내 모임 목록에서 모임을 선택해주세요.'), findsOneWidget);
       expect(find.byTooltip('구성원 목록'), findsNothing);
       expect(find.text('구성원'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('일정 역할 조회 중에는 만들기를 숨기고 관리자 확인 후 하단 탭과 함께 표시한다', (tester) async {
+      final role = Completer<MemberRole>();
+      await open(
+        tester,
+        location: '/meetings/7/schedules',
+        loadRole: (_) => role.future,
+      );
+      expect(find.byKey(const Key('schedule-add-button')), findsNothing);
+      expect(find.byType(GroupRoleRetryButton), findsNothing);
+      expect(find.byType(MeetingTabs), findsOneWidget);
+
+      role.complete(MemberRole.admin);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('schedule-add-button')), findsOneWidget);
+      expect(find.byType(MeetingTabs), findsOneWidget);
+      expect(find.byType(MeetingHeader), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('일정 역할 조회가 실패하면 하단 탭을 유지하고 재시도 성공 후 관리자 만들기를 표시한다', (
+      tester,
+    ) async {
+      var shouldFail = true;
+      var requests = 0;
+      await open(
+        tester,
+        location: '/meetings/7/schedules',
+        loadRole: (_) async {
+          requests++;
+          if (shouldFail) throw Exception('역할 조회 실패');
+          return MemberRole.admin;
+        },
+      );
+      expect(find.byKey(const Key('schedule-add-button')), findsNothing);
+      expect(find.byType(GroupRoleRetryButton), findsOneWidget);
+      expect(find.byType(MeetingTabs), findsOneWidget);
+      expect(requests, 1);
+
+      shouldFail = false;
+      await tester.tap(find.byType(GroupRoleRetryButton));
+      await tester.pumpAndSettle();
+
+      expect(requests, 2);
+      expect(find.byType(GroupRoleRetryButton), findsNothing);
+      expect(find.byKey(const Key('schedule-add-button')), findsOneWidget);
+      expect(find.byType(MeetingTabs), findsOneWidget);
+      await tester.tap(find.byTooltip('홈'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GroupHomePage), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

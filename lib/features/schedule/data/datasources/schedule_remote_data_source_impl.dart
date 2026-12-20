@@ -1,0 +1,28 @@
+import 'package:dio/dio.dart';
+
+import '../../../../core/network/api_response_x.dart';
+import '../models/create_schedule_request.dart';
+import 'schedule_remote_data_source.dart';
+
+/// 일정 API 를 Dio 로 호출합니다.
+///
+/// 실패 응답은 Dio 가 던지는 DioException 을 그대로 Repository 로 전달합니다.
+/// 공통 응답의 data 는 core 인터셉터가 꺼내 주므로 `response.data` 를 바로 씁니다.
+class ScheduleRemoteDataSourceImpl implements ScheduleRemoteDataSource {
+  const ScheduleRemoteDataSourceImpl({required Dio dio}) : _dio = dio;
+
+  final Dio _dio;
+
+  String _schedulesPath(int meetingId) => '/v1/meetings/$meetingId/schedules';
+
+  @override
+  Future<int> createSchedule(CreateScheduleRequest request) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      _schedulesPath(request.meetingId),
+      data: request.toJson(),
+    );
+    final scheduleId = response.data?['scheduleId'];
+    if (scheduleId is! int) throw response.badResponse();
+    return scheduleId;
+  }
+}
