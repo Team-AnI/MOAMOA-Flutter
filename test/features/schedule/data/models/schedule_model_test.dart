@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/schedule/data/models/schedule_model.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
 
 void main() {
   test('상세 응답의 ISO-8601(KST) 일시를 DateTime 으로 바꿔 Entity 로 변환한다', () {
@@ -50,5 +51,31 @@ void main() {
 
     expect(entity.description, '');
     expect(entity.location, '');
+  });
+
+  group('ScheduleModel 상태 변환', () {
+    ScheduleStatus statusOf(Object? status) => ScheduleModel.fromJson({
+      'scheduleId': 20,
+      'title': '정모',
+      'startAt': '2026-10-11T07:00:00+09:00',
+      'status': ?status,
+    }).toEntity().status;
+
+    test('서버 상태 값(SCHEDULED·VOTING·CONFIRMED·CANCELED)을 같은 일정 상태로 바꾼다', () {
+      expect(['SCHEDULED', 'VOTING', 'CONFIRMED', 'CANCELED'].map(statusOf), [
+        ScheduleStatus.scheduled,
+        ScheduleStatus.voting,
+        ScheduleStatus.confirmed,
+        ScheduleStatus.canceled,
+      ]);
+    });
+
+    test('앱이 모르는 상태 값이면 알 수 없음(unknown)으로 바꾼다', () {
+      expect(statusOf('POSTPONED'), ScheduleStatus.unknown);
+    });
+
+    test('응답에 status 가 없으면 직접 만든 일정(scheduled)으로 읽는다', () {
+      expect(statusOf(null), ScheduleStatus.scheduled);
+    });
   });
 }

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source_impl.dart';
 import 'package:moamoa/features/schedule/data/models/create_schedule_request.dart';
+import 'package:moamoa/features/schedule/data/models/fetch_schedules_request.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
@@ -148,6 +149,66 @@ void main() {
             startAt: DateTime.utc(2026, 10, 10, 22),
           ),
         ),
+        throwsA(isA<DioException>()),
+      );
+    });
+  });
+
+  group('2-2 일정 목록 조회', () {
+    final listRequest = FetchSchedulesRequest(
+      meetingId: 1,
+      from: DateTime(2026, 10, 1),
+      to: DateTime(2026, 10, 31, 23, 59),
+    );
+
+    test('기간을 yyyy-MM-dd 로 붙여 GET 하고, 일정마다 상태까지 읽는다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"schedules": [
+           {"scheduleId": 20, "title": "10월 정기 러닝",
+            "startAt": "2026-10-11T07:00:00+09:00",
+            "endAt": "2026-10-11T09:00:00+09:00",
+            "location": "반포 한강공원", "status": "SCHEDULED"},
+           {"scheduleId": 21, "title": "10월 정기 모임",
+            "startAt": "2026-10-24T19:00:00+09:00", "endAt": null,
+            "location": "", "status": "VOTING"}
+         ]}}
+      ''');
+
+      final schedules = await dataSource.fetchSchedules(listRequest);
+
+      expect(adapter.request!.method, 'GET');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules');
+      expect(adapter.request!.queryParameters, {
+        'from': '2026-10-01',
+        'to': '2026-10-31',
+      });
+      expect(schedules.map((schedule) => schedule.id), [20, 21]);
+      expect(schedules.map((schedule) => schedule.status), [
+        'SCHEDULED',
+        'VOTING',
+      ]);
+      expect(
+        schedules.first.startAt,
+        DateTime.parse('2026-10-11T07:00:00+09:00'),
+      );
+      expect(schedules.first.location, '반포 한강공원');
+    });
+
+    test('일정이 없으면 빈 목록을 돌려준다', () async {
+      respond(
+        200,
+        '{"success": true, "error": null, "data": {"schedules": []}}',
+      );
+
+      expect(await dataSource.fetchSchedules(listRequest), isEmpty);
+    });
+
+    test('응답 data 에 schedules 목록이 없으면 DioException 을 던진다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await expectLater(
+        dataSource.fetchSchedules(listRequest),
         throwsA(isA<DioException>()),
       );
     });

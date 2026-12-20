@@ -1,4 +1,6 @@
 import '../models/create_schedule_request.dart';
+import '../models/fetch_schedules_request.dart';
+import '../models/schedule_model.dart';
 
 /// 일정 API 호출 (API 명세 2장)
 abstract interface class ScheduleRemoteDataSource {
@@ -6,4 +8,9 @@ abstract interface class ScheduleRemoteDataSource {
   ///
   /// 응답에는 scheduleId·title·startAt 만 있어 일정 전체(ScheduleModel)로 읽지 않습니다.
   Future<int> createSchedule(CreateScheduleRequest request);
+
+  /// GET /v1/meetings/{meetingId}/schedules?from=&to=. 기간과 겹치는 일정을 시작 일시 순으로 돌려줍니다.
+  ///
+  /// 목록 응답에는 description 이 없습니다.
+  Future<List<ScheduleModel>> fetchSchedules(FetchSchedulesRequest request);
 }
