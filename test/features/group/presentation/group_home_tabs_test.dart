@@ -12,7 +12,9 @@ import 'package:moamoa/app/theme/app_theme.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
+import 'package:moamoa/features/group/presentation/pages/group_members_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_design.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_list_result.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_detail_page.dart';
@@ -533,6 +535,132 @@ void main() {
       expect(find.byType(NoticeListPage), findsOneWidget);
       expect(notices.requestedIds, [19]);
       expect(find.byTooltip('공지 작성'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('선택 모임이 없는 홈에서 모임을 선택하면 구성원 요약과 목록 진입이 표시된다', (tester) async {
+      await open(tester, selected: false);
+      expect(find.text('내 모임 목록에서 모임을 선택해주세요.'), findsOneWidget);
+      expect(find.byTooltip('구성원 목록'), findsNothing);
+      final groups =
+          container.read(groupRepositoryProvider) as FakeGroupRepository;
+      groups.groups = groups.groups
+          .map(
+            (entry) => entry.group.id == 19
+                ? entry.copyWith(group: entry.group.copyWith(memberCount: 8))
+                : entry,
+          )
+          .toList();
+
+      await container.read(groupProvider.notifier).selectGroup(19);
+      await tester.pumpAndSettle();
+
+      expect(find.text('내 모임 목록에서 모임을 선택해주세요.'), findsNothing);
+      expect(find.text('8명'), findsOneWidget);
+      await tester.tap(find.byTooltip('구성원 목록'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GroupMembersPage), findsOneWidget);
+      expect(
+        tester.widget<GroupMembersPage>(find.byType(GroupMembersPage)).groupId,
+        19,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final width in [393.0, 320.0]) {
+      testWidgets('${width.toInt()}px 홈에서 모임을 바꾸면 새 모임의 구성원 수와 목록을 표시한다', (
+        tester,
+      ) async {
+        await open(tester, width: width);
+        final groups =
+            container.read(groupRepositoryProvider) as FakeGroupRepository;
+        groups.groups = groups.groups
+            .map(
+              (entry) => entry.copyWith(
+                group: entry.group.copyWith(
+                  memberCount: entry.group.id == 7 ? 3 : 9,
+                ),
+              ),
+            )
+            .toList();
+        await container.read(groupProvider.notifier).loadGroups();
+        await tester.pumpAndSettle();
+        expect(find.text('3명'), findsOneWidget);
+
+        await container.read(groupProvider.notifier).selectGroup(19);
+        await tester.pumpAndSettle();
+
+        expect(find.text('3명'), findsNothing);
+        expect(find.text('9명'), findsOneWidget);
+        await tester.tap(find.byTooltip('구성원 목록'));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<GroupMembersPage>(find.byType(GroupMembersPage))
+              .groupId,
+          19,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('같은 모임을 새로 조회하면 구성원 수와 역할에 따른 표시색을 갱신한다', (tester) async {
+      await open(tester, role: MemberRole.admin);
+      final groups =
+          container.read(groupRepositoryProvider) as FakeGroupRepository;
+      groups.groups = groups.groups
+          .map(
+            (entry) => entry.group.id == 7
+                ? entry.copyWith(group: entry.group.copyWith(memberCount: 8))
+                : entry,
+          )
+          .toList();
+      await container.read(groupProvider.notifier).loadGroups();
+      await tester.pumpAndSettle();
+      expect(find.text('8명'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('8명')).style?.color,
+        GroupDesign.blue,
+      );
+
+      groups.groups = groups.groups
+          .map(
+            (entry) => entry.group.id == 7
+                ? entry.copyWith(
+                    membership: entry.membership.copyWith(
+                      role: MemberRole.member,
+                    ),
+                  )
+                : entry,
+          )
+          .toList();
+      await container.read(groupProvider.notifier).loadGroups();
+      await tester.pumpAndSettle();
+
+      expect(find.text('8명'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('8명')).style?.color,
+        GroupDesign.ink,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('새 목록에서 선택 모임이 사라지면 구성원 영역 대신 모임 선택 안내를 표시한다', (tester) async {
+      await open(tester);
+      expect(find.byTooltip('구성원 목록'), findsOneWidget);
+      final groups =
+          container.read(groupRepositoryProvider) as FakeGroupRepository;
+      groups.groups = groups.groups
+          .where((entry) => entry.group.id != 7)
+          .toList();
+
+      await container.read(groupProvider.notifier).loadGroups();
+      await tester.pumpAndSettle();
+
+      expect(container.read(groupProvider).currentGroup, isNull);
+      expect(find.text('내 모임 목록에서 모임을 선택해주세요.'), findsOneWidget);
+      expect(find.byTooltip('구성원 목록'), findsNothing);
+      expect(find.text('구성원'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

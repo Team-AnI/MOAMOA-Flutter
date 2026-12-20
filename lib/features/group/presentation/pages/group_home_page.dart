@@ -14,39 +14,42 @@ class GroupHomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(
-      groupProvider.select((state) => state.currentGroup),
+    final hasCurrentGroup = ref.watch(
+      groupProvider.select((state) => state.currentGroup != null),
     );
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-      child: current == null
-          ? const Text('내 모임 목록에서 모임을 선택해주세요.', style: GroupDesign.body)
-          : Column(
+      child: hasCurrentGroup
+          ? const Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _MembersHeader(groupId: current.group.id),
-                const SizedBox(height: 8),
-                _MemberSummary(current: current),
+                _MembersHeader(),
+                SizedBox(height: 8),
+                _MemberSummary(),
               ],
-            ),
+            )
+          : const Text('내 모임 목록에서 모임을 선택해주세요.', style: GroupDesign.body),
     );
   }
 }
 
-class _MembersHeader extends StatelessWidget {
-  const _MembersHeader({required this.groupId});
-
-  final int groupId;
+class _MembersHeader extends ConsumerWidget {
+  const _MembersHeader();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final groupId = ref.watch(
+      groupProvider.select((state) => state.currentGroup?.group.id),
+    );
     return Row(
       children: [
         const Expanded(child: Text('구성원', style: GroupDesign.heading)),
         Tooltip(
           message: '구성원 목록',
           child: TextButton(
-            onPressed: () => context.push('/groups/$groupId/members'),
+            onPressed: groupId == null
+                ? null
+                : () => context.push('/groups/$groupId/members'),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -62,13 +65,14 @@ class _MembersHeader extends StatelessWidget {
   }
 }
 
-class _MemberSummary extends StatelessWidget {
-  const _MemberSummary({required this.current});
-
-  final CurrentGroup current;
+class _MemberSummary extends ConsumerWidget {
+  const _MemberSummary();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(
+      groupProvider.select((state) => state.currentGroup),
+    );
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -95,11 +99,13 @@ class _MemberSummary extends StatelessWidget {
   }
 }
 
-extension _CurrentGroupSummaryX on CurrentGroup {
-  String get memberSummaryText => group.memberCountText ?? '구성원';
+extension _CurrentGroupSummaryX on CurrentGroup? {
+  String get memberSummaryText => this?.group.memberCountText ?? '구성원';
 
   TextStyle get memberSummaryStyle => GroupDesign.sub.copyWith(
     fontWeight: FontWeight.w600,
-    color: canViewInviteCode ? GroupDesign.blue : GroupDesign.ink,
+    color: this?.canViewInviteCode ?? false
+        ? GroupDesign.blue
+        : GroupDesign.ink,
   );
 }
