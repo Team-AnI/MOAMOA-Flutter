@@ -8,6 +8,7 @@ import 'package:moamoa/features/schedule/data/models/create_schedule_request.dar
 import 'package:moamoa/features/schedule/data/models/delete_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedules_request.dart';
+import 'package:moamoa/features/schedule/data/models/update_schedule_request.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
@@ -264,6 +265,67 @@ void main() {
 
       expect(adapter.request!.method, 'DELETE');
       expect(adapter.request!.path, '/v1/meetings/1/schedules/20');
+    });
+  });
+
+  group('2-4 일정 수정', () {
+    const updatedSchedule = '''
+      {"success": true, "error": null,
+       "data": {"scheduleId": 20, "title": "11월 정기 러닝",
+                "startAt": "2026-11-08T07:00:00+09:00", "endAt": null,
+                "location": "반포 한강공원", "status": "SCHEDULED"}}
+    ''';
+
+    test('바꾼 필드만 본문에 담아 일정 경로로 PATCH 하고, 일시는 UTC 로 보낸다', () async {
+      respond(200, updatedSchedule);
+
+      await dataSource.updateSchedule(
+        UpdateScheduleRequest(
+          meetingId: 1,
+          scheduleId: 20,
+          title: '11월 정기 러닝',
+          startAt: DateTime.utc(2026, 11, 7, 22),
+        ),
+      );
+
+      expect(adapter.request!.method, 'PATCH');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/20');
+      expect(adapter.request!.data, {
+        'title': '11월 정기 러닝',
+        'startAt': '2026-11-07T22:00:00.000Z',
+      });
+    });
+
+    test('비우기로 한 설명·종료 일시·장소는 본문에 null 로 보낸다', () async {
+      respond(200, updatedSchedule);
+
+      await dataSource.updateSchedule(
+        const UpdateScheduleRequest(
+          meetingId: 1,
+          scheduleId: 20,
+          clearDescription: true,
+          clearEndAt: true,
+          clearLocation: true,
+        ),
+      );
+
+      expect(adapter.request!.data, {
+        'description': null,
+        'endAt': null,
+        'location': null,
+      });
+    });
+
+    test('종료 일시를 비우면서 endAt 을 함께 넣으면 AssertionError 가 발생한다', () {
+      expect(
+        () => UpdateScheduleRequest(
+          meetingId: 1,
+          scheduleId: 20,
+          endAt: DateTime.utc(2026, 11, 8),
+          clearEndAt: true,
+        ),
+        throwsA(isA<AssertionError>()),
+      );
     });
   });
 }
