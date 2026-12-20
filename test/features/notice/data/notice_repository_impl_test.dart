@@ -7,7 +7,7 @@ import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/notice/data/datasources/notice_remote_data_source_impl.dart';
 import 'package:moamoa/features/notice/data/repositories/notice_repository_impl.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
-import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주는 Dio 어댑터
 class _StubAdapter implements HttpClientAdapter {
@@ -164,7 +164,7 @@ void main() {
       expect(notice.author, isNull);
     });
 
-    test('응답에 data 가 없으면 크래시 대신 NoticeException 예외가 발생한다', () async {
+    test('응답에 data 가 없으면 크래시 대신 UnexpectedFailure 예외가 발생한다', () async {
       final repository = _repositoryWith(
         200,
         '{"success": true, "data": null}',
@@ -172,11 +172,11 @@ void main() {
 
       await expectLater(
         repository.getNoticeDetail(meetingId: 1, noticeId: 30),
-        throwsA(isA<NoticeException>()),
+        throwsA(isA<UnexpectedFailure>()),
       );
     });
 
-    test('목록 응답의 notices 가 문자열이면 크래시 대신 NoticeException 예외가 발생한다', () async {
+    test('목록 응답의 notices 가 문자열이면 크래시 대신 UnexpectedFailure 예외가 발생한다', () async {
       final repository = _repositoryWith(
         200,
         '{"success": true, "data": {"notices": "none", "page": 0, "size": 20, "hasNext": false}}',
@@ -184,11 +184,11 @@ void main() {
 
       await expectLater(
         repository.getNotices(meetingId: 1, page: 0, size: 20),
-        throwsA(isA<NoticeException>()),
+        throwsA(isA<UnexpectedFailure>()),
       );
     });
 
-    test('공통 응답 처리가 없는 Dio 여도 크래시 대신 NoticeException 예외가 발생한다', () async {
+    test('공통 응답 처리가 없는 Dio 여도 크래시 대신 UnexpectedFailure 예외가 발생한다', () async {
       final repository = NoticeRepositoryImpl(
         noticeRemoteDataSource: NoticeRemoteDataSourceImpl(
           dio: Dio()
@@ -202,11 +202,11 @@ void main() {
 
       await expectLater(
         repository.getNoticeDetail(meetingId: 1, noticeId: 30),
-        throwsA(isA<NoticeException>()),
+        throwsA(isA<UnexpectedFailure>()),
       );
     });
 
-    test('작성 응답의 noticeId 가 정수가 아니면 크래시 대신 NoticeException 예외가 발생한다', () async {
+    test('작성 응답의 noticeId 가 정수가 아니면 크래시 대신 UnexpectedFailure 예외가 발생한다', () async {
       final repository = _repositoryWith(
         200,
         '{"success": true, "data": {"noticeId": "30"}}',
@@ -218,11 +218,11 @@ void main() {
           title: '10월 회비 안내',
           content: '회비를 내 주세요.',
         ),
-        throwsA(isA<NoticeException>()),
+        throwsA(isA<UnexpectedFailure>()),
       );
     });
 
-    test('실패 응답이면 서버의 error 메시지와 코드를 담은 NoticeException 예외가 발생한다', () async {
+    test('실패 응답이면 서버의 error 메시지를 담은 NotFoundFailure 예외가 발생한다', () async {
       final repository = _repositoryWith(404, '''
       {"success": false, "data": null,
        "error": {"code": "NOT_FOUND", "message": "요청한 리소스를 찾을 수 없습니다."}}
@@ -231,9 +231,11 @@ void main() {
       await expectLater(
         repository.getNoticeDetail(meetingId: 1, noticeId: 30),
         throwsA(
-          isA<NoticeException>()
-              .having((e) => e.code, 'code', 'NOT_FOUND')
-              .having((e) => e.message, 'message', '요청한 리소스를 찾을 수 없습니다.'),
+          isA<NotFoundFailure>().having(
+            (e) => e.message,
+            'message',
+            '요청한 리소스를 찾을 수 없습니다.',
+          ),
         ),
       );
     });
@@ -252,7 +254,7 @@ void main() {
       expect(requests.single.data, isNull);
     });
 
-    test('읽음 처리 실패 응답이면 서버의 코드를 담은 NoticeException 예외가 발생한다', () async {
+    test('읽음 처리 실패 응답이면 NotFoundFailure 예외가 발생한다', () async {
       final repository = _repositoryWith(404, '''
       {"success": false, "data": null,
        "error": {"code": "NOT_FOUND", "message": "요청한 리소스를 찾을 수 없습니다."}}
@@ -260,9 +262,7 @@ void main() {
 
       await expectLater(
         repository.markNoticeRead(meetingId: 1, noticeId: 30),
-        throwsA(
-          isA<NoticeException>().having((e) => e.code, 'code', 'NOT_FOUND'),
-        ),
+        throwsA(isA<NotFoundFailure>()),
       );
     });
 
