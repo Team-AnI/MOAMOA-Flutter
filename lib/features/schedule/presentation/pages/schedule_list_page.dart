@@ -8,10 +8,10 @@ import 'package:moamoa/features/group/presentation/providers/group_providers.dar
 import 'package:moamoa/features/group/presentation/widgets/group_role_retry_button.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
-import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
 
 import '../providers/schedule_providers.dart';
 import '../schedule_format.dart';
+import '../schedule_visibility.dart';
 import '../widgets/schedule_calendar.dart';
 import '../widgets/schedule_card.dart';
 import '../widgets/schedule_event_tile.dart';
@@ -28,19 +28,9 @@ ScheduleListRequest _monthRequest(int meetingId, DateTime month) =>
       endDate: DateTime(month.year, month.month + 1, 0),
     );
 
-/// 캘린더에 보여줄 일정입니다. 바로 만든 일정과 투표로 확정한 일정만 보여줍니다.
-/// 투표 중이거나 취소된 일정은 캘린더에 표시하지 않습니다. (PRD 8.3)
-/// 투표 중 일정의 시작 일시에는 가장 이른 후보 시간이 임시로 들어 있어, 넣으면 일정이 없는 날에 점이 찍힙니다.
-/// 앱이 모르는 상태의 일정도 시작 일시가 실제 일정인지 알 수 없어 표시하지 않습니다.
+/// 캘린더에 보여줄 일정입니다. 기준은 [ScheduleVisibilityX.isShownOnCalendar] 입니다.
 extension _CalendarSchedulesX on List<Schedule> {
-  Iterable<Schedule> get _shown => where(
-    (s) => switch (s.status) {
-      ScheduleStatus.scheduled || ScheduleStatus.confirmed => true,
-      ScheduleStatus.voting ||
-      ScheduleStatus.canceled ||
-      ScheduleStatus.unknown => false,
-    },
-  );
+  Iterable<Schedule> get _shown => where((s) => s.isShownOnCalendar);
 
   /// 달력에 점을 찍을 날짜(시각 제외)입니다.
   Set<DateTime> get calendarDays => {
