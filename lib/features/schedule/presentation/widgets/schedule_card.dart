@@ -84,8 +84,10 @@ class _DateBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     const style = TextStyle(color: MoaColors.accentText);
     return Container(
+      // 기본 크기에서는 Figma 60×64 를 지키고, 글자를 키우면 높이만 내용만큼 늘어납니다.
       width: 60,
-      height: 64,
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         color: MoaColors.accentTint,
