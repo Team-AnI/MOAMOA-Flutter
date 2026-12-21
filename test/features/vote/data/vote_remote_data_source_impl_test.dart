@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/vote/data/datasources/vote_remote_data_source_impl.dart';
+import 'package:moamoa/features/vote/data/models/confirm_schedule_request.dart';
 import 'package:moamoa/features/vote/data/models/create_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/fetch_vote_request.dart';
 import 'package:moamoa/features/vote/data/models/fetch_vote_responses_request.dart';
@@ -285,6 +286,48 @@ void main() {
         dataSource.fetchVoteResponses(responsesRequest),
         throwsA(isA<DioException>()),
       );
+    });
+  });
+
+  group('5-5 일정 확정', () {
+    const confirmed = '''
+      {"success": true, "error": null,
+       "data": {"scheduleId": 21, "title": "10월 정기 모임",
+                "startAt": "2026-10-25T14:00:00+09:00", "status": "CONFIRMED"}}
+    ''';
+
+    test('확정 경로로 고른 후보 시각을 UTC 로 바꿔 POST 한다', () async {
+      respond(200, confirmed);
+
+      await dataSource.confirmSchedule(
+        ConfirmScheduleRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTime: DateTime.parse('2026-10-25T14:00:00+09:00'),
+        ),
+      );
+
+      expect(adapter.request!.method, 'POST');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/21/confirmation');
+      expect(adapter.request!.data, {
+        'meetingTime': '2026-10-25T05:00:00.000Z',
+      });
+    });
+
+    test('기기 시간대로 고른 후보 시각도 UTC 로 바꿔 보낸다', () async {
+      respond(200, confirmed);
+      final meetingTime = DateTime(2026, 10, 25, 14);
+
+      await dataSource.confirmSchedule(
+        ConfirmScheduleRequest(
+          meetingId: 1,
+          scheduleId: 21,
+          meetingTime: meetingTime,
+        ),
+      );
+
+      final body = adapter.request!.data as Map<String, dynamic>;
+      expect(body['meetingTime'], meetingTime.toUtc().toIso8601String());
     });
   });
 }
