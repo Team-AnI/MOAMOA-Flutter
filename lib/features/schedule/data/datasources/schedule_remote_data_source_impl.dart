@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_response_x.dart';
 import '../models/create_schedule_request.dart';
+import '../models/delete_schedule_request.dart';
 import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
@@ -53,5 +54,12 @@ class ScheduleRemoteDataSourceImpl implements ScheduleRemoteDataSource {
     final data = response.data;
     if (data == null) throw response.badResponse();
     return ScheduleModel.fromJson(data);
+  }
+
+  @override
+  Future<void> deleteSchedule(DeleteScheduleRequest request) async {
+    await _dio.delete<Map<String, dynamic>>(
+      '${_schedulesPath(request.meetingId)}/${request.scheduleId}',
+    );
   }
 }
