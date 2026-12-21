@@ -13,7 +13,7 @@ class SettlementRecordTile extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     this.statusLabel,
-    this.isUnpaid = false,
+    this.highlighted = false,
     this.onTap,
   });
 
@@ -21,7 +21,7 @@ class SettlementRecordTile extends StatelessWidget {
   final String subtitle;
   final SettlementRecordIcon icon;
   final String? statusLabel;
-  final bool isUnpaid;
+  final bool highlighted;
   final VoidCallback? onTap;
 
   @override
@@ -62,7 +62,10 @@ class SettlementRecordTile extends StatelessWidget {
                     ],
                   ),
                   if (statusLabel case final label?)
-                    SettlementRecordBadge(label: label, highlighted: isUnpaid),
+                    SettlementRecordBadge(
+                      label: label,
+                      highlighted: highlighted,
+                    ),
                 ],
               ),
             ),

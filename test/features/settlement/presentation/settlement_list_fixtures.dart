@@ -28,7 +28,7 @@ Widget memberList({
         subtitle: '15,000원 · 9월 16일까지',
         icon: SettlementRecordIcon.receipt,
         statusLabel: '미납',
-        isUnpaid: true,
+        highlighted: true,
         onTap: onFirstRecord,
       ),
       const SettlementRecordTile(

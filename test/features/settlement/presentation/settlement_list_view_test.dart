@@ -66,6 +66,48 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('기록의 강조 여부를 바꾸면 상태 문구를 해석하지 않고 배지 표시만 바꾼다', (tester) async {
+      var calls = 0;
+      for (final highlighted in [false, true]) {
+        await pumpView(
+          tester,
+          SettlementListView(
+            recordsTitle: '정산 기록',
+            records: [
+              SettlementRecordTile(
+                title: '정산 기록',
+                subtitle: '15,000원',
+                icon: SettlementRecordIcon.receipt,
+                statusLabel: '호출자가 지정한 상태',
+                highlighted: highlighted,
+                onTap: () => calls++,
+              ),
+            ],
+          ),
+        );
+        final badge = find.byType(SettlementRecordBadge);
+        final container = tester.widget<Container>(
+          find.descendant(of: badge, matching: find.byType(Container)),
+        );
+        expect(
+          (container.decoration! as BoxDecoration).color,
+          highlighted ? MoaColors.dangerTint : MoaColors.raised,
+        );
+        expect(
+          tester
+              .renderObject<RenderParagraph>(find.text('호출자가 지정한 상태'))
+              .text
+              .style!
+              .color,
+          highlighted ? MoaColors.danger : MoaColors.textSecondary,
+        );
+        await tester.tap(find.text('호출자가 지정한 상태'));
+        await tester.pumpAndSettle();
+      }
+      expect(calls, 2);
+      expect(tester.takeException(), isNull);
+    });
+
     for (final enabled in [true, false]) {
       testWidgets('전체 버튼이 ${enabled ? '활성' : '비활성'}이면 문구와 화살표가 같은 상태색을 표시한다', (
         tester,
