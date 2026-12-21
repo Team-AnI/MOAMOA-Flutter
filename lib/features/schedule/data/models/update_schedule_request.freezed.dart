@@ -215,8 +215,8 @@ return $default(_that.meetingId,_that.scheduleId,_that.title,_that.description,_
 /// @nodoc
 
 
-class _UpdateScheduleRequest extends UpdateScheduleRequest {
-  const _UpdateScheduleRequest({required this.meetingId, required this.scheduleId, this.title, this.description, this.startAt, this.endAt, this.location, this.clearDescription = false, this.clearEndAt = false, this.clearLocation = false}): assert(!clearDescription || description == null, '설명을 비울 때는 description 을 함께 넣지 않습니다.'),assert(!clearEndAt || endAt == null, '종료 일시를 비울 때는 endAt 을 함께 넣지 않습니다.'),assert(!clearLocation || location == null, '장소를 비울 때는 location 을 함께 넣지 않습니다.'),super._();
+class _UpdateScheduleRequest implements UpdateScheduleRequest {
+  const _UpdateScheduleRequest({required this.meetingId, required this.scheduleId, this.title, this.description, this.startAt, this.endAt, this.location, this.clearDescription = false, this.clearEndAt = false, this.clearLocation = false}): assert(!clearDescription || description == null, '설명을 비울 때는 description 을 함께 넣지 않습니다.'),assert(!clearEndAt || endAt == null, '종료 일시를 비울 때는 endAt 을 함께 넣지 않습니다.'),assert(!clearLocation || location == null, '장소를 비울 때는 location 을 함께 넣지 않습니다.');
   
 
 @override final  int meetingId;
