@@ -22,6 +22,6 @@ abstract class VoteMemberResponseModel with _$VoteMemberResponseModel {
       _$VoteMemberResponseModelFromJson(json);
 }
 
-/// 명세는 userName 이지만 배포된 서버(v0.1.0)는 nickname 으로 보냅니다.
+/// 명세는 userName 입니다. v0.1.0 에서 관찰한 이전 응답(nickname)과 호환하려고 함께 읽습니다.
 Object? _readUserName(Map<dynamic, dynamic> json, String key) =>
     json['userName'] ?? json['nickname'];
