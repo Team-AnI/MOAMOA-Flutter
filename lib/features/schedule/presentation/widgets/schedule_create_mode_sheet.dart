@@ -12,9 +12,10 @@ class ScheduleCreateModeSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 글자를 키워 시트 최대 높이를 넘으면 잘리지 않고 스크롤됩니다.
     return SafeArea(
       top: false,
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 34),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -61,8 +62,9 @@ class _ModeOption extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          height: 70,
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          // 기본 크기에서는 Figma 높이 70 을 지키고, 글자를 키우면 내용만큼 늘어납니다.
+          constraints: const BoxConstraints(minHeight: 70),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           child: Row(
             children: [
               Expanded(
