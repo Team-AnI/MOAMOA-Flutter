@@ -217,8 +217,8 @@ return $default(_that.title,_that.amount,_that.cycle,_that.cycleDay,_that.sendTi
 /// @nodoc
 
 
-class _RegularDueUpdate extends RegularDueUpdate {
-  const _RegularDueUpdate({this.title, this.amount, this.cycle, this.cycleDay, this.sendTime, this.dueDays, this.bankName, this.accountNumber, this.accountHolder, this.isActive, this.postNotice, this.applyToCurrentSettlement = false}): assert(cycle != DuesCycle.unknown, '알 수 없는 회비 주기는 요청 입력에 사용할 수 없습니다.'),super._();
+class _RegularDueUpdate implements RegularDueUpdate {
+  const _RegularDueUpdate({this.title, this.amount, this.cycle, this.cycleDay, this.sendTime, this.dueDays, this.bankName, this.accountNumber, this.accountHolder, this.isActive, this.postNotice, this.applyToCurrentSettlement = false}): assert(cycle != DuesCycle.unknown, '알 수 없는 회비 주기는 요청 입력에 사용할 수 없습니다.');
   
 
 @override final  String? title;
