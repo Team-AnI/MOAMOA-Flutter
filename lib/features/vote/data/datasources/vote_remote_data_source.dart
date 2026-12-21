@@ -1,7 +1,9 @@
 import '../models/create_vote_request.dart';
 import '../models/fetch_vote_request.dart';
+import '../models/fetch_vote_responses_request.dart';
 import '../models/submit_my_vote_request.dart';
 import '../models/vote_model.dart';
+import '../models/vote_responses_model.dart';
 
 /// 투표 API 호출
 abstract interface class VoteRemoteDataSource {
@@ -13,4 +15,9 @@ abstract interface class VoteRemoteDataSource {
 
   /// PUT /v1/meetings/{meetingId}/schedules/{scheduleId}/votes/me. 이전 선택을 모두 바꿉니다.
   Future<void> submitMyVote(SubmitMyVoteRequest request);
+
+  /// GET /v1/meetings/{meetingId}/schedules/{scheduleId}/vote-responses. 구성원별 참여 여부를 돌려줍니다.
+  Future<VoteResponsesModel> fetchVoteResponses(
+    FetchVoteResponsesRequest request,
+  );
 }

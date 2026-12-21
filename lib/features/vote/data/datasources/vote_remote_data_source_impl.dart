@@ -3,8 +3,10 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_response_x.dart';
 import '../models/create_vote_request.dart';
 import '../models/fetch_vote_request.dart';
+import '../models/fetch_vote_responses_request.dart';
 import '../models/submit_my_vote_request.dart';
 import '../models/vote_model.dart';
+import '../models/vote_responses_model.dart';
 import 'vote_remote_data_source.dart';
 
 /// 투표 API 를 Dio 로 호출합니다.
@@ -43,5 +45,17 @@ class VoteRemoteDataSourceImpl implements VoteRemoteDataSource {
       '/v1/meetings/${request.meetingId}/schedules/${request.scheduleId}/votes/me',
       data: request.toJson(),
     );
+  }
+
+  @override
+  Future<VoteResponsesModel> fetchVoteResponses(
+    FetchVoteResponsesRequest request,
+  ) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/v1/meetings/${request.meetingId}/schedules/${request.scheduleId}/vote-responses',
+    );
+    final data = response.data;
+    if (data == null) throw response.badResponse();
+    return VoteResponsesModel.fromJson(data);
   }
 }
