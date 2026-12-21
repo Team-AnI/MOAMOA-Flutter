@@ -49,21 +49,29 @@ class SettlementListView extends StatelessWidget {
                 onPressed: onShowAll,
                 style: TextButton.styleFrom(
                   foregroundColor: MoaColors.textSecondary,
+                  textStyle: Theme.of(context).textTheme.labelLarge
+                      ?.merge(MoaText.sub),
                   minimumSize: Size.zero,
                   padding: EdgeInsets.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 2,
-                  children: [
-                    Text('전체', style: MoaText.sub),
-                    SvgPicture.asset(
-                      'assets/group/settlement_caret_right.svg',
-                      width: 14,
-                      height: 14,
-                    ),
-                  ],
+                child: Builder(
+                  builder: (context) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 2,
+                    children: [
+                      const Text('전체'),
+                      SvgPicture.asset(
+                        'assets/group/settlement_caret_right.svg',
+                        width: 14,
+                        height: 14,
+                        colorFilter: ColorFilter.mode(
+                          DefaultTextStyle.of(context).style.color!,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

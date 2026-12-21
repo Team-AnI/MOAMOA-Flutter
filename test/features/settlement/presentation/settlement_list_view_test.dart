@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/app/theme/app_theme.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
@@ -43,6 +44,71 @@ void main() {
   }
 
   group(SettlementListView, () {
+    testWidgets('전체 버튼을 비활성화했다 다시 켜면 표시와 콜백이 현재 상태를 따른다', (tester) async {
+      var calls = 0;
+      final colors = <Color>[];
+      for (final enabled in [true, false, true]) {
+        await pumpView(
+          tester,
+          memberList(onHistory: enabled ? () => calls++ : null),
+        );
+        final label = find.text('전체');
+        colors.add(
+          tester.renderObject<RenderParagraph>(label).text.style!.color!,
+        );
+        await tester.tap(label);
+        await tester.pumpAndSettle();
+      }
+      expect(colors[0], MoaColors.textSecondary);
+      expect(colors[1], isNot(colors[0]));
+      expect(colors[2], colors[0]);
+      expect(calls, 2);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final enabled in [true, false]) {
+      testWidgets('전체 버튼이 ${enabled ? '활성' : '비활성'}이면 문구와 화살표가 같은 상태색을 표시한다', (
+        tester,
+      ) async {
+        var calls = 0;
+        await pumpView(
+          tester,
+          memberList(onHistory: enabled ? () => calls++ : null),
+        );
+        final label = find.text('전체');
+        final buttonFinder = find.ancestor(
+          of: label,
+          matching: find.byType(TextButton),
+        );
+        final button = tester.widget<TextButton>(buttonFinder);
+        final expectedColor = enabled
+            ? MoaColors.textSecondary
+            : button
+                  .defaultStyleOf(tester.element(buttonFinder))
+                  .foregroundColor!
+                  .resolve({WidgetState.disabled})!;
+        final paragraph = tester.renderObject<RenderParagraph>(label);
+        expect(paragraph.text.style!.color, expectedColor);
+        expect(paragraph.text.style!.fontFamily, 'Pretendard');
+        expect(paragraph.text.style!.fontSize, MoaText.sub.fontSize);
+        expect(paragraph.text.style!.fontWeight, MoaText.sub.fontWeight);
+        final arrow = find.descendant(
+          of: buttonFinder,
+          matching: find.byType(SvgPicture),
+        );
+        expect(
+          tester.widget<SvgPicture>(arrow).colorFilter,
+          ColorFilter.mode(expectedColor, BlendMode.srcIn),
+        );
+        expect(tester.getSize(arrow), const Size(14, 14));
+        expect(button.onPressed != null, enabled);
+        await tester.tap(label);
+        await tester.pumpAndSettle();
+        expect(calls, enabled ? 1 : 0);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('구성원의 납부·전체 보기·기록 누르기를 각각 호출자에게 전달한다', (tester) async {
       var pays = 0;
       var histories = 0;
