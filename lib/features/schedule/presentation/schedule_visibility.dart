@@ -14,4 +14,14 @@ extension ScheduleVisibilityX on Schedule {
     ScheduleStatus.canceled ||
     ScheduleStatus.unknown => false,
   };
+
+  /// 목록에 보여줄 일정인지입니다. 투표 중 일정은 "투표 중" 으로 보여줍니다.
+  ///
+  /// 취소된 일정과 앱이 모르는 상태의 일정은 상태 라벨이 "확정"·"지난 일정" 으로 잘못 보여서 표시하지 않습니다.
+  bool get isShownOnList => switch (status) {
+    ScheduleStatus.scheduled ||
+    ScheduleStatus.confirmed ||
+    ScheduleStatus.voting => true,
+    ScheduleStatus.canceled || ScheduleStatus.unknown => false,
+  };
 }

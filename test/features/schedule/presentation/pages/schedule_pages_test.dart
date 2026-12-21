@@ -94,6 +94,36 @@ void main() {
       expect(find.text('등록된 일정이 없어요'), findsOneWidget);
     });
 
+    testWidgets('취소·알 수 없는 상태의 일정은 목록에 보여주지 않고 투표 중 일정은 보여준다', (tester) async {
+      repository.schedules = [
+        run,
+        run.copyWith(id: 21, title: '취소한 모임', status: ScheduleStatus.canceled),
+        run.copyWith(
+          id: 22,
+          title: '모르는 상태 모임',
+          status: ScheduleStatus.unknown,
+        ),
+        run.copyWith(id: 23, title: '시간 투표 모임', status: ScheduleStatus.voting),
+      ];
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      expect(find.text('10월 정기 러닝'), findsOneWidget);
+      expect(find.text('시간 투표 모임'), findsOneWidget);
+      expect(find.text('취소한 모임'), findsNothing);
+      expect(find.text('모르는 상태 모임'), findsNothing);
+    });
+
+    testWidgets('취소·알 수 없는 상태의 일정만 있으면 목록에 일정이 없다고 안내한다', (tester) async {
+      repository.schedules = [
+        run.copyWith(status: ScheduleStatus.canceled),
+        run.copyWith(id: 21, status: ScheduleStatus.unknown),
+      ];
+      await pumpPage(tester, const ScheduleListPage(meetingId: 1));
+
+      expect(find.text('등록된 일정이 없어요'), findsOneWidget);
+      expect(find.text('10월 정기 러닝'), findsNothing);
+    });
+
     testWidgets('관리자에게만 일정 만들기 버튼을 보여준다', (tester) async {
       await pumpPage(tester, const ScheduleListPage(meetingId: 1));
       expect(find.byKey(const Key('schedule-add-button')), findsOneWidget);

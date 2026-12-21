@@ -28,6 +28,11 @@ ScheduleListRequest _monthRequest(int meetingId, DateTime month) =>
       endDate: DateTime(month.year, month.month + 1, 0),
     );
 
+/// 목록 탭에 보여줄 일정입니다. 기준은 [ScheduleVisibilityX.isShownOnList] 입니다.
+extension _ListSchedulesX on List<Schedule> {
+  List<Schedule> get shownOnList => where((s) => s.isShownOnList).toList();
+}
+
 /// 캘린더에 보여줄 일정입니다. 기준은 [ScheduleVisibilityX.isShownOnCalendar] 입니다.
 extension _CalendarSchedulesX on List<Schedule> {
   Iterable<Schedule> get _shown => where((s) => s.isShownOnCalendar);
@@ -102,6 +107,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
 /// 목록 탭: 지난 3개월 ~ 앞으로 1년의 일정을 시작 일시 순으로 카드로 보여줍니다.
 ///
 /// 불러오는 중에는 로딩 표시, 실패하면 "다시 시도" 버튼이 있는 안내, 일정이 없으면 빈 안내를 보여줍니다.
+/// 취소·알 수 없는 상태의 일정은 빼고 보여줍니다. ([_ListSchedulesX])
 /// 카드를 누르면 일정 상세 화면으로 이동합니다.
 class _ListTab extends ConsumerWidget {
   const _ListTab({required this.meetingId});
@@ -122,18 +128,21 @@ class _ListTab extends ConsumerWidget {
     );
 
     return schedules.when(
-      data: (list) => list.isEmpty
-          ? const _Message(text: '등록된 일정이 없어요')
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              itemCount: list.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (_, i) => ScheduleCard(
-                schedule: list[i],
-                onTap: () =>
-                    context.push('${_basePath(meetingId)}/${list[i].id}'),
-              ),
-            ),
+      data: (all) {
+        final list = all.shownOnList;
+        return list.isEmpty
+            ? const _Message(text: '등록된 일정이 없어요')
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                itemCount: list.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (_, i) => ScheduleCard(
+                  schedule: list[i],
+                  onTap: () =>
+                      context.push('${_basePath(meetingId)}/${list[i].id}'),
+                ),
+              );
+      },
       error: (_, _) => _Message(
         text: '일정을 불러오지 못했어요',
         onRetry: () => ref.invalidate(scheduleListProvider),

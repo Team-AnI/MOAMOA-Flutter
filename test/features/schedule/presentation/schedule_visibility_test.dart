@@ -19,4 +19,18 @@ void main() {
       });
     }
   });
+
+  group('ScheduleVisibilityX.isShownOnList', () {
+    for (final (status, shown) in [
+      (ScheduleStatus.scheduled, true),
+      (ScheduleStatus.confirmed, true),
+      (ScheduleStatus.voting, true),
+      (ScheduleStatus.canceled, false),
+      (ScheduleStatus.unknown, false),
+    ]) {
+      test('${status.name} 일정은 목록에 ${shown ? '보여준다' : '보여주지 않는다'}', () {
+        expect(schedule.copyWith(status: status).isShownOnList, shown);
+      });
+    }
+  });
 }
