@@ -1,8 +1,8 @@
-﻿import 'package:moamoa/core/storage/jwt.dart';
+import 'package:moamoa/core/storage/jwt.dart';
 
 /// 회원·인증 (API 7)
 ///
-/// 실패하면 ApiException 을 던집니다.
+/// 실패하면 AppFailure 를 던집니다.
 abstract interface class AuthRepository {
   /// 7-2 로그인. 성공하면 받은 토큰을 돌려줍니다. (저장은 하지 않습니다)
   ///
