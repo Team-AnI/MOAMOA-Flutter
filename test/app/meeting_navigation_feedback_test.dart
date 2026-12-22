@@ -14,6 +14,7 @@ import 'package:moamoa/features/group/domain/entities/current_group.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
+import 'package:moamoa/features/group/presentation/pages/group_list_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_list_page.dart';
 import 'package:moamoa/features/notice/presentation/providers/notice_providers.dart';
@@ -223,27 +224,92 @@ void main() {
       expect(find.byType(GroupHomePage), findsOneWidget);
     });
 
-    testWidgets('홈 모임 조회 실패 시 공지에 남아 안내하고 다시 누르면 조회한다', (tester) async {
+    for (final feature in ['schedules', 'notices']) {
+      for (final selected in [true, false]) {
+        testWidgets(
+          '${selected ? '다른 모임을 선택한' : '선택한 모임이 없는'} $feature 주소에서 홈 모임 조회가 실패하면 목록으로 복귀하고 다른 모임을 연다',
+          (tester) async {
+            final router = await open(
+              tester,
+              selected: selected,
+              location: '/meetings/19/$feature',
+            );
+            groups.failures[19] = const GroupFailure(
+              GroupFailureReason.forbidden,
+            );
+            await tester.tap(find.byTooltip('홈'));
+            await tester.pumpAndSettle();
+
+            expect(router.routeInformationProvider.value.uri.path, '/groups');
+            expect(find.byType(GroupListPage), findsOneWidget);
+            expect(find.byType(MeetingShell), findsNothing);
+            expect(
+              find.text('모임 정보를 불러오지 못해 내 모임 목록으로 이동했어요.'),
+              findsOneWidget,
+            );
+            expect(groups.requestedIds, [19]);
+            await tester.pump(const Duration(seconds: 4));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('이전 모임'));
+            await tester.pumpAndSettle();
+            expect(
+              router.routeInformationProvider.value.uri.path,
+              '/groups/home',
+            );
+            expect(find.byType(GroupHomePage), findsOneWidget);
+            expect(container.read(groupProvider).currentGroup!.group.id, 7);
+          },
+        );
+      }
+
+      testWidgets('$feature 시스템 뒤로가기에서 홈 모임 조회가 실패하면 목록으로 복귀한다', (
+        tester,
+      ) async {
+        final router = await open(tester, location: '/meetings/19/$feature');
+        groups.failures[19] = const GroupFailure(GroupFailureReason.notFound);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, '/groups');
+        expect(find.byType(GroupListPage), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final destination in ['/meetings/30/notices', '/groups']) {
+      testWidgets('$destination 이동 뒤 도착한 조회 실패는 화면을 바꾸거나 안내를 표시하지 않는다', (
+        tester,
+      ) async {
+        final router = await open(tester);
+        final response = groups.pending[19] = Completer<CurrentGroup>();
+        await tester.tap(find.byTooltip('홈'));
+        await tester.pump();
+        router.go(destination);
+        await tester.pump();
+        response.completeError(
+          const GroupFailure(GroupFailureReason.forbidden),
+        );
+        await tester.pumpAndSettle();
+
+        expect(router.routeInformationProvider.value.uri.path, destination);
+        expect(find.text('모임 정보를 불러오지 못해 내 모임 목록으로 이동했어요.'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('화면을 닫은 뒤 도착한 조회 실패는 경로를 바꾸거나 오류를 발생시키지 않는다', (tester) async {
       final router = await open(tester);
-      groups.failures[19] = const GroupFailure(GroupFailureReason.forbidden);
+      final response = groups.pending[19] = Completer<CurrentGroup>();
       await tester.tap(find.byTooltip('홈'));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      response.completeError(const GroupFailure(GroupFailureReason.forbidden));
       await tester.pumpAndSettle();
 
       expect(
         router.routeInformationProvider.value.uri.path,
         '/meetings/19/notices',
       );
-      expect(find.byType(NoticeListPage), findsOneWidget);
-      expect(find.text('이전 모임'), findsNothing);
-      expect(find.text('모임 정보를 불러오지 못했어요. 다시 시도해주세요.'), findsOneWidget);
-      groups.failures.clear();
-      // 공통 안내가 사라진 뒤 실제로 노출된 홈 탭으로 재시도한다.
-      await tester.pump(const Duration(seconds: 4));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('홈'));
-      await tester.pumpAndSettle();
-      expect(find.byType(GroupHomePage), findsOneWidget);
-      expect(container.read(groupProvider).currentGroup!.group.id, 19);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('다른 모임 주소로 이동한 뒤 도착한 조회 응답은 이전 홈으로 보내지 않는다', (tester) async {
@@ -293,8 +359,8 @@ void main() {
       expect(container.read(groupProvider), previous);
     });
 
-    testWidgets('공지 뒤로가기 중 Error가 발생하면 보고하고 재시도할 수 있다', (tester) async {
-      await open(tester);
+    testWidgets('공지 뒤로가기 중 Error가 발생하면 보고하고 목록으로 복귀한다', (tester) async {
+      final router = await open(tester);
       final pending = groups.pending[19] = Completer<CurrentGroup>();
       await tester.binding.handlePopRoute();
       final error = StateError('unexpected');
@@ -302,15 +368,10 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), same(error));
       await tester.pumpAndSettle();
-      expect(find.byType(NoticeListPage), findsOneWidget);
-      expect(find.text('모임 정보를 불러오지 못했어요. 다시 시도해주세요.'), findsOneWidget);
-      groups.pending.clear();
-      await tester.pump(const Duration(seconds: 4));
-      await tester.pumpAndSettle();
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(GroupHomePage), findsOneWidget);
-      expect(container.read(groupProvider).currentGroup!.group.id, 19);
+      expect(router.routeInformationProvider.value.uri.path, '/groups');
+      expect(find.byType(GroupListPage), findsOneWidget);
+      expect(find.text('모임 정보를 불러오지 못해 내 모임 목록으로 이동했어요.'), findsOneWidget);
+      expect(container.read(groupProvider).currentGroup!.group.id, 7);
     });
 
     testWidgets('공지에서 시스템 뒤로가기를 누르면 주소의 모임 홈으로 돌아간다', (tester) async {

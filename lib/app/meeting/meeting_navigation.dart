@@ -6,7 +6,7 @@ import '../../core/utils/moa_snack_bar.dart';
 import '../../features/group/presentation/providers/group_providers.dart';
 import '../../features/group/presentation/viewmodels/group_state.dart';
 
-/// 주소에 해당하는 모임을 선택한 뒤 홈으로 이동합니다.
+/// 주소에 해당하는 모임의 홈을 열고, 선택에 실패하면 내 모임 목록으로 복귀합니다.
 Future<void> openMeetingHome({
   required BuildContext context,
   required WidgetRef ref,
@@ -39,7 +39,8 @@ Future<void> openMeetingHome({
       return;
     }
     if (!selected) {
-      showMoaSnackBar(context, message: '모임 정보를 불러오지 못했어요. 다시 시도해주세요.');
+      showMoaSnackBar(context, message: '모임 정보를 불러오지 못해 내 모임 목록으로 이동했어요.');
+      router.go('/groups');
       return;
     }
   }
