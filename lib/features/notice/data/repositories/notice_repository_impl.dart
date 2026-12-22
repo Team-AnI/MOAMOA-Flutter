@@ -106,6 +106,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
   /// 응답은 받았지만 형식이 예상과 다를 때 보여줄 문구
   static const _invalidResponseMessage = '요청을 처리하지 못했어요. 잠시 후 다시 시도해주세요.';
 
+
   Future<T> _guard<T>(Future<T> Function() request) async {
     try {
       return await request();
