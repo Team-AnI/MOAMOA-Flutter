@@ -8,4 +8,7 @@ final class LoginWithEmailParams extends Params {
 
   @override
   List<Object?> get props => [email, password];
+
+  @override
+  String toString() => 'LoginWithEmailParams(email: $email, password: ***)';
 }
