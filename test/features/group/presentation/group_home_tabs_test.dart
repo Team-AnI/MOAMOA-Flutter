@@ -11,6 +11,7 @@ import 'package:moamoa/app/meeting/meeting_tab.dart';
 import 'package:moamoa/app/meeting/meeting_tabs.dart';
 import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/app/theme/app_theme.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
@@ -88,9 +89,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     schedules = _Schedules()
-      ..schedules = [
-        Schedule(id: 31, title: '연결된 일정', startAt: DateTime.now()),
-      ];
+      ..schedules = [Schedule(id: 31, title: '연결된 일정', startAt: DateTime.now())]
+      ..error = scheduleFailure ? const UnexpectedFailure() : null;
     notices = _Notices()..notices.add(buildNotice(41, title: '연결된 공지'));
     final group = makeGroup(role);
     final groups = FakeGroupRepository()
@@ -109,8 +109,7 @@ void main() {
       retry: (_, _) => null,
       overrides: [
         groupRepositoryProvider.overrideWithValue(groups),
-        if (!scheduleFailure)
-          scheduleRepositoryProvider.overrideWithValue(schedules),
+        scheduleRepositoryProvider.overrideWithValue(schedules),
         noticeRepositoryProvider.overrideWithValue(notices),
         if (loadRole != null)
           groupMyRoleProvider.overrideWith((ref, groupId) => loadRole(groupId)),
@@ -774,7 +773,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('일정 API 연결이 없으면 기존 오류 화면을 표시하고 홈으로 돌아온다', (tester) async {
+    testWidgets('일정을 불러오지 못하면 기존 오류 화면을 표시하고 홈으로 돌아온다', (tester) async {
       await open(tester, scheduleFailure: true);
       await tester.tap(find.text('일정'));
       await tester.pumpAndSettle();
