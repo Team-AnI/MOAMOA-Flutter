@@ -8,6 +8,9 @@ part 'login_request.g.dart';
 abstract class LoginRequest with _$LoginRequest {
   const LoginRequest._();
 
+  @override
+  String toString() => 'LoginRequest(email: $email)';
+
   const factory LoginRequest({
     required String email,
     required String password,

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:moamoa/core/network/api_response_x.dart';
 import 'package:moamoa/core/network/auth_interceptor.dart';
 
 import '../models/jwt_model.dart';
@@ -24,13 +25,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       options: _noAuth,
     );
     final data = response.data;
-    if (data == null) {
-      throw DioException.badResponse(
-        statusCode: response.statusCode ?? 200,
-        requestOptions: response.requestOptions,
-        response: response,
-      );
-    }
+    if (data == null) throw response.badResponse();
     return JwtModel.fromJson(data);
   }
 }
