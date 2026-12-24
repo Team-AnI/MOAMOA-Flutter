@@ -275,6 +275,56 @@ void main() {
       });
     }
 
+    testWidgets('모임 선택 실패로 목록에 복귀한 첫 프레임에는 스낵바만 표시한다', (tester) async {
+      final router = await open(tester, location: '/meetings/19/schedules');
+      final response = groups.pending[19] = Completer<CurrentGroup>();
+      await tester.tap(find.byTooltip('홈'));
+      await tester.pump();
+      response.completeError(const GroupFailure(GroupFailureReason.forbidden));
+      await tester.pump(const Duration(milliseconds: 16));
+
+      expect(router.routeInformationProvider.value.uri.path, '/groups');
+      expect(find.byType(GroupListPage), findsOneWidget);
+      expect(find.text('모임 정보를 불러오지 못해 내 모임 목록으로 이동했어요.'), findsOneWidget);
+      expect(find.text('모임 관리자 권한이 필요합니다.'), findsNothing);
+      expect(find.text('다시 시도'), findsNothing);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('목록 진입 후 모임 선택이 늦게 실패해도 목록 오류를 표시하지 않는다', (tester) async {
+      final router = await open(tester);
+      final response = groups.pending[19] = Completer<CurrentGroup>();
+      await tester.tap(find.byTooltip('홈'));
+      await tester.pump();
+      router.go('/groups');
+      await tester.pump();
+      expect(find.byType(GroupListPage), findsOneWidget);
+
+      response.completeError(const GroupFailure(GroupFailureReason.forbidden));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(GroupListPage), findsOneWidget);
+      expect(find.text('모임 관리자 권한이 필요합니다.'), findsNothing);
+      expect(find.text('다시 시도'), findsNothing);
+    });
+
+    testWidgets('모임 선택 실패 후 실제 목록 조회가 실패하면 목록을 다시 불러올 수 있다', (tester) async {
+      final router = await open(tester, location: '/meetings/19/schedules');
+      groups.failures[19] = const GroupFailure(GroupFailureReason.forbidden);
+      groups.loadFailure = const GroupFailure(GroupFailureReason.unavailable);
+      await tester.tap(find.byTooltip('홈'));
+      await tester.pumpAndSettle();
+
+      expect(router.routeInformationProvider.value.uri.path, '/groups');
+      expect(find.text('요청을 완료하지 못했습니다. 다시 시도해주세요.'), findsOneWidget);
+      groups.loadFailure = null;
+      await tester.tap(find.text('다시 시도'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('이전 모임'), findsOneWidget);
+      expect(find.text('다시 시도'), findsNothing);
+    });
+
     for (final destination in ['/meetings/30/notices', '/groups']) {
       testWidgets('$destination 이동 뒤 도착한 조회 실패는 화면을 바꾸거나 안내를 표시하지 않는다', (
         tester,

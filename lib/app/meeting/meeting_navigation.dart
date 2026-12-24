@@ -24,7 +24,9 @@ Future<void> openMeetingHome({
   if (state.currentGroup?.group.id != id) {
     var selected = false;
     try {
-      selected = await ref.read(groupProvider.notifier).selectGroup(id);
+      selected = await ref
+          .read(groupProvider.notifier)
+          .selectGroup(id, reportFailureInState: false);
     } on Error catch (error, stack) {
       FlutterError.reportError(
         FlutterErrorDetails(
