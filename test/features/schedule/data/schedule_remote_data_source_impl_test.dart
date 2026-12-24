@@ -296,16 +296,16 @@ void main() {
       });
     });
 
-    test('비우기로 한 설명·종료 일시·장소는 본문에 null 로 보낸다', () async {
+    test('설명·장소를 빈 문자열로, 종료 일시를 비우기로 넣으면 본문에 null 로 보낸다', () async {
       respond(200, updatedSchedule);
 
       await dataSource.updateSchedule(
         const UpdateScheduleRequest(
           meetingId: 1,
           scheduleId: 20,
-          clearDescription: true,
+          description: '',
+          location: '',
           clearEndAt: true,
-          clearLocation: true,
         ),
       );
 
