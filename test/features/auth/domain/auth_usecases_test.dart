@@ -29,7 +29,7 @@ void main() {
 
     test('로그인 성공 시 서버에서 받은 토큰을 돌려준다', () async {
       final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
-      repository.nextTokens = const Jwt(
+      repository.loginResult = const Jwt(
         accessToken: 'access-abc',
         refreshToken: 'refresh-xyz',
       );

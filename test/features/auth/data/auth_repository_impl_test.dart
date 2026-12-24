@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
+import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/core/network/auth_interceptor.dart';
 import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/features/auth/data/datasources/auth_remote_data_source_impl.dart';
@@ -46,7 +46,9 @@ void main() {
 
     AuthRepositoryImpl repositoryWith(int statusCode, String body) {
       adapter = _StubAdapter(statusCode, body);
-      final dio = Dio()..httpClientAdapter = adapter;
+      final dio = Dio()
+        ..httpClientAdapter = adapter
+        ..interceptors.add(const ApiResponseInterceptor());
       return AuthRepositoryImpl(
         authRemoteDataSource: AuthRemoteDataSourceImpl(dio: dio),
       );
@@ -81,7 +83,7 @@ void main() {
       expect(result, const Jwt(accessToken: 'access', refreshToken: 'refresh'));
     });
 
-    test('로그인이 401 이면 unauthorized 코드의 ApiException 예외가 발생한다', () async {
+    test('로그인이 401 이면 UnauthorizedFailure 예외가 발생한다', () async {
       final repository = repositoryWith(
         401,
         jsonEncode({
@@ -97,24 +99,23 @@ void main() {
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'wrong123'),
         throwsA(
-          const ApiException(
-            code: ApiErrorCode.unauthorized,
+          const UnauthorizedFailure(
             message: '이메일 또는 비밀번호가 올바르지 않습니다.',
           ),
         ),
       );
     });
 
-    test('로그인 응답에 토큰이 없으면 unknown 코드의 ApiException 예외가 발생한다', () async {
+    test('로그인 응답에 토큰이 없으면 UnexpectedFailure 예외가 발생한다', () async {
       final repository = repositoryWith(200, _ok);
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(const ApiException(code: ApiErrorCode.unknown)),
+        throwsA(const UnexpectedFailure()),
       );
     });
 
-    test('로그인 응답에 토큰 필드가 빠지면 unknown 코드의 ApiException 예외가 발생한다', () async {
+    test('로그인 응답에 토큰 필드가 빠지면 UnexpectedFailure 예외가 발생한다', () async {
       final repository = repositoryWith(
         200,
         '{"success": true, "data": {}, "error": null}',
@@ -122,11 +123,11 @@ void main() {
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(const ApiException(code: ApiErrorCode.unknown)),
+        throwsA(const UnexpectedFailure()),
       );
     });
 
-    test('로그인 응답의 토큰 타입이 다르면 unknown 코드의 ApiException 예외가 발생한다', () async {
+    test('로그인 응답의 토큰 타입이 다르면 UnexpectedFailure 예외가 발생한다', () async {
       final repository = repositoryWith(
         200,
         '{"success": true, "error": null, '
@@ -135,7 +136,7 @@ void main() {
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(const ApiException(code: ApiErrorCode.unknown)),
+        throwsA(const UnexpectedFailure()),
       );
     });
 
@@ -150,7 +151,7 @@ void main() {
       );
     });
 
-    test('응답을 받지 못하면 network 코드의 ApiException 예외가 발생한다', () async {
+    test('응답을 받지 못하면 UnexpectedFailure 예외가 발생한다', () async {
       final dio = Dio()
         ..httpClientAdapter = _StubAdapter(200, '')
         ..interceptors.add(
@@ -169,7 +170,7 @@ void main() {
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(const ApiException(code: ApiErrorCode.network)),
+        throwsA(const UnexpectedFailure()),
       );
     });
   });
