@@ -9,7 +9,7 @@ class ScheduleStatusPill extends StatelessWidget {
   const ScheduleStatusPill({
     super.key,
     required this.isPast,
-    this.isVoting = false,
+    required this.isVoting,
   });
 
   final bool isPast;

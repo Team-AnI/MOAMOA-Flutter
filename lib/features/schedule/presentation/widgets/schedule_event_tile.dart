@@ -38,7 +38,10 @@ class ScheduleEventTile extends StatelessWidget {
                   location: schedule.location,
                 ),
               ),
-              ScheduleStatusPill(isPast: start.isBefore(DateTime.now())),
+              ScheduleStatusPill(
+                isPast: start.isBefore(DateTime.now()),
+                isVoting: schedule.isVoting,
+              ),
             ],
           ),
         ),
