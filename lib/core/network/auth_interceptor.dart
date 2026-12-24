@@ -62,8 +62,15 @@ class AuthInterceptor extends QueuedInterceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
-    if (err.response?.statusCode != 401 || !_requiresAuth(options)) {
-      return handler.next(err);
+    // 백엔드 에러코드(40101·40172)가 구현되면 HTTP 상태코드 대신 코드로 분기합니다.
+    switch (err.response?.statusCode) {
+      case 401:
+        if (!_requiresAuth(options)) {
+          handler.next(err);
+          return;
+        }
+      default:
+        return handler.next(err);
     }
     // 어떤 예외가 나도 handler 를 부릅니다. 부르지 않으면 뒤의 요청까지 모두 멈춥니다.
     try {
