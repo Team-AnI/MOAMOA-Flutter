@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:moamoa/core/network/utc_iso_string.dart';
 
 part 'update_schedule_request.freezed.dart';
 
@@ -31,12 +32,9 @@ extension UpdateScheduleRequestX on UpdateScheduleRequest {
     'title': ?title,
     if (description case final description?)
       'description': description.isEmpty ? null : description,
-    'startAt': ?_utcIsoString(startAt),
-    if (clearEndAt) 'endAt': null else 'endAt': ?_utcIsoString(endAt),
+    'startAt': ?utcIsoStringOrNull(startAt),
+    if (clearEndAt) 'endAt': null else 'endAt': ?utcIsoStringOrNull(endAt),
     if (location case final location?)
       'location': location.isEmpty ? null : location,
   };
 }
-
-String? _utcIsoString(DateTime? dateTime) =>
-    dateTime?.toUtc().toIso8601String();

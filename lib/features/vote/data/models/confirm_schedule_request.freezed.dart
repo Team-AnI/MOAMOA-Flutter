@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ConfirmScheduleRequest {
 
-@JsonKey(includeToJson: false) int get meetingId;@JsonKey(includeToJson: false) int get scheduleId;@JsonKey(toJson: _utcIsoString) DateTime get meetingTime;
+@JsonKey(includeToJson: false) int get meetingId;@JsonKey(includeToJson: false) int get scheduleId;@JsonKey(toJson: utcIsoString) DateTime get meetingTime;
 /// Create a copy of ConfirmScheduleRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $ConfirmScheduleRequestCopyWith<$Res>  {
   factory $ConfirmScheduleRequestCopyWith(ConfirmScheduleRequest value, $Res Function(ConfirmScheduleRequest) _then) = _$ConfirmScheduleRequestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId,@JsonKey(toJson: _utcIsoString) DateTime meetingTime
+@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId,@JsonKey(toJson: utcIsoString) DateTime meetingTime
 });
 
 
@@ -156,7 +156,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: _utcIsoString)  DateTime meetingTime)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: utcIsoString)  DateTime meetingTime)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConfirmScheduleRequest() when $default != null:
 return $default(_that.meetingId,_that.scheduleId,_that.meetingTime);case _:
@@ -177,7 +177,7 @@ return $default(_that.meetingId,_that.scheduleId,_that.meetingTime);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: _utcIsoString)  DateTime meetingTime)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: utcIsoString)  DateTime meetingTime)  $default,) {final _that = this;
 switch (_that) {
 case _ConfirmScheduleRequest():
 return $default(_that.meetingId,_that.scheduleId,_that.meetingTime);case _:
@@ -197,7 +197,7 @@ return $default(_that.meetingId,_that.scheduleId,_that.meetingTime);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: _utcIsoString)  DateTime meetingTime)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: utcIsoString)  DateTime meetingTime)?  $default,) {final _that = this;
 switch (_that) {
 case _ConfirmScheduleRequest() when $default != null:
 return $default(_that.meetingId,_that.scheduleId,_that.meetingTime);case _:
@@ -212,12 +212,12 @@ return $default(_that.meetingId,_that.scheduleId,_that.meetingTime);case _:
 @JsonSerializable()
 
 class _ConfirmScheduleRequest implements ConfirmScheduleRequest {
-  const _ConfirmScheduleRequest({@JsonKey(includeToJson: false) required this.meetingId, @JsonKey(includeToJson: false) required this.scheduleId, @JsonKey(toJson: _utcIsoString) required this.meetingTime});
+  const _ConfirmScheduleRequest({@JsonKey(includeToJson: false) required this.meetingId, @JsonKey(includeToJson: false) required this.scheduleId, @JsonKey(toJson: utcIsoString) required this.meetingTime});
   factory _ConfirmScheduleRequest.fromJson(Map<String, dynamic> json) => _$ConfirmScheduleRequestFromJson(json);
 
 @override@JsonKey(includeToJson: false) final  int meetingId;
 @override@JsonKey(includeToJson: false) final  int scheduleId;
-@override@JsonKey(toJson: _utcIsoString) final  DateTime meetingTime;
+@override@JsonKey(toJson: utcIsoString) final  DateTime meetingTime;
 
 /// Create a copy of ConfirmScheduleRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -252,7 +252,7 @@ abstract mixin class _$ConfirmScheduleRequestCopyWith<$Res> implements $ConfirmS
   factory _$ConfirmScheduleRequestCopyWith(_ConfirmScheduleRequest value, $Res Function(_ConfirmScheduleRequest) _then) = __$ConfirmScheduleRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId,@JsonKey(toJson: _utcIsoString) DateTime meetingTime
+@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId,@JsonKey(toJson: utcIsoString) DateTime meetingTime
 });
 
 

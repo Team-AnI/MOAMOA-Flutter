@@ -17,4 +17,4 @@ _SubmitMyVoteRequest _$SubmitMyVoteRequestFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$SubmitMyVoteRequestToJson(
   _SubmitMyVoteRequest instance,
-) => <String, dynamic>{'meetingTimes': _utcIsoStrings(instance.meetingTimes)};
+) => <String, dynamic>{'meetingTimes': utcIsoStrings(instance.meetingTimes)};
