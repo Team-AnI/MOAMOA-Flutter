@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SettlementPayment {
 
- int get id; int get amount; PaymentStatus get status; int? get memberId; String? get userName; DateTime? get submittedAt; DateTime? get refundedAt;
+ int get id; int get amount; PaymentStatus get status; int? get memberId; String? get userName; DateTime? get submittedAt;/// 관리자가 납부를 확인한 일시입니다. 확인 이력이 없으면 null입니다.
+ DateTime? get confirmedAt;/// 상세 조회에서 제공하는 반려 사유입니다. 사유가 없으면 null입니다.
+ String? get rejectionReason; DateTime? get refundedAt;
 /// Create a copy of SettlementPayment
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +28,16 @@ $SettlementPaymentCopyWith<SettlementPayment> get copyWith => _$SettlementPaymen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettlementPayment&&(identical(other.id, id) || other.id == id)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.status, status) || other.status == status)&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.refundedAt, refundedAt) || other.refundedAt == refundedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettlementPayment&&(identical(other.id, id) || other.id == id)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.status, status) || other.status == status)&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.confirmedAt, confirmedAt) || other.confirmedAt == confirmedAt)&&(identical(other.rejectionReason, rejectionReason) || other.rejectionReason == rejectionReason)&&(identical(other.refundedAt, refundedAt) || other.refundedAt == refundedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,amount,status,memberId,userName,submittedAt,refundedAt);
+int get hashCode => Object.hash(runtimeType,id,amount,status,memberId,userName,submittedAt,confirmedAt,rejectionReason,refundedAt);
 
 @override
 String toString() {
-  return 'SettlementPayment(id: $id, amount: $amount, status: $status, memberId: $memberId, userName: $userName, submittedAt: $submittedAt, refundedAt: $refundedAt)';
+  return 'SettlementPayment(id: $id, amount: $amount, status: $status, memberId: $memberId, userName: $userName, submittedAt: $submittedAt, confirmedAt: $confirmedAt, rejectionReason: $rejectionReason, refundedAt: $refundedAt)';
 }
 
 
@@ -46,7 +48,7 @@ abstract mixin class $SettlementPaymentCopyWith<$Res>  {
   factory $SettlementPaymentCopyWith(SettlementPayment value, $Res Function(SettlementPayment) _then) = _$SettlementPaymentCopyWithImpl;
 @useResult
 $Res call({
- int id, int amount, PaymentStatus status, int? memberId, String? userName, DateTime? submittedAt, DateTime? refundedAt
+ int id, int amount, PaymentStatus status, int? memberId, String? userName, DateTime? submittedAt, DateTime? confirmedAt, String? rejectionReason, DateTime? refundedAt
 });
 
 
@@ -63,7 +65,7 @@ class _$SettlementPaymentCopyWithImpl<$Res>
 
 /// Create a copy of SettlementPayment
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? amount = null,Object? status = null,Object? memberId = freezed,Object? userName = freezed,Object? submittedAt = freezed,Object? refundedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? amount = null,Object? status = null,Object? memberId = freezed,Object? userName = freezed,Object? submittedAt = freezed,Object? confirmedAt = freezed,Object? rejectionReason = freezed,Object? refundedAt = freezed,}) {
   return _then(SettlementPayment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
@@ -71,7 +73,9 @@ as int,status: null == status ? _self.status : status // ignore: cast_nullable_t
 as PaymentStatus,memberId: freezed == memberId ? _self.memberId : memberId // ignore: cast_nullable_to_non_nullable
 as int?,userName: freezed == userName ? _self.userName : userName // ignore: cast_nullable_to_non_nullable
 as String?,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,refundedAt: freezed == refundedAt ? _self.refundedAt : refundedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,confirmedAt: freezed == confirmedAt ? _self.confirmedAt : confirmedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,rejectionReason: freezed == rejectionReason ? _self.rejectionReason : rejectionReason // ignore: cast_nullable_to_non_nullable
+as String?,refundedAt: freezed == refundedAt ? _self.refundedAt : refundedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -157,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int amount,  PaymentStatus status,  int? memberId,  String? userName,  DateTime? submittedAt,  DateTime? refundedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int amount,  PaymentStatus status,  int? memberId,  String? userName,  DateTime? submittedAt,  DateTime? confirmedAt,  String? rejectionReason,  DateTime? refundedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettlementPayment() when $default != null:
-return $default(_that.id,_that.amount,_that.status,_that.memberId,_that.userName,_that.submittedAt,_that.refundedAt);case _:
+return $default(_that.id,_that.amount,_that.status,_that.memberId,_that.userName,_that.submittedAt,_that.confirmedAt,_that.rejectionReason,_that.refundedAt);case _:
   return orElse();
 
 }
@@ -178,10 +182,10 @@ return $default(_that.id,_that.amount,_that.status,_that.memberId,_that.userName
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int amount,  PaymentStatus status,  int? memberId,  String? userName,  DateTime? submittedAt,  DateTime? refundedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int amount,  PaymentStatus status,  int? memberId,  String? userName,  DateTime? submittedAt,  DateTime? confirmedAt,  String? rejectionReason,  DateTime? refundedAt)  $default,) {final _that = this;
 switch (_that) {
 case _SettlementPayment():
-return $default(_that.id,_that.amount,_that.status,_that.memberId,_that.userName,_that.submittedAt,_that.refundedAt);case _:
+return $default(_that.id,_that.amount,_that.status,_that.memberId,_that.userName,_that.submittedAt,_that.confirmedAt,_that.rejectionReason,_that.refundedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +202,10 @@ return $default(_that.id,_that.amount,_that.status,_that.memberId,_that.userName
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int amount,  PaymentStatus status,  int? memberId,  String? userName,  DateTime? submittedAt,  DateTime? refundedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int amount,  PaymentStatus status,  int? memberId,  String? userName,  DateTime? submittedAt,  DateTime? confirmedAt,  String? rejectionReason,  DateTime? refundedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _SettlementPayment() when $default != null:
-return $default(_that.id,_that.amount,_that.status,_that.memberId,_that.userName,_that.submittedAt,_that.refundedAt);case _:
+return $default(_that.id,_that.amount,_that.status,_that.memberId,_that.userName,_that.submittedAt,_that.confirmedAt,_that.rejectionReason,_that.refundedAt);case _:
   return null;
 
 }
@@ -213,7 +217,7 @@ return $default(_that.id,_that.amount,_that.status,_that.memberId,_that.userName
 
 
 class _SettlementPayment implements SettlementPayment {
-  const _SettlementPayment({required this.id, required this.amount, required this.status, this.memberId, this.userName, this.submittedAt, this.refundedAt});
+  const _SettlementPayment({required this.id, required this.amount, required this.status, this.memberId, this.userName, this.submittedAt, this.confirmedAt, this.rejectionReason, this.refundedAt});
   
 
 @override final  int id;
@@ -222,6 +226,10 @@ class _SettlementPayment implements SettlementPayment {
 @override final  int? memberId;
 @override final  String? userName;
 @override final  DateTime? submittedAt;
+/// 관리자가 납부를 확인한 일시입니다. 확인 이력이 없으면 null입니다.
+@override final  DateTime? confirmedAt;
+/// 상세 조회에서 제공하는 반려 사유입니다. 사유가 없으면 null입니다.
+@override final  String? rejectionReason;
 @override final  DateTime? refundedAt;
 
 /// Create a copy of SettlementPayment
@@ -234,16 +242,16 @@ _$SettlementPaymentCopyWith<_SettlementPayment> get copyWith => __$SettlementPay
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettlementPayment&&(identical(other.id, id) || other.id == id)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.status, status) || other.status == status)&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.refundedAt, refundedAt) || other.refundedAt == refundedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettlementPayment&&(identical(other.id, id) || other.id == id)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.status, status) || other.status == status)&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.submittedAt, submittedAt) || other.submittedAt == submittedAt)&&(identical(other.confirmedAt, confirmedAt) || other.confirmedAt == confirmedAt)&&(identical(other.rejectionReason, rejectionReason) || other.rejectionReason == rejectionReason)&&(identical(other.refundedAt, refundedAt) || other.refundedAt == refundedAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,amount,status,memberId,userName,submittedAt,refundedAt);
+int get hashCode => Object.hash(runtimeType,id,amount,status,memberId,userName,submittedAt,confirmedAt,rejectionReason,refundedAt);
 
 @override
 String toString() {
-  return 'SettlementPayment(id: $id, amount: $amount, status: $status, memberId: $memberId, userName: $userName, submittedAt: $submittedAt, refundedAt: $refundedAt)';
+  return 'SettlementPayment(id: $id, amount: $amount, status: $status, memberId: $memberId, userName: $userName, submittedAt: $submittedAt, confirmedAt: $confirmedAt, rejectionReason: $rejectionReason, refundedAt: $refundedAt)';
 }
 
 
@@ -254,7 +262,7 @@ abstract mixin class _$SettlementPaymentCopyWith<$Res> implements $SettlementPay
   factory _$SettlementPaymentCopyWith(_SettlementPayment value, $Res Function(_SettlementPayment) _then) = __$SettlementPaymentCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int amount, PaymentStatus status, int? memberId, String? userName, DateTime? submittedAt, DateTime? refundedAt
+ int id, int amount, PaymentStatus status, int? memberId, String? userName, DateTime? submittedAt, DateTime? confirmedAt, String? rejectionReason, DateTime? refundedAt
 });
 
 
@@ -271,7 +279,7 @@ class __$SettlementPaymentCopyWithImpl<$Res>
 
 /// Create a copy of SettlementPayment
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? amount = null,Object? status = null,Object? memberId = freezed,Object? userName = freezed,Object? submittedAt = freezed,Object? refundedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? amount = null,Object? status = null,Object? memberId = freezed,Object? userName = freezed,Object? submittedAt = freezed,Object? confirmedAt = freezed,Object? rejectionReason = freezed,Object? refundedAt = freezed,}) {
   return _then(_SettlementPayment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
@@ -279,7 +287,9 @@ as int,status: null == status ? _self.status : status // ignore: cast_nullable_t
 as PaymentStatus,memberId: freezed == memberId ? _self.memberId : memberId // ignore: cast_nullable_to_non_nullable
 as int?,userName: freezed == userName ? _self.userName : userName // ignore: cast_nullable_to_non_nullable
 as String?,submittedAt: freezed == submittedAt ? _self.submittedAt : submittedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,refundedAt: freezed == refundedAt ? _self.refundedAt : refundedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,confirmedAt: freezed == confirmedAt ? _self.confirmedAt : confirmedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,rejectionReason: freezed == rejectionReason ? _self.rejectionReason : rejectionReason // ignore: cast_nullable_to_non_nullable
+as String?,refundedAt: freezed == refundedAt ? _self.refundedAt : refundedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }

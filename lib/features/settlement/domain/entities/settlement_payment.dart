@@ -16,6 +16,12 @@ abstract class SettlementPayment with _$SettlementPayment {
     int? memberId,
     String? userName,
     DateTime? submittedAt,
+
+    /// 관리자가 납부를 확인한 일시입니다. 확인 이력이 없으면 null입니다.
+    DateTime? confirmedAt,
+
+    /// 상세 조회에서 제공하는 반려 사유입니다. 사유가 없으면 null입니다.
+    String? rejectionReason,
     DateTime? refundedAt,
   }) = _SettlementPayment;
 }

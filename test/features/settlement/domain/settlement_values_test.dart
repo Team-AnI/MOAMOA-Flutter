@@ -79,6 +79,8 @@ void main() {
       expect(mine.userName, isNull);
       expect(mine.id, 81);
       expect(mine.status, PaymentStatus.unpaid);
+      expect(mine.confirmedAt, isNull);
+      expect(mine.rejectionReason, isNull);
     });
 
     test('관리자 목록은 탈퇴한 사용자도 회원 ID와 서버 표시 이름을 유지한다', () {
@@ -92,6 +94,68 @@ void main() {
       final refunded = payment.copyWith(status: PaymentStatus.refunded);
       expect(refunded.memberId, 3);
       expect(refunded.userName, '탈퇴한 사용자');
+    });
+
+    test('본인 내역은 환불 상태로 복사해도 확인 일시를 유지한다', () {
+      final confirmedAt = DateTime.parse('2026-12-24T10:00:00+09:00');
+      final refundedAt = DateTime.parse('2026-12-24T11:00:00+09:00');
+      final payment = SettlementPayment(
+        id: 81,
+        amount: 15000,
+        status: PaymentStatus.paid,
+        confirmedAt: confirmedAt,
+      );
+
+      final refunded = payment.copyWith(
+        status: PaymentStatus.refunded,
+        refundedAt: refundedAt,
+      );
+
+      expect(refunded.confirmedAt, confirmedAt);
+      expect(refunded.refundedAt, refundedAt);
+      expect(refunded.memberId, isNull);
+      expect(refunded.userName, isNull);
+      expect(payment.status, PaymentStatus.paid);
+      expect(payment.refundedAt, isNull);
+    });
+
+    test('관리자 내역은 표시 이름을 바꿔 복사해도 회원 ID와 반려 사유를 유지한다', () {
+      const payment = SettlementPayment(
+        id: 82,
+        amount: 15000,
+        status: PaymentStatus.unpaid,
+        memberId: 3,
+        userName: '김모아',
+        rejectionReason: '입금 내역을 확인할 수 없습니다.',
+      );
+
+      final updated = payment.copyWith(userName: '탈퇴한 사용자');
+
+      expect(updated.memberId, 3);
+      expect(updated.rejectionReason, payment.rejectionReason);
+      expect(updated.confirmedAt, isNull);
+      expect(payment.userName, '김모아');
+    });
+
+    test('상세 이력 값을 명시적 null로 비워도 원본 값은 유지된다', () {
+      final confirmedAt = DateTime.parse('2026-12-24T10:00:00+09:00');
+      final approved = SettlementPayment(
+        id: 81,
+        amount: 15000,
+        status: PaymentStatus.paid,
+        confirmedAt: confirmedAt,
+      );
+      const rejected = SettlementPayment(
+        id: 82,
+        amount: 15000,
+        status: PaymentStatus.unpaid,
+        rejectionReason: '입금 내역을 확인할 수 없습니다.',
+      );
+
+      expect(approved.copyWith(confirmedAt: null).confirmedAt, isNull);
+      expect(rejected.copyWith(rejectionReason: null).rejectionReason, isNull);
+      expect(approved.confirmedAt, confirmedAt);
+      expect(rejected.rejectionReason, '입금 내역을 확인할 수 없습니다.');
     });
   });
 
