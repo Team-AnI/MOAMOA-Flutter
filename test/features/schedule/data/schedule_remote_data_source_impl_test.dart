@@ -276,7 +276,7 @@ void main() {
                 "location": "반포 한강공원", "status": "SCHEDULED"}}
     ''';
 
-    test('바꾼 필드만 본문에 담아 일정 경로로 PATCH 하고, 일시는 UTC 로 보낸다', () async {
+    test('값을 넣은 필드를 본문에 담아 일정 경로로 PATCH 하고, 일시는 UTC 로 보낸다', () async {
       respond(200, updatedSchedule);
 
       await dataSource.updateSchedule(
@@ -284,7 +284,10 @@ void main() {
           meetingId: 1,
           scheduleId: 20,
           title: '11월 정기 러닝',
-          startAt: DateTime.utc(2026, 11, 7, 22),
+          description: '반포 한강공원 집합',
+          startAt: DateTime.parse('2026-11-08T07:00:00+09:00'),
+          endAt: DateTime.parse('2026-11-08T09:00:00+09:00'),
+          location: '반포 한강공원',
         ),
       );
 
@@ -292,8 +295,25 @@ void main() {
       expect(adapter.request!.path, '/v1/meetings/1/schedules/20');
       expect(adapter.request!.data, {
         'title': '11월 정기 러닝',
+        'description': '반포 한강공원 집합',
         'startAt': '2026-11-07T22:00:00.000Z',
+        'endAt': '2026-11-08T00:00:00.000Z',
+        'location': '반포 한강공원',
       });
+    });
+
+    test('제목만 넣으면 나머지 필드는 본문에서 뺀다', () async {
+      respond(200, updatedSchedule);
+
+      await dataSource.updateSchedule(
+        const UpdateScheduleRequest(
+          meetingId: 1,
+          scheduleId: 20,
+          title: '11월 정기 러닝',
+        ),
+      );
+
+      expect(adapter.request!.data, {'title': '11월 정기 러닝'});
     });
 
     test('설명·장소를 빈 문자열로, 종료 일시를 비우기로 넣으면 본문에 null 로 보낸다', () async {
