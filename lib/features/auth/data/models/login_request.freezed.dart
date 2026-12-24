@@ -36,10 +36,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,email,password);
 
-@override
-String toString() {
-  return 'LoginRequest(email: $email, password: $password)';
-}
 
 
 }
@@ -210,8 +206,8 @@ return $default(_that.email,_that.password);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _LoginRequest implements LoginRequest {
-  const _LoginRequest({required this.email, required this.password});
+class _LoginRequest extends LoginRequest {
+  const _LoginRequest({required this.email, required this.password}): super._();
   factory _LoginRequest.fromJson(Map<String, dynamic> json) => _$LoginRequestFromJson(json);
 
 @override final  String email;
@@ -237,10 +233,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,email,password);
 
-@override
-String toString() {
-  return 'LoginRequest(email: $email, password: $password)';
-}
 
 
 }
