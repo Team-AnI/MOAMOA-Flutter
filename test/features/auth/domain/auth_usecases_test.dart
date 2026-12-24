@@ -50,7 +50,7 @@ void main() {
       final exception = Exception('로그인 실패');
       repository.error = exception;
 
-      expect(
+      await expectLater(
         () => loginWithEmail(
           const LoginWithEmailParams(
             email: 'moa@example.com',
