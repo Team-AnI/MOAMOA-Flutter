@@ -1,4 +1,8 @@
 import '../models/create_schedule_request.dart';
+import '../models/delete_schedule_request.dart';
+import '../models/fetch_schedule_request.dart';
+import '../models/fetch_schedules_request.dart';
+import '../models/schedule_model.dart';
 
 /// 일정 API 호출 (API 명세 2장)
 abstract interface class ScheduleRemoteDataSource {
@@ -6,4 +10,17 @@ abstract interface class ScheduleRemoteDataSource {
   ///
   /// 응답에는 scheduleId·title·startAt 만 있어 일정 전체(ScheduleModel)로 읽지 않습니다.
   Future<int> createSchedule(CreateScheduleRequest request);
+
+  /// GET /v1/meetings/{meetingId}/schedules?from=&to=. 기간과 겹치는 일정을 시작 일시 순으로 돌려줍니다.
+  ///
+  /// 목록 응답에는 description 이 없습니다.
+  Future<List<ScheduleModel>> fetchSchedules(FetchSchedulesRequest request);
+
+  /// GET /v1/meetings/{meetingId}/schedules/{scheduleId}. 설명까지 담긴 일정 한 건을 돌려줍니다.
+  Future<ScheduleModel> fetchSchedule(FetchScheduleRequest request);
+
+  /// DELETE /v1/meetings/{meetingId}/schedules/{scheduleId}. 일정의 출석·투표·참석 응답도 함께 지워집니다.
+  ///
+  /// 응답의 scheduleId 는 요청한 값과 같아 돌려주지 않습니다.
+  Future<void> deleteSchedule(DeleteScheduleRequest request);
 }

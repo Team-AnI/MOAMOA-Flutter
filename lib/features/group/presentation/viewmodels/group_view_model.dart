@@ -9,6 +9,7 @@ import '../../domain/usecases/params/get_group_invite_code_params.dart';
 import '../../domain/usecases/params/get_group_params.dart';
 import '../../domain/usecases/params/join_group_params.dart';
 import '../../domain/usecases/params/update_group_params.dart';
+import '../group_error.dart';
 import '../providers/group_providers.dart';
 import 'group_state.dart';
 
@@ -52,7 +53,7 @@ class GroupViewModel extends Notifier<GroupState> {
       state = GroupState(
         groups: previous.groups,
         currentGroup: previous.currentGroup,
-        errorMessage: _message(error),
+        errorMessage: groupErrorMessage(error),
         failureReason: error is GroupFailure ? error.reason : null,
       );
     }
@@ -87,7 +88,7 @@ class GroupViewModel extends Notifier<GroupState> {
       if (ref.mounted) {
         state = reportFailureInState
             ? previous.copyWith(
-                errorMessage: _message(error),
+                errorMessage: groupErrorMessage(error),
                 failureReason: error is GroupFailure ? error.reason : null,
               )
             : previous;
@@ -103,7 +104,7 @@ class GroupViewModel extends Notifier<GroupState> {
     required String name,
     required String description,
   }) {
-    return _submit(
+    return _submitForm(
       () => ref.read(createGroupProvider)(
         CreateGroupParams(name: name, description: description),
       ),
@@ -111,7 +112,7 @@ class GroupViewModel extends Notifier<GroupState> {
   }
 
   Future<CurrentGroup?> join(String inviteCode) {
-    return _submit(() async {
+    return _submitForm(() async {
       try {
         return await ref.read(joinGroupProvider)(
           JoinGroupParams(inviteCode: inviteCode),
@@ -127,7 +128,45 @@ class GroupViewModel extends Notifier<GroupState> {
     });
   }
 
-  Future<CurrentGroup?> _submit(Future<CurrentGroup> Function() action) async {
+  /// 생성·가입 실패는 Future의 오류로 폼에 전달합니다.
+  /// 목록 조회의 오류·재시도 상태는 제출로 바꾸지 않습니다.
+  Future<CurrentGroup?> _submitForm(
+    Future<CurrentGroup> Function() action,
+  ) async {
+    if (state.isBusy) return null;
+    state = state.copyWith(isSubmitting: true);
+    try {
+      final current = await action();
+      if (!ref.mounted) return null;
+      state = state.copyWith(
+        isSubmitting: false,
+        groups: _groupsWith(groups: state.groups, current: current),
+        currentGroup: current,
+      );
+      return current;
+    } catch (_) {
+      if (ref.mounted) state = state.copyWith(isSubmitting: false);
+      rethrow;
+    }
+  }
+
+  List<CurrentGroup> _groupsWith({
+    required List<CurrentGroup> groups,
+    required CurrentGroup current,
+  }) {
+    final exists = groups.any((entry) => entry.group.id == current.group.id);
+    return List.unmodifiable(
+      exists
+          ? groups.map(
+              (entry) => entry.group.id == current.group.id ? current : entry,
+            )
+          : [...groups, current],
+    );
+  }
+
+  Future<CurrentGroup?> _submitUpdate(
+    Future<CurrentGroup> Function() action,
+  ) async {
     if (state.isSubmitting || state.isLoading) return null;
     final previous = state;
     state = GroupState(
@@ -138,19 +177,8 @@ class GroupViewModel extends Notifier<GroupState> {
     try {
       final current = await action();
       if (!ref.mounted) return null;
-      final exists = previous.groups.any(
-        (entry) => entry.group.id == current.group.id,
-      );
-      final groups = exists
-          ? previous.groups
-                .map(
-                  (entry) =>
-                      entry.group.id == current.group.id ? current : entry,
-                )
-                .toList()
-          : [...previous.groups, current];
       state = GroupState(
-        groups: List.unmodifiable(groups),
+        groups: _groupsWith(groups: previous.groups, current: current),
         currentGroup: current,
       );
       return current;
@@ -159,7 +187,7 @@ class GroupViewModel extends Notifier<GroupState> {
         state = GroupState(
           groups: previous.groups,
           currentGroup: previous.currentGroup,
-          errorMessage: _message(error),
+          errorMessage: groupErrorMessage(error),
           failureReason: error is GroupFailure ? error.reason : null,
         );
       }
@@ -180,7 +208,7 @@ class GroupViewModel extends Notifier<GroupState> {
     if (changedName == null && changedDescription == null) {
       return Future.value(null);
     }
-    return _submit(() async {
+    return _submitUpdate(() async {
       final updated = await ref.read(updateGroupProvider)(
         UpdateGroupParams(
           currentGroup: current,
@@ -215,7 +243,7 @@ class GroupViewModel extends Notifier<GroupState> {
         if (ref.mounted) {
           state = previous.copyWith(
             isSubmitting: false,
-            errorMessage: _message(error),
+            errorMessage: groupErrorMessage(error),
             failureReason: error.reason,
           );
         }
@@ -225,7 +253,7 @@ class GroupViewModel extends Notifier<GroupState> {
       if (ref.mounted) {
         state = previous.copyWith(
           isSubmitting: false,
-          errorMessage: _message(error),
+          errorMessage: groupErrorMessage(error),
         );
       }
       return false;
@@ -251,28 +279,11 @@ class GroupViewModel extends Notifier<GroupState> {
         state = GroupState(
           groups: state.groups,
           currentGroup: state.currentGroup,
-          errorMessage: _message(error),
+          errorMessage: groupErrorMessage(error),
           failureReason: error is GroupFailure ? error.reason : null,
         );
       }
       return null;
     }
-  }
-
-  String _message(Object error) {
-    if (error is GroupFailure) {
-      return switch (error.reason) {
-        GroupFailureReason.invalidResponse => '서버 응답을 표시할 수 없습니다.',
-        GroupFailureReason.invalidCode => '유효하지 않은 초대 코드입니다.',
-        GroupFailureReason.notFound => '모임을 찾을 수 없습니다. 목록을 새로고침해주세요.',
-        GroupFailureReason.unauthorized => '로그인이 필요합니다.',
-        GroupFailureReason.validation => '입력 내용을 확인해주세요.',
-        GroupFailureReason.alreadyJoined => '이미 참여 중인 모임입니다.',
-        GroupFailureReason.forbidden => '모임 관리자 권한이 필요합니다.',
-        GroupFailureReason.conflict ||
-        GroupFailureReason.unavailable => '요청을 완료하지 못했습니다. 다시 시도해주세요.',
-      };
-    }
-    return '요청을 완료하지 못했습니다. 다시 시도해주세요.';
   }
 }
