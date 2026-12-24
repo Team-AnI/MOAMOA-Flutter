@@ -8,6 +8,7 @@ import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_detail_page.dart';
 import 'package:moamoa/features/schedule/presentation/providers/schedule_providers.dart';
 
@@ -94,6 +95,18 @@ void main() {
 
       await pumpDetailPage(tester);
 
+      expect(find.textContaining('진행'), findsNothing);
+    });
+
+    testWidgets('투표 중 일정이면 임시 시작 시각과 진행 시간 대신 투표 중 문구를 보여준다', (tester) async {
+      repository.schedules = [run.copyWith(status: ScheduleStatus.voting)];
+
+      await pumpDetailPage(tester);
+
+      expect(find.text('투표로 시간을 정하는 중이에요'), findsOneWidget);
+      expect(find.text('투표'), findsOneWidget);
+      expect(find.text('화요일 오후 7:00'), findsNothing);
+      expect(find.text('20'), findsNothing);
       expect(find.textContaining('진행'), findsNothing);
     });
 
