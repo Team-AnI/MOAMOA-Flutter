@@ -7,6 +7,11 @@ part 'jwt_model.g.dart';
 /// 로그인(7-2) 응답의 토큰
 @freezed
 abstract class JwtModel with _$JwtModel {
+  const JwtModel._();
+
+  @override
+  String toString() => 'JwtModel([redacted])';
+
   const factory JwtModel({
     required String accessToken,
     required String refreshToken,
