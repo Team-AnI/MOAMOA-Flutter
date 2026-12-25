@@ -83,6 +83,32 @@ void main() {
       expect(result, const Jwt(accessToken: 'access', refreshToken: 'refresh'));
     });
 
+    test('accessToken 이 빈 문자열이면 UnexpectedFailure 예외가 발생한다', () async {
+      final repository = repositoryWith(
+        200,
+        '{"success": true, "error": null, '
+        '"data": {"accessToken": "", "refreshToken": "refresh"}}',
+      );
+
+      await expectLater(
+        repository.login(email: 'moa@example.com', password: 'moamoa123'),
+        throwsA(const UnexpectedFailure()),
+      );
+    });
+
+    test('refreshToken 이 공백만 있으면 UnexpectedFailure 예외가 발생한다', () async {
+      final repository = repositoryWith(
+        200,
+        '{"success": true, "error": null, '
+        '"data": {"accessToken": "access", "refreshToken": "   "}}',
+      );
+
+      await expectLater(
+        repository.login(email: 'moa@example.com', password: 'moamoa123'),
+        throwsA(const UnexpectedFailure()),
+      );
+    });
+
     test('로그인이 401 이면 UnauthorizedFailure 예외가 발생한다', () async {
       final repository = repositoryWith(
         401,
@@ -98,11 +124,7 @@ void main() {
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'wrong123'),
-        throwsA(
-          const UnauthorizedFailure(
-            message: '이메일 또는 비밀번호가 올바르지 않습니다.',
-          ),
-        ),
+        throwsA(const UnauthorizedFailure(message: '이메일 또는 비밀번호가 올바르지 않습니다.')),
       );
     });
 
