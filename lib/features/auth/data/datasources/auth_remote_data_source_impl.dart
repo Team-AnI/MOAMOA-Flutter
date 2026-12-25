@@ -26,6 +26,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
     final data = response.data;
     if (data == null) throw response.badResponse();
-    return JwtModel.fromJson(data);
+    final model = JwtModel.fromJson(data);
+    if (model.accessToken.trim().isEmpty || model.refreshToken.trim().isEmpty) {
+      throw response.badResponse();
+    }
+    return model;
   }
 }

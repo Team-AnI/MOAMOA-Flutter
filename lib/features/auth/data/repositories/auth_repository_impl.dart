@@ -9,22 +9,19 @@ import '../models/jwt_model.dart';
 import '../models/login_request.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  const AuthRepositoryImpl({
-    required AuthRemoteDataSource authRemoteDataSource,
-  }) : _authRemoteDataSource = authRemoteDataSource;
+  const AuthRepositoryImpl({required AuthRemoteDataSource authRemoteDataSource})
+    : _authRemoteDataSource = authRemoteDataSource;
 
   final AuthRemoteDataSource _authRemoteDataSource;
 
   @override
   Future<Jwt> login({required String email, required String password}) {
-    return _guard(
-      () async {
-        final result = await _authRemoteDataSource.login(
-          LoginRequest(email: email, password: password),
-        );
-        return result.toEntity();
-      },
-    );
+    return _guard(() async {
+      final result = await _authRemoteDataSource.login(
+        LoginRequest(email: email, password: password),
+      );
+      return result.toEntity();
+    });
   }
 
   /// Dio 오류와 응답 해석 실패를 [AppFailure] 로 바꿉니다.
