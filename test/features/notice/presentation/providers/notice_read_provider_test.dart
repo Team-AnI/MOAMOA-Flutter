@@ -36,7 +36,9 @@ void main() {
     });
 
     test('읽음 처리가 AppFailure 로 실패해도 오류 없이 끝난다', () async {
-      repository.readError = const AppFailure.forbidden(message: '모임 구성원이 아닙니다.');
+      repository.readError = const AppFailure.forbidden(
+        message: '모임 구성원이 아닙니다.',
+      );
 
       await container.read(noticeReadProvider(request).future);
 
@@ -44,7 +46,7 @@ void main() {
     });
 
     test('읽음 처리가 공지 예외가 아닌 오류로 실패해도 오류 없이 끝난다', () async {
-      repository.readError = Exception('시간 초과');
+      repository.readError = const UnexpectedFailure();
 
       await container.read(noticeReadProvider(request).future);
 
