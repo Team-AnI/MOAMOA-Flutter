@@ -1,3 +1,5 @@
+import 'package:moamoa/core/domain/app_failure.dart';
+
 import '../entities/notice.dart';
 import '../entities/notice_list_result.dart';
 

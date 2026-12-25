@@ -219,7 +219,7 @@ void main() {
       await tester.tap(find.text('공지 등록'));
       await tester.pumpAndSettle();
 
-      expect(find.text('네트워크 연결을 확인해주세요.'), findsOneWidget);
+      expect(find.text('일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'), findsOneWidget);
       expect(find.text('다시 시도'), findsOneWidget);
       expect(find.text('10월 회비 안내'), findsOneWidget);
       expect(find.text('10일까지 납부'), findsOneWidget);
@@ -456,7 +456,7 @@ void main() {
       repository.createGate!.complete();
       await tester.pumpAndSettle();
 
-      expect(find.text('네트워크 연결을 확인해주세요.'), findsOneWidget);
+      expect(find.text('일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'), findsOneWidget);
     });
 
     testWidgets('등록 요청 중 닫기를 눌렀어도 등록에 실패하면 작성한 내용이 남은 화면에 머문다', (tester) async {
@@ -789,7 +789,7 @@ void main() {
     testWidgets('읽음 처리가 실패해도 공지를 그대로 보여준다', (tester) async {
       final repository = FakeNoticeRepository(
         notices: [buildNotice(1, title: '10월 회비 안내', content: '10일까지 납부')],
-      )..readError = Exception('시간 초과');
+      )..readError = const UnexpectedFailure();
       await pumpPage(tester, repository, page);
       await tester.pumpAndSettle();
 
