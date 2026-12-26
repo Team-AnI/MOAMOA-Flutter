@@ -16,4 +16,4 @@ _ConfirmScheduleRequest _$ConfirmScheduleRequestFromJson(
 
 Map<String, dynamic> _$ConfirmScheduleRequestToJson(
   _ConfirmScheduleRequest instance,
-) => <String, dynamic>{'meetingTime': _utcIsoString(instance.meetingTime)};
+) => <String, dynamic>{'meetingTime': utcIsoString(instance.meetingTime)};

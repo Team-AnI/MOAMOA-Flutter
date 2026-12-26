@@ -19,6 +19,6 @@ _CreateVoteRequest _$CreateVoteRequestFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$CreateVoteRequestToJson(_CreateVoteRequest instance) =>
     <String, dynamic>{
       'title': instance.title,
-      'voteDeadlineAt': _utcIsoString(instance.voteDeadlineAt),
-      'meetingTimes': _utcIsoStrings(instance.meetingTimes),
+      'voteDeadlineAt': utcIsoString(instance.voteDeadlineAt),
+      'meetingTimes': utcIsoStrings(instance.meetingTimes),
     };
