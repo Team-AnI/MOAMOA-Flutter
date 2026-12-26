@@ -20,6 +20,10 @@ final class UpdateMyProfileParams extends Params {
 
   @override
   List<Object?> get props => [name, phone, color];
+
+  @override
+  String toString() =>
+      'UpdateMyProfileParams(name: $name, phone: ***, color: $color)';
 }
 
 /// 프로필 편집 (7-8). 이름·휴대폰·프로필 색을 저장하고 바뀐 내 정보를 돌려줍니다.
