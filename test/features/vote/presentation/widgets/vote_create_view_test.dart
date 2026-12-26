@@ -139,6 +139,15 @@ void main() {
       expect(find.text('2개 항목을 채우면 투표를 시작할 수 있어요'), findsOneWidget);
     });
 
+    testWidgets('이름이 채워진 입력값을 받으면 이름 칸에 그 이름을 보여준다', (tester) async {
+      await pumpView(tester, form: filled);
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller?.text,
+        '10월 정기 모임',
+      );
+    });
+
     testWidgets('일정 이름은 50자를 넘겨 입력해도 50자까지만 알린다', (tester) async {
       await pumpView(tester);
 

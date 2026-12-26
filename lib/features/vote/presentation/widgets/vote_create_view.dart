@@ -180,7 +180,9 @@ class _CreateForm extends StatelessWidget {
           VoteField(
             label: '일정 이름',
             error: form.titleError,
-            input: TextField(
+            // 이름 칸은 처음 그릴 때 받은 이름으로 채우고, 이후 입력은 onTitleChanged 로 알립니다.
+            input: TextFormField(
+              initialValue: form.title,
               onChanged: onTitleChanged,
               readOnly: submitting,
               inputFormatters: [LengthLimitingTextInputFormatter(50)],
