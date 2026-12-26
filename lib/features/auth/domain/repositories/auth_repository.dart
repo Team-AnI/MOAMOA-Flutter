@@ -54,6 +54,7 @@ abstract interface class AuthRepository {
     required ProfileColor color,
   });
 
-  /// 7-8 내 프로필 색 변경 (가입 직후)
+  /// 7-8 내 프로필 색 변경 (가입 직후). color 만 보내는 PATCH 요청입니다.
+  /// name·phone 은 현재 값 그대로 유지되므로 사전 조회가 필요 없습니다.
   Future<void> updateProfileColor({required ProfileColor color});
 }
