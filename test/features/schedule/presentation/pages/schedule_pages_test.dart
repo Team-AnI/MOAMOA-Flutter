@@ -54,7 +54,9 @@ void main() {
             return isAdmin ? MemberRole.admin : MemberRole.member;
           }),
         ],
-        child: MaterialApp(home: page),
+        child: MaterialApp(
+          home: page is ScheduleListPage ? Scaffold(body: page) : page,
+        ),
       ),
     );
     await tester.pumpAndSettle();

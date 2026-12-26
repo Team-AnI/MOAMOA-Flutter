@@ -59,7 +59,11 @@ class GroupViewModel extends Notifier<GroupState> {
     }
   }
 
-  Future<bool> selectGroup(int groupId) async {
+  /// 실패 안내를 직접 표시하는 호출자는 [reportFailureInState]를 끌 수 있습니다.
+  Future<bool> selectGroup(
+    int groupId, {
+    bool reportFailureInState = true,
+  }) async {
     if (state.isSubmitting || state.isLoading) return false;
     final previous = state;
     state = GroupState(
@@ -82,14 +86,17 @@ class GroupViewModel extends Notifier<GroupState> {
       return true;
     } on Exception catch (error) {
       if (ref.mounted) {
-        state = GroupState(
-          groups: previous.groups,
-          currentGroup: previous.currentGroup,
-          errorMessage: groupErrorMessage(error),
-          failureReason: error is GroupFailure ? error.reason : null,
-        );
+        state = reportFailureInState
+            ? previous.copyWith(
+                errorMessage: groupErrorMessage(error),
+                failureReason: error is GroupFailure ? error.reason : null,
+              )
+            : previous;
       }
       return false;
+    } on Error {
+      if (ref.mounted) state = previous;
+      rethrow;
     }
   }
 
