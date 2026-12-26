@@ -6,6 +6,7 @@ import '../models/delete_schedule_request.dart';
 import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
+import '../models/submit_my_response_request.dart';
 import '../models/update_schedule_request.dart';
 import 'schedule_remote_data_source.dart';
 
@@ -68,6 +69,14 @@ class ScheduleRemoteDataSourceImpl implements ScheduleRemoteDataSource {
   Future<void> updateSchedule(UpdateScheduleRequest request) async {
     await _dio.patch<Map<String, dynamic>>(
       '${_schedulesPath(request.meetingId)}/${request.scheduleId}',
+      data: request.toJson(),
+    );
+  }
+
+  @override
+  Future<void> submitMyResponse(SubmitMyResponseRequest request) async {
+    await _dio.put<Map<String, dynamic>>(
+      '${_schedulesPath(request.meetingId)}/${request.scheduleId}/responses/me',
       data: request.toJson(),
     );
   }
