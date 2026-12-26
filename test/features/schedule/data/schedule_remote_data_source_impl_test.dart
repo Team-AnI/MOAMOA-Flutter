@@ -8,6 +8,8 @@ import 'package:moamoa/features/schedule/data/models/create_schedule_request.dar
 import 'package:moamoa/features/schedule/data/models/delete_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedules_request.dart';
+import 'package:moamoa/features/schedule/data/models/schedule_response_status.dart';
+import 'package:moamoa/features/schedule/data/models/submit_my_response_request.dart';
 import 'package:moamoa/features/schedule/data/models/update_schedule_request.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
@@ -345,6 +347,58 @@ void main() {
           clearEndAt: true,
         ),
         throwsA(isA<AssertionError>()),
+      );
+    });
+  });
+
+  group('2-6 내 참석 응답', () {
+    for (final (status, value) in const [
+      (ScheduleResponseStatus.attending, 'ATTENDING'),
+      (ScheduleResponseStatus.notAttending, 'NOT_ATTENDING'),
+      (ScheduleResponseStatus.undecided, 'UNDECIDED'),
+    ]) {
+      test(
+        '${status.name} 를 고르면 본문 status 를 $value 로 담아 내 응답 경로로 PUT 한다',
+        () async {
+          respond(200, '''
+          {"success": true, "error": null,
+           "data": {"scheduleId": 20, "status": "$value",
+                    "respondedAt": "2026-10-08T12:00:00+09:00"}}
+        ''');
+
+          await dataSource.submitMyResponse(
+            SubmitMyResponseRequest(
+              meetingId: 1,
+              scheduleId: 20,
+              status: status,
+            ),
+          );
+
+          expect(adapter.request!.method, 'PUT');
+          expect(
+            adapter.request!.path,
+            '/v1/meetings/1/schedules/20/responses/me',
+          );
+          expect(adapter.request!.data, {'status': value});
+        },
+      );
+    }
+
+    test('응답 마감이 지나 422 실패 응답이면 DioException 이 발생한다', () async {
+      respond(422, '''
+        {"success": false, "data": null,
+         "error": {"code": "UNPROCESSABLE_ENTITY", "message": "응답 마감이 지났습니다."}}
+      ''');
+
+      await expectLater(
+        dataSource.submitMyResponse(
+          const SubmitMyResponseRequest(
+            meetingId: 1,
+            scheduleId: 20,
+            status: ScheduleResponseStatus.attending,
+          ),
+        ),
+        throwsA(isA<DioException>()),
       );
     });
   });
