@@ -10,6 +10,9 @@ final class RequestPasswordResetParams extends Params {
 
   @override
   List<Object?> get props => [email];
+
+  @override
+  String toString() => 'RequestPasswordResetParams(email: $email)';
 }
 
 /// 비밀번호 재설정 메일 요청 (7-5)
