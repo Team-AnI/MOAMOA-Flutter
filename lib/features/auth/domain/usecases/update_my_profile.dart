@@ -14,8 +14,8 @@ final class UpdateMyProfileParams extends Params {
 
   final String name;
 
-  /// 선택 입력. 비어 있으면 저장된 휴대폰 번호를 지웁니다.
-  final String phone;
+  /// 선택 입력. null 이거나 비어 있으면 저장된 휴대폰 번호를 지웁니다.
+  final String? phone;
   final ProfileColor color;
 
   @override
@@ -38,7 +38,7 @@ final class UpdateMyProfileImpl implements UpdateMyProfile {
   Future<MyAccount> call(UpdateMyProfileParams params) {
     return _authRepository.updateMyProfile(
       name: params.name,
-      phone: params.phone.isEmpty ? null : params.phone,
+      phone: params.phone?.isNotEmpty == true ? params.phone : null,
       color: params.color,
     );
   }

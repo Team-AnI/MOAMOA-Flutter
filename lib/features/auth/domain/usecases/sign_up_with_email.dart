@@ -16,14 +16,19 @@ final class SignUpWithEmailParams extends Params {
   final String email;
   final String password;
 
-  /// 선택 입력. 비어 있으면 보내지 않습니다.
-  final String phone;
+  /// 선택 입력. null 이거나 비어 있으면 보내지 않습니다.
+  final String? phone;
 
   /// 이용약관과 개인정보 처리방침에 모두 동의했는지
   final bool agreedToTerms;
 
   @override
   List<Object?> get props => [name, email, password, phone, agreedToTerms];
+
+  @override
+  String toString() =>
+      'SignUpWithEmailParams(name: $name, email: $email, password: ***, '
+      'phone: $phone, agreedToTerms: $agreedToTerms)';
 }
 
 /// 회원가입 (7-1). 성공하면 토큰이 저장됩니다.
@@ -43,7 +48,7 @@ final class SignUpWithEmailImpl implements SignUpWithEmail {
       name: params.name,
       email: params.email,
       password: params.password,
-      phone: params.phone.isEmpty ? null : params.phone,
+      phone: params.phone?.isNotEmpty == true ? params.phone : null,
       agreedToTerms: params.agreedToTerms,
     );
   }
