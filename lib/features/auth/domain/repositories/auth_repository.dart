@@ -48,6 +48,7 @@ abstract interface class AuthRepository {
   Future<MyAccount> getMyAccount();
 
   /// 7-8 프로필 편집. [phone] 이 null 이면 저장된 휴대폰 번호를 지웁니다.
+  /// UseCase 가 빈 문자열을 null 로 변환하므로 이 메서드에는 null 또는 유효한 번호만 도달합니다.
   Future<MyAccount> updateMyProfile({
     required String name,
     required String? phone,
