@@ -216,12 +216,19 @@ void main() {
   });
 
   group(Logout, () {
-    test('로그아웃을 요청한다', () async {
+    test('로그아웃을 저장소에 전달한다', () async {
       final logout = LogoutImpl(authRepository: repository);
 
       await logout(const NoParams());
 
       expect(repository.logouts, 1);
+    });
+
+    test('서버 오류가 있어도 예외를 던지지 않는다', () async {
+      repository.error = Exception('server error');
+      final logout = LogoutImpl(authRepository: repository);
+
+      await expectLater(logout(const NoParams()), completes);
     });
   });
 }
