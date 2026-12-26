@@ -88,7 +88,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> logout() async {
     logouts++;
     await gate?.future;
-    if (error != null) throw error!;
+    // 계약: 서버 요청이 실패해도 오류를 던지지 않습니다. error 필드를 무시합니다.
   }
 
   /// 저장을 요청한 프로필 색 (호출 순서대로)
