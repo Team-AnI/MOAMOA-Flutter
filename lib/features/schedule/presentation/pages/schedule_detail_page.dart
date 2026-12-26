@@ -13,6 +13,7 @@ import '../providers/schedule_providers.dart';
 import '../schedule_format.dart';
 import '../schedule_id.dart';
 import '../viewmodels/schedule_delete_status.dart';
+import '../widgets/schedule_date_badge.dart';
 import '../widgets/schedule_failure_snack_bar.dart';
 
 // Figma 의 alert/text, alert/tint 색입니다. 공통 테마(MoaColors)에 아직 없어서 이 화면에서만 씁니다.
@@ -88,6 +89,7 @@ class ScheduleDetailPage extends ConsumerWidget {
 /// 불러온 일정의 내용입니다. 길어질 수 있어서 스크롤됩니다.
 ///
 /// - 카드: 날짜 배지, 요일과 시작 시각, 진행 시간(종료 일시가 있을 때만), 장소, 메모
+/// - 투표 중 일정: 시작 일시에 가장 이른 후보 시간이 임시로 들어 있어, 배지에 일 대신 "투표"를, 시각 대신 투표 중 문구를 보여줍니다.
 /// - 장소, 메모: 비어 있으면 그 줄을 그리지 않습니다.
 /// - 관리자에게는 카드 아래에 "일정 취소하기"가 붙습니다. ([id] 는 취소할 일정)
 class _Body extends StatelessWidget {
@@ -200,8 +202,11 @@ class _InfoCard extends StatelessWidget {
       Row(
         spacing: 14,
         children: [
-          _DateBadge(date: start),
-          _TimeLabel(start: start, end: end),
+          ScheduleDateBadge(date: start, isVoting: schedule.isVoting),
+          if (schedule.isVoting)
+            Flexible(child: Text('투표로 시간을 정하는 중이에요', style: MoaText.titleS))
+          else
+            _TimeLabel(start: start, end: end),
         ],
       ),
       if (location.isNotEmpty)
@@ -252,34 +257,6 @@ class _CardLine extends StatelessWidget {
       width: double.infinity,
       height: 1,
       child: ColoredBox(color: MoaColors.page),
-    );
-  }
-}
-
-/// 카드 왼쪽의 날짜 배지입니다. 위에 월(`10월`), 아래에 일(`11`)을 보여줍니다.
-class _DateBadge extends StatelessWidget {
-  const _DateBadge({required this.date});
-
-  final DateTime date;
-
-  @override
-  Widget build(BuildContext context) {
-    const style = TextStyle(color: MoaColors.accentText);
-    return Container(
-      width: 60,
-      height: 64,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: MoaColors.accentTint,
-        borderRadius: BorderRadius.all(Radius.circular(18)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('${date.month}월', style: MoaText.captionStrong.merge(style)),
-          Text('${date.day}', style: MoaText.titleL.merge(style)),
-        ],
-      ),
     );
   }
 }
