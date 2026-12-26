@@ -118,6 +118,7 @@ class FakeAuthRepository implements AuthRepository {
     profileColors.add(color);
     await gate?.future;
     if (error != null) throw error!;
+    account = account.copyWith(profileColor: color);
   }
 
   /// 로그인을 요청한 이메일·비밀번호 (호출 순서대로)
