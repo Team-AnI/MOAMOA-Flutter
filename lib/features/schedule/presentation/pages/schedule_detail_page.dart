@@ -13,6 +13,7 @@ import '../providers/schedule_providers.dart';
 import '../schedule_format.dart';
 import '../schedule_id.dart';
 import '../viewmodels/schedule_delete_status.dart';
+import '../widgets/schedule_date_badge.dart';
 import '../widgets/schedule_failure_snack_bar.dart';
 
 // Figma 의 alert/text, alert/tint 색입니다. 공통 테마(MoaColors)에 아직 없어서 이 화면에서만 씁니다.
@@ -201,7 +202,7 @@ class _InfoCard extends StatelessWidget {
       Row(
         spacing: 14,
         children: [
-          _DateBadge(date: start, isVoting: schedule.isVoting),
+          ScheduleDateBadge(date: start, isVoting: schedule.isVoting),
           if (schedule.isVoting)
             Flexible(child: Text('투표로 시간을 정하는 중이에요', style: MoaText.titleS))
           else
@@ -256,38 +257,6 @@ class _CardLine extends StatelessWidget {
       width: double.infinity,
       height: 1,
       child: ColoredBox(color: MoaColors.page),
-    );
-  }
-}
-
-/// 카드 왼쪽의 날짜 배지입니다. 위에 월(`10월`), 아래에 일(`11`)을 보여줍니다.
-/// 투표 중([isVoting])이면 일 대신 "투표"를 보여줍니다.
-class _DateBadge extends StatelessWidget {
-  const _DateBadge({required this.date, required this.isVoting});
-
-  final DateTime date;
-  final bool isVoting;
-
-  String get _dayLabel => isVoting ? '투표' : '${date.day}';
-
-  @override
-  Widget build(BuildContext context) {
-    const style = TextStyle(color: MoaColors.accentText);
-    return Container(
-      width: 60,
-      height: 64,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: MoaColors.accentTint,
-        borderRadius: BorderRadius.all(Radius.circular(18)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('${date.month}월', style: MoaText.captionStrong.merge(style)),
-          Text(_dayLabel, style: MoaText.titleL.merge(style)),
-        ],
-      ),
     );
   }
 }
