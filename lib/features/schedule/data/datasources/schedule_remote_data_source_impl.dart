@@ -4,8 +4,10 @@ import '../../../../core/network/api_response_x.dart';
 import '../models/create_schedule_request.dart';
 import '../models/delete_schedule_request.dart';
 import '../models/fetch_schedule_request.dart';
+import '../models/fetch_schedule_responses_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
+import '../models/schedule_responses_model.dart';
 import '../models/update_schedule_request.dart';
 import 'schedule_remote_data_source.dart';
 
@@ -70,5 +72,17 @@ class ScheduleRemoteDataSourceImpl implements ScheduleRemoteDataSource {
       '${_schedulesPath(request.meetingId)}/${request.scheduleId}',
       data: request.toJson(),
     );
+  }
+
+  @override
+  Future<ScheduleResponsesModel> fetchScheduleResponses(
+    FetchScheduleResponsesRequest request,
+  ) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '${_schedulesPath(request.meetingId)}/${request.scheduleId}/responses',
+    );
+    final data = response.data;
+    if (data == null) throw response.badResponse();
+    return ScheduleResponsesModel.fromJson(data);
   }
 }
