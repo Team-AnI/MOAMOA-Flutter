@@ -16,6 +16,10 @@ _ScheduleModel _$ScheduleModelFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['endAt'] as String),
       location: json['location'] as String? ?? '',
+      preparation: json['preparation'] as String? ?? '',
+      responseDeadlineAt: json['responseDeadlineAt'] == null
+          ? null
+          : DateTime.parse(json['responseDeadlineAt'] as String),
       status: json['status'] as String? ?? 'SCHEDULED',
     );
 
@@ -27,5 +31,7 @@ Map<String, dynamic> _$ScheduleModelToJson(_ScheduleModel instance) =>
       'startAt': instance.startAt.toIso8601String(),
       'endAt': instance.endAt?.toIso8601String(),
       'location': instance.location,
+      'preparation': instance.preparation,
+      'responseDeadlineAt': instance.responseDeadlineAt?.toIso8601String(),
       'status': instance.status,
     };
