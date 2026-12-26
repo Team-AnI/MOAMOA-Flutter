@@ -15,6 +15,10 @@ _CreateScheduleRequest _$CreateScheduleRequestFromJson(
   startAt: DateTime.parse(json['startAt'] as String),
   endAt: json['endAt'] == null ? null : DateTime.parse(json['endAt'] as String),
   location: json['location'] as String?,
+  preparation: json['preparation'] as String?,
+  responseDeadlineAt: json['responseDeadlineAt'] == null
+      ? null
+      : DateTime.parse(json['responseDeadlineAt'] as String),
 );
 
 Map<String, dynamic> _$CreateScheduleRequestToJson(
@@ -25,4 +29,6 @@ Map<String, dynamic> _$CreateScheduleRequestToJson(
   'startAt': utcIsoString(instance.startAt),
   'endAt': ?utcIsoStringOrNull(instance.endAt),
   'location': ?instance.location,
+  'preparation': ?instance.preparation,
+  'responseDeadlineAt': ?utcIsoStringOrNull(instance.responseDeadlineAt),
 };
