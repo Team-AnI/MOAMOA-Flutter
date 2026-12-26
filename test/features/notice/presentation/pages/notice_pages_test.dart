@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
 import 'package:moamoa/features/notice/domain/entities/notice.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_detail_request.dart';
-import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
 import 'package:moamoa/features/notice/presentation/notice_routes.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_detail_page.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_list_page.dart';
@@ -211,7 +211,7 @@ void main() {
     // 예외처리 4-3
     testWidgets('등록에 실패하면 작성한 내용을 유지하고 다시 시도를 안내한다', (tester) async {
       final repository = FakeNoticeRepository()
-        ..error = const NoticeException('네트워크 연결을 확인해주세요.');
+        ..error = const AppFailure.unexpected();
       await pumpPage(tester, repository, page);
 
       await tester.enterText(find.byType(TextField).first, '10월 회비 안내');
@@ -219,7 +219,7 @@ void main() {
       await tester.tap(find.text('공지 등록'));
       await tester.pumpAndSettle();
 
-      expect(find.text('네트워크 연결을 확인해주세요.'), findsOneWidget);
+      expect(find.text('일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'), findsOneWidget);
       expect(find.text('다시 시도'), findsOneWidget);
       expect(find.text('10월 회비 안내'), findsOneWidget);
       expect(find.text('10일까지 납부'), findsOneWidget);
@@ -452,11 +452,11 @@ void main() {
       await tester.tap(find.byTooltip('닫기'));
       await pumpFrames(tester);
 
-      repository.error = const NoticeException('네트워크 연결을 확인해주세요.');
+      repository.error = const AppFailure.unexpected();
       repository.createGate!.complete();
       await tester.pumpAndSettle();
 
-      expect(find.text('네트워크 연결을 확인해주세요.'), findsOneWidget);
+      expect(find.text('일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'), findsOneWidget);
     });
 
     testWidgets('등록 요청 중 닫기를 눌렀어도 등록에 실패하면 작성한 내용이 남은 화면에 머문다', (tester) async {
@@ -464,7 +464,7 @@ void main() {
       await tester.tap(find.byTooltip('닫기'));
       await pumpFrames(tester);
 
-      repository.error = const NoticeException('네트워크 연결을 확인해주세요.');
+      repository.error = const AppFailure.unexpected();
       repository.createGate!.complete();
       await tester.pumpAndSettle();
 
@@ -779,7 +779,7 @@ void main() {
 
     testWidgets('공지를 불러오지 못하면 읽음 처리를 요청하지 않는다', (tester) async {
       final repository = FakeNoticeRepository(notices: [buildNotice(1)])
-        ..error = const NoticeException('잠시 후 다시 시도해주세요.');
+        ..error = const AppFailure.unexpected();
       await pumpPage(tester, repository, page);
       await tester.pumpAndSettle();
 
@@ -789,7 +789,7 @@ void main() {
     testWidgets('읽음 처리가 실패해도 공지를 그대로 보여준다', (tester) async {
       final repository = FakeNoticeRepository(
         notices: [buildNotice(1, title: '10월 회비 안내', content: '10일까지 납부')],
-      )..readError = Exception('시간 초과');
+      )..readError = const UnexpectedFailure();
       await pumpPage(tester, repository, page);
       await tester.pumpAndSettle();
 
@@ -961,7 +961,7 @@ void main() {
       WidgetTester tester,
       FakeNoticeRepository repository,
     ) async {
-      repository.error = const NoticeException('삭제에 실패했어요.');
+      repository.error = const AppFailure.unprocessable(message: '삭제에 실패했어요.');
       repository.deleteGate!.complete();
       await tester.pumpAndSettle();
     }

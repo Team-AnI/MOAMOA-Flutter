@@ -1,9 +1,11 @@
+import 'package:moamoa/core/domain/app_failure.dart';
+
 import '../entities/notice.dart';
 import '../entities/notice_list_result.dart';
 
 /// 공지 Repository
 ///
-/// 실패하면 `NoticeException` 을 던집니다.
+/// 실패하면 [AppFailure] 를 던집니다.
 abstract interface class NoticeRepository {
   /// 3-2 공지 목록 (최신순, 페이지 단위)
   Future<NoticeListResult> getNotices({

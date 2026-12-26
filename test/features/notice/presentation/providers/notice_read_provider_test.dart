@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_detail_request.dart';
-import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
 import 'package:moamoa/features/notice/presentation/providers/notice_providers.dart';
 
 import '../../fakes/fake_notice_repository.dart';
@@ -35,8 +35,10 @@ void main() {
       expect(repository.readNoticeIds, [3]);
     });
 
-    test('읽음 처리가 공지 예외로 실패해도 오류 없이 끝난다', () async {
-      repository.readError = const NoticeException('모임 구성원이 아닙니다.');
+    test('읽음 처리가 AppFailure 로 실패해도 오류 없이 끝난다', () async {
+      repository.readError = const AppFailure.forbidden(
+        message: '모임 구성원이 아닙니다.',
+      );
 
       await container.read(noticeReadProvider(request).future);
 
@@ -44,7 +46,7 @@ void main() {
     });
 
     test('읽음 처리가 공지 예외가 아닌 오류로 실패해도 오류 없이 끝난다', () async {
-      repository.readError = Exception('시간 초과');
+      repository.readError = const UnexpectedFailure();
 
       await container.read(noticeReadProvider(request).future);
 
