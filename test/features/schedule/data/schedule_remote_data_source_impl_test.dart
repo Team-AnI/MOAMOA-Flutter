@@ -7,7 +7,10 @@ import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_s
 import 'package:moamoa/features/schedule/data/models/create_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/delete_schedule_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedule_request.dart';
+import 'package:moamoa/features/schedule/data/models/fetch_schedule_responses_request.dart';
 import 'package:moamoa/features/schedule/data/models/fetch_schedules_request.dart';
+import 'package:moamoa/features/schedule/data/models/schedule_respondent_model.dart';
+import 'package:moamoa/features/schedule/data/models/schedule_response_summary_model.dart';
 import 'package:moamoa/features/schedule/data/models/update_schedule_request.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
@@ -345,6 +348,91 @@ void main() {
           clearEndAt: true,
         ),
         throwsA(isA<AssertionError>()),
+      );
+    });
+  });
+
+  group('2-7 참석 현황 조회', () {
+    const request = FetchScheduleResponsesRequest(meetingId: 1, scheduleId: 20);
+
+    test('참석 현황 경로를 GET 하고, 요약·응답별 구성원·내 응답·응답 마감을 돌려준다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 20,
+                  "responseDeadlineAt": "2026-10-10T23:59:00+09:00",
+                  "myStatus": "ATTENDING",
+                  "summary": {"attendingCount": 1, "notAttendingCount": 1,
+                              "undecidedCount": 0, "noResponseCount": 1,
+                              "totalCount": 3},
+                  "attendingMembers": [{"memberId": 3, "userName": "김모아",
+                    "profileColor": "BLUE",
+                    "respondedAt": "2026-10-08T12:00:00+09:00"}],
+                  "notAttendingMembers": [{"memberId": 5, "userName": "이모아",
+                    "profileColor": "GRAY",
+                    "respondedAt": "2026-10-08T13:00:00+09:00"}],
+                  "undecidedMembers": [],
+                  "noResponseMembers": [{"memberId": 7, "userName": "박모아",
+                    "profileColor": "LIGHT_BLUE"}]}}
+      ''');
+
+      final responses = await dataSource.fetchScheduleResponses(request);
+
+      expect(adapter.request!.method, 'GET');
+      expect(adapter.request!.path, '/v1/meetings/1/schedules/20/responses');
+      expect(responses.responseDeadlineAt, DateTime.utc(2026, 10, 10, 14, 59));
+      expect(responses.myStatus, 'ATTENDING');
+      expect(
+        responses.summary,
+        const ScheduleResponseSummaryModel(
+          attendingCount: 1,
+          notAttendingCount: 1,
+          undecidedCount: 0,
+          noResponseCount: 1,
+          totalCount: 3,
+        ),
+      );
+      expect(responses.attendingMembers.single.memberId, 3);
+      expect(
+        responses.attendingMembers.single.respondedAt,
+        DateTime.utc(2026, 10, 8, 3),
+      );
+      expect(responses.notAttendingMembers.single.memberId, 5);
+      expect(responses.undecidedMembers, isEmpty);
+      expect(
+        responses.noResponseMembers.single,
+        const ScheduleRespondentModel(
+          memberId: 7,
+          userName: '박모아',
+          profileColor: 'LIGHT_BLUE',
+        ),
+      );
+    });
+
+    test('응답하지 않았고 마감이 없는 투표 중 일정이면 내 응답과 응답 마감이 null 이다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 20, "responseDeadlineAt": null, "myStatus": null,
+                  "summary": {"attendingCount": 0, "notAttendingCount": 0,
+                              "undecidedCount": 0, "noResponseCount": 1,
+                              "totalCount": 1},
+                  "attendingMembers": [], "notAttendingMembers": [],
+                  "undecidedMembers": [],
+                  "noResponseMembers": [{"memberId": 7, "userName": "박모아",
+                    "profileColor": "LIGHT_BLUE"}]}}
+      ''');
+
+      final responses = await dataSource.fetchScheduleResponses(request);
+
+      expect(responses.responseDeadlineAt, isNull);
+      expect(responses.myStatus, isNull);
+    });
+
+    test('응답에 data 가 없으면 DioException 이 발생한다', () async {
+      respond(200, '{"success": true, "error": null, "data": null}');
+
+      await expectLater(
+        dataSource.fetchScheduleResponses(request),
+        throwsA(isA<DioException>()),
       );
     });
   });
