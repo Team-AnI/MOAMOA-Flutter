@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/core/usecases/usecase.dart';
+import 'package:moamoa/features/auth/domain/usecases/get_my_account.dart';
+import 'package:moamoa/features/auth/domain/usecases/logout.dart';
 import 'package:moamoa/features/auth/domain/usecases/request_password_reset.dart';
 import 'package:moamoa/features/auth/domain/usecases/reset_password.dart';
 import 'package:moamoa/features/auth/domain/usecases/sign_up_with_email.dart';
@@ -155,6 +158,27 @@ void main() {
       await withdraw(const WithdrawParams(password: 'moamoa123'));
 
       expect(repository.withdrawals, ['moamoa123']);
+    });
+  });
+
+  group(GetMyAccount, () {
+    test('내 정보 조회를 요청하고 결과를 돌려준다', () async {
+      final getMyAccount = GetMyAccountImpl(authRepository: repository);
+
+      final account = await getMyAccount(const NoParams());
+
+      expect(repository.accountReads, 1);
+      expect(account, repository.account);
+    });
+  });
+
+  group(Logout, () {
+    test('로그아웃을 요청한다', () async {
+      final logout = LogoutImpl(authRepository: repository);
+
+      await logout(const NoParams());
+
+      expect(repository.logouts, 1);
     });
   });
 }
