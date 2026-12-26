@@ -59,6 +59,22 @@ void main() {
         (email: 'moa@example.com', password: ' moamoa123'),
       ]);
     });
+
+    test('저장소에서 예외가 발생하면 그대로 전달된다', () {
+      final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
+      final exception = Exception('로그인 실패');
+      repository.error = exception;
+
+      expect(
+        () => loginWithEmail(
+          const LoginWithEmailParams(
+            email: 'moa@example.com',
+            password: 'moamoa123',
+          ),
+        ),
+        throwsA(same(exception)),
+      );
+    });
   });
   group(SignUpWithEmail, () {
     SignUpWithEmailParams params({
