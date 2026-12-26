@@ -53,6 +53,45 @@ void main() {
     expect(entity.location, '');
   });
 
+  group('ScheduleModel 준비물·참석 응답 마감', () {
+    test('상세 응답의 준비물과 참석 응답 마감을 읽는다', () {
+      final model = ScheduleModel.fromJson(const {
+        'scheduleId': 20,
+        'title': '10월 정기 러닝',
+        'startAt': '2026-10-11T07:00:00+09:00',
+        'preparation': '러닝화, 물',
+        'responseDeadlineAt': '2026-10-10T23:59:00+09:00',
+      });
+
+      expect(model.preparation, '러닝화, 물');
+      expect(model.responseDeadlineAt, DateTime.utc(2026, 10, 10, 14, 59));
+    });
+
+    test('목록 응답처럼 준비물과 참석 응답 마감이 없으면 빈 문자열과 null 로 읽는다', () {
+      final model = ScheduleModel.fromJson(const {
+        'scheduleId': 21,
+        'title': '정모',
+        'startAt': '2026-10-11T07:00:00+09:00',
+      });
+
+      expect(model.preparation, '');
+      expect(model.responseDeadlineAt, isNull);
+    });
+
+    test('서버가 준비물과 참석 응답 마감을 null 로 내려줘도 빈 문자열과 null 로 읽는다', () {
+      final model = ScheduleModel.fromJson(const {
+        'scheduleId': 22,
+        'title': '정모',
+        'startAt': '2026-10-11T07:00:00+09:00',
+        'preparation': null,
+        'responseDeadlineAt': null,
+      });
+
+      expect(model.preparation, '');
+      expect(model.responseDeadlineAt, isNull);
+    });
+  });
+
   group('ScheduleModel 상태 변환', () {
     ScheduleStatus statusOf(Object? status) => ScheduleModel.fromJson({
       'scheduleId': 20,
