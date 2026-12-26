@@ -29,7 +29,7 @@ void main() {
 
     test('로그인 성공 시 서버에서 받은 토큰을 돌려준다', () async {
       final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
-      repository.loginResult = const Jwt(
+      repository.nextTokens = const Jwt(
         accessToken: 'access-abc',
         refreshToken: 'refresh-xyz',
       );
@@ -50,7 +50,7 @@ void main() {
       final exception = Exception('로그인 실패');
       repository.error = exception;
 
-      await expectLater(
+      expect(
         () => loginWithEmail(
           const LoginWithEmailParams(
             email: 'moa@example.com',
