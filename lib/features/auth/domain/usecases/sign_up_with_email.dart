@@ -28,7 +28,7 @@ final class SignUpWithEmailParams extends Params {
   @override
   String toString() =>
       'SignUpWithEmailParams(name: $name, email: $email, password: ***, '
-      'phone: $phone, agreedToTerms: $agreedToTerms)';
+      'phone: ***, agreedToTerms: $agreedToTerms)';
 }
 
 /// 회원가입 (7-1). 성공하면 토큰이 저장됩니다.
