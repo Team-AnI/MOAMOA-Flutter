@@ -166,6 +166,22 @@ void main() {
 
       expect(repository.profileUpdates.single.phone, isNull);
     });
+
+    test('반환된 계정이 편집 내용과 일치한다', () async {
+      final updateMyProfile = UpdateMyProfileImpl(authRepository: repository);
+
+      final account = await updateMyProfile(
+        const UpdateMyProfileParams(
+          name: '이서연',
+          phone: '010-1234-5678',
+          color: ProfileColor.gray,
+        ),
+      );
+
+      expect(account.name, '이서연');
+      expect(account.phone, '010-1234-5678');
+      expect(account.profileColor, ProfileColor.gray);
+    });
   });
   group(Withdraw, () {
     test('비밀번호는 그대로 탈퇴를 요청한다', () async {
