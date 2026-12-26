@@ -42,7 +42,7 @@ final class UpdateMyProfileImpl implements UpdateMyProfile {
   Future<MyAccount> call(UpdateMyProfileParams params) {
     return _authRepository.updateMyProfile(
       name: params.name,
-      phone: params.phone?.isNotEmpty == true ? params.phone : null,
+      phone: (params.phone?.isNotEmpty ?? false) ? params.phone : null,
       color: params.color,
     );
   }

@@ -60,6 +60,19 @@ void main() {
       ]);
     });
 
+    test('반환된 토큰을 그대로 돌려준다', () async {
+      final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
+
+      final jwt = await loginWithEmail(
+        const LoginWithEmailParams(
+          email: 'moa@example.com',
+          password: 'moamoa123',
+        ),
+      );
+
+      expect(jwt, repository.jwt);
+    });
+
     test('저장소에서 예외가 발생하면 그대로 전달된다', () async {
       final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
       final exception = Exception('로그인 실패');
@@ -120,6 +133,14 @@ void main() {
       await signUp(params(phone: ''));
 
       expect(repository.signUps.single.phone, isNull);
+    });
+
+    test('반환된 토큰을 그대로 돌려준다', () async {
+      final signUp = SignUpWithEmailImpl(authRepository: repository);
+
+      final jwt = await signUp(params());
+
+      expect(jwt, repository.jwt);
     });
   });
 
