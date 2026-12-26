@@ -12,6 +12,9 @@ final class ResetPasswordParams extends Params {
 
   @override
   List<Object?> get props => [token, newPassword];
+
+  @override
+  String toString() => 'ResetPasswordParams(token: ***, newPassword: ***)';
 }
 
 /// 새 비밀번호 설정 (7-6). 성공하면 모든 기기에서 로그아웃됩니다.

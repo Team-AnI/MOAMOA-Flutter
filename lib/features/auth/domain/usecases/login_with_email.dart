@@ -11,6 +11,9 @@ final class LoginWithEmailParams extends Params {
 
   @override
   List<Object?> get props => [email, password];
+
+  @override
+  String toString() => 'LoginWithEmailParams(email: $email, password: ***)';
 }
 
 /// 이메일·비밀번호 로그인 (7-2). 성공하면 토큰이 저장됩니다.

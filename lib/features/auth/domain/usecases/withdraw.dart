@@ -11,6 +11,9 @@ final class WithdrawParams extends Params {
 
   @override
   List<Object?> get props => [password];
+
+  @override
+  String toString() => 'WithdrawParams(password: ***)';
 }
 
 /// 회원 탈퇴 (7-9). 성공하면 기기의 토큰이 지워집니다.
