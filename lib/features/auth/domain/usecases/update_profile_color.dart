@@ -11,6 +11,9 @@ final class UpdateProfileColorParams extends Params {
 
   @override
   List<Object?> get props => [color];
+
+  @override
+  String toString() => 'UpdateProfileColorParams(color: $color)';
 }
 
 /// 내 프로필 색 변경 (7-8). 가입 직후 프로필 설정에서 씁니다.
