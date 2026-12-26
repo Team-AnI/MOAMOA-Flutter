@@ -191,6 +191,17 @@ void main() {
 
       expect(repository.withdrawals, ['moamoa123']);
     });
+
+    test('서버 오류가 있으면 예외를 던진다', () async {
+      final exception = Exception('server error');
+      repository.error = exception;
+      final withdraw = WithdrawImpl(authRepository: repository);
+
+      await expectLater(
+        withdraw(const WithdrawParams(password: 'moamoa123')),
+        throwsA(same(exception)),
+      );
+    });
   });
 
   group(GetMyAccount, () {
