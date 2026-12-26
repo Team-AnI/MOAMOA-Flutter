@@ -60,12 +60,12 @@ void main() {
       ]);
     });
 
-    test('저장소에서 예외가 발생하면 그대로 전달된다', () {
+    test('저장소에서 예외가 발생하면 그대로 전달된다', () async {
       final loginWithEmail = LoginWithEmailImpl(authRepository: repository);
       final exception = Exception('로그인 실패');
       repository.error = exception;
 
-      expect(
+      await expectLater(
         () => loginWithEmail(
           const LoginWithEmailParams(
             email: 'moa@example.com',
@@ -178,7 +178,7 @@ void main() {
   });
 
   group(GetMyAccount, () {
-    test('내 정보 조회를 요청하고 결과를 돌려준다', () async {
+    test('내 정보 조회를 요청하고 결과를 반환한다', () async {
       final getMyAccount = GetMyAccountImpl(authRepository: repository);
 
       final account = await getMyAccount(const NoParams());
