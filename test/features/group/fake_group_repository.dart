@@ -49,6 +49,10 @@ class FakeGroupRepository implements GroupRepository {
   GroupFailure? joinFailure;
   GroupFailure? loadFailure;
   List<CurrentGroup> groups = [];
+  String? inviteCode = 'CODE';
+  GroupFailure? inviteCodeFailure;
+  int inviteCodeCalls = 0;
+  int? lastInviteCodeGroupId;
 
   @override
   Future<List<CurrentGroup>> getMyGroups() async {
@@ -77,7 +81,12 @@ class FakeGroupRepository implements GroupRepository {
       groups.firstWhere((entry) => entry.group.id == groupId);
 
   @override
-  Future<String> getInviteCode({required int groupId}) async => 'CODE';
+  Future<String?> getInviteCode({required int groupId}) async {
+    inviteCodeCalls++;
+    lastInviteCodeGroupId = groupId;
+    if (inviteCodeFailure != null) throw inviteCodeFailure!;
+    return inviteCode;
+  }
 }
 
 CurrentGroup makeGroup(MemberRole role) => CurrentGroup(
