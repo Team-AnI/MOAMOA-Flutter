@@ -6,6 +6,7 @@ import 'package:moamoa/features/vote/presentation/vote_format.dart';
 import 'package:moamoa/features/vote/presentation/vote_slot_interval.dart';
 import 'package:moamoa/features/vote/presentation/vote_time_range.dart';
 import 'package:moamoa/features/vote/presentation/widgets/vote_create_view.dart';
+import 'package:moamoa/features/vote/presentation/widgets/vote_date_sheet.dart';
 import 'package:moamoa/features/vote/presentation/widgets/vote_field.dart';
 import 'package:moamoa/features/vote/presentation/widgets/vote_time_sheet.dart';
 
@@ -99,6 +100,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// 후보 날짜 시트에서 다음 달([next]) 또는 이전 달로 넘깁니다.
+  Future<void> moveMonth(WidgetTester tester, {required bool next}) async {
+    final arrows = find.descendant(
+      of: find.byType(VoteDateSheet),
+      matching: find.byType(IconButton),
+    );
+    await tester.tap(next ? arrows.last : arrows.first);
+    await tester.pumpAndSettle();
+  }
+
   final filled = VoteCreateForm(
     title: '10월 정기 모임',
     dates: [DateTime(2026, 10, 13)],
@@ -157,14 +168,17 @@ void main() {
       expect(calls.titles.last, '가' * 50);
     });
 
-    testWidgets('후보 날짜 시트에서 두 날짜를 고르고 완료하면 오름차순으로 알리고 칸에 보여준다', (tester) async {
+    testWidgets('후보 날짜 시트에서 다음 달 두 날짜를 고르고 완료하면 오름차순으로 알리고 칸에 보여준다', (
+      tester,
+    ) async {
       final now = DateTime.now();
-      final first = DateTime(now.year, now.month, 13);
-      final second = DateTime(now.year, now.month, 14);
+      final first = DateTime(now.year, now.month + 1, 13);
+      final second = DateTime(now.year, now.month + 1, 14);
       await pumpView(tester);
 
       await tester.tap(find.text('날짜를 골라 주세요'));
       await tester.pumpAndSettle();
+      await moveMonth(tester, next: true);
       await tester.tap(find.text('14'));
       await tester.tap(find.text('13'));
       await tester.pump();
@@ -182,11 +196,12 @@ void main() {
 
     testWidgets('후보 날짜 시트에서 칩을 누르면 그 날짜를 뺀다', (tester) async {
       final now = DateTime.now();
-      final picked = DateTime(now.year, now.month, 13);
+      final picked = DateTime(now.year, now.month + 1, 13);
       await pumpView(tester);
 
       await tester.tap(find.text('날짜를 골라 주세요'));
       await tester.pumpAndSettle();
+      await moveMonth(tester, next: true);
       await tester.tap(find.text('13'));
       await tester.pump();
       await tester.tap(find.text(picked.shortDateLabel));
@@ -194,6 +209,18 @@ void main() {
 
       expect(find.text(picked.shortDateLabel), findsNothing);
       expect(find.text('날짜를 골라 주세요'), findsWidgets); // 칸 문구 + 비활성 완료 버튼
+    });
+
+    testWidgets('후보 날짜 시트에서 지난 달 날짜를 누르면 고르지 않는다', (tester) async {
+      await pumpView(tester);
+
+      await tester.tap(find.text('날짜를 골라 주세요'));
+      await tester.pumpAndSettle();
+      await moveMonth(tester, next: false);
+      await tester.tap(find.text('15'));
+      await tester.pump();
+
+      expect(find.textContaining('일 선택'), findsNothing);
     });
 
     testWidgets('후보 날짜 시트를 그냥 닫으면 아무것도 알리지 않는다', (tester) async {

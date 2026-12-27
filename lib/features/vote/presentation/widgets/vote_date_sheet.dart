@@ -8,7 +8,7 @@ import 'vote_primary_button.dart';
 
 /// 후보 날짜를 여러 개 고르는 시트입니다. (Figma "[P0] 후보 날짜 선택 시트")
 ///
-/// 날짜를 누르면 고르거나 빼고, 아래 칩을 눌러도 뺄 수 있습니다.
+/// 날짜를 누르면 고르거나 빼고, 아래 칩을 눌러도 뺄 수 있습니다. 오늘보다 지난 날짜는 흐리게 보이고 고를 수 없습니다.
 /// 완료를 누르면 고른 날짜를 오름차순으로 돌려줍니다. 그냥 닫으면 null 입니다.
 class VoteDateSheet extends StatefulWidget {
   const VoteDateSheet({super.key, required this.initialDates});
@@ -157,6 +157,7 @@ class _MonthHeader extends StatelessWidget {
 }
 
 /// 요일 줄과 날짜 칸입니다. 고른 날짜는 검은 원으로 표시합니다. 요일은 일요일부터 시작합니다.
+/// 오늘보다 지난 날짜는 흐린 글자로 보여주고 눌러도 고르지 않습니다.
 class _MonthGrid extends StatelessWidget {
   const _MonthGrid({
     required this.month,
@@ -185,13 +186,26 @@ class _MonthGrid extends StatelessWidget {
     return cells;
   }
 
+  bool _isPast(DateTime date) =>
+      date.isBefore(DateUtils.dateOnly(DateTime.now()));
+
   /// 고른 날짜는 검은 원에 흰 글자로 보여줍니다.
   Color? _circleColorOf(DateTime date) =>
       picked.contains(date) ? MoaColors.accent : null;
 
-  TextStyle _textStyleOf(DateTime date) => picked.contains(date)
-      ? MoaText.bodyStrong.copyWith(color: MoaColors.textInverse)
-      : MoaText.body;
+  TextStyle _textStyleOf(DateTime date) {
+    if (picked.contains(date)) {
+      return MoaText.bodyStrong.copyWith(color: MoaColors.textInverse);
+    }
+    if (_isPast(date)) {
+      return MoaText.body.copyWith(color: MoaColors.onDarkSecondary);
+    }
+    return MoaText.body;
+  }
+
+  /// 지난 날짜는 눌러도 아무것도 하지 않습니다.
+  VoidCallback? _onTapOf(DateTime date) =>
+      _isPast(date) ? null : () => onTap(date);
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +242,7 @@ class _MonthGrid extends StatelessWidget {
                           ? null
                           : Center(
                               child: GestureDetector(
-                                onTap: () => onTap(date),
+                                onTap: _onTapOf(date),
                                 child: Container(
                                   width: 40,
                                   height: 40,
