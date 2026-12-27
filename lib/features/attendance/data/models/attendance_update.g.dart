@@ -9,17 +9,8 @@ part of 'attendance_update.dart';
 _AttendanceUpdate _$AttendanceUpdateFromJson(Map<String, dynamic> json) =>
     _AttendanceUpdate(
       memberId: (json['memberId'] as num).toInt(),
-      status: $enumDecode(_$AttendanceUpdateStatusEnumMap, json['status']),
+      status: json['status'] as String,
     );
 
 Map<String, dynamic> _$AttendanceUpdateToJson(_AttendanceUpdate instance) =>
-    <String, dynamic>{
-      'memberId': instance.memberId,
-      'status': _$AttendanceUpdateStatusEnumMap[instance.status]!,
-    };
-
-const _$AttendanceUpdateStatusEnumMap = {
-  AttendanceUpdateStatus.present: 'PRESENT',
-  AttendanceUpdateStatus.late: 'LATE',
-  AttendanceUpdateStatus.absent: 'ABSENT',
-};
+    <String, dynamic>{'memberId': instance.memberId, 'status': instance.status};

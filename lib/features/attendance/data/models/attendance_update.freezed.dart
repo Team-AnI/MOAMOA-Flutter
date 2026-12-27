@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AttendanceUpdate {
 
- int get memberId; AttendanceUpdateStatus get status;
+ int get memberId; String get status;
 /// Create a copy of AttendanceUpdate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $AttendanceUpdateCopyWith<$Res>  {
   factory $AttendanceUpdateCopyWith(AttendanceUpdate value, $Res Function(AttendanceUpdate) _then) = _$AttendanceUpdateCopyWithImpl;
 @useResult
 $Res call({
- int memberId, AttendanceUpdateStatus status
+ int memberId, String status
 });
 
 
@@ -70,7 +70,7 @@ class _$AttendanceUpdateCopyWithImpl<$Res>
   return _then(AttendanceUpdate(
 memberId: null == memberId ? _self.memberId : memberId // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AttendanceUpdateStatus,
+as String,
   ));
 }
 
@@ -155,7 +155,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int memberId,  AttendanceUpdateStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int memberId,  String status)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AttendanceUpdate() when $default != null:
 return $default(_that.memberId,_that.status);case _:
@@ -176,7 +176,7 @@ return $default(_that.memberId,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int memberId,  AttendanceUpdateStatus status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int memberId,  String status)  $default,) {final _that = this;
 switch (_that) {
 case _AttendanceUpdate():
 return $default(_that.memberId,_that.status);case _:
@@ -196,7 +196,7 @@ return $default(_that.memberId,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int memberId,  AttendanceUpdateStatus status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int memberId,  String status)?  $default,) {final _that = this;
 switch (_that) {
 case _AttendanceUpdate() when $default != null:
 return $default(_that.memberId,_that.status);case _:
@@ -215,7 +215,7 @@ class _AttendanceUpdate implements AttendanceUpdate {
   factory _AttendanceUpdate.fromJson(Map<String, dynamic> json) => _$AttendanceUpdateFromJson(json);
 
 @override final  int memberId;
-@override final  AttendanceUpdateStatus status;
+@override final  String status;
 
 /// Create a copy of AttendanceUpdate
 /// with the given fields replaced by the non-null parameter values.
@@ -250,7 +250,7 @@ abstract mixin class _$AttendanceUpdateCopyWith<$Res> implements $AttendanceUpda
   factory _$AttendanceUpdateCopyWith(_AttendanceUpdate value, $Res Function(_AttendanceUpdate) _then) = __$AttendanceUpdateCopyWithImpl;
 @override @useResult
 $Res call({
- int memberId, AttendanceUpdateStatus status
+ int memberId, String status
 });
 
 
@@ -271,7 +271,7 @@ class __$AttendanceUpdateCopyWithImpl<$Res>
   return _then(_AttendanceUpdate(
 memberId: null == memberId ? _self.memberId : memberId // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AttendanceUpdateStatus,
+as String,
   ));
 }
 

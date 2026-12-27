@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/attendance/data/datasources/attendance_remote_data_source_impl.dart';
 import 'package:moamoa/features/attendance/data/models/attendance_update.dart';
-import 'package:moamoa/features/attendance/data/models/attendance_update_status.dart';
 import 'package:moamoa/features/attendance/data/models/update_attendances_request.dart';
 
 /// 서버 대신 정해 둔 응답을 돌려주고, 받은 요청을 기록하는 Dio 어댑터
@@ -64,15 +63,9 @@ void main() {
           meetingId: 1,
           scheduleId: 20,
           attendances: const [
-            AttendanceUpdate(
-              memberId: 3,
-              status: AttendanceUpdateStatus.present,
-            ),
-            AttendanceUpdate(memberId: 5, status: AttendanceUpdateStatus.late),
-            AttendanceUpdate(
-              memberId: 7,
-              status: AttendanceUpdateStatus.absent,
-            ),
+            AttendanceUpdate(memberId: 3, status: 'PRESENT'),
+            AttendanceUpdate(memberId: 5, status: 'LATE'),
+            AttendanceUpdate(memberId: 7, status: 'ABSENT'),
           ],
         ),
       );
@@ -100,10 +93,7 @@ void main() {
             meetingId: 1,
             scheduleId: 20,
             attendances: const [
-              AttendanceUpdate(
-                memberId: 3,
-                status: AttendanceUpdateStatus.present,
-              ),
+              AttendanceUpdate(memberId: 3, status: 'PRESENT'),
             ],
           ),
         ),
@@ -128,11 +118,8 @@ void main() {
           meetingId: 1,
           scheduleId: 20,
           attendances: const [
-            AttendanceUpdate(
-              memberId: 3,
-              status: AttendanceUpdateStatus.present,
-            ),
-            AttendanceUpdate(memberId: 3, status: AttendanceUpdateStatus.late),
+            AttendanceUpdate(memberId: 3, status: 'PRESENT'),
+            AttendanceUpdate(memberId: 3, status: 'LATE'),
           ],
         ),
         throwsA(isA<AssertionError>()),
