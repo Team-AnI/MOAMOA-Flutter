@@ -336,21 +336,22 @@ void main() {
       });
     });
 
-    test('준비물과 참석 응답 마감을 넣으면 본문에 담고, 마감은 UTC 로 보낸다', () async {
+    test('준비물과 기기 시간대로 고른 참석 응답 마감을 넣으면 본문에 담고, 마감은 UTC 로 보낸다', () async {
       respond(200, updatedSchedule);
+      final responseDeadlineAt = DateTime(2026, 10, 10, 23, 59);
 
       await dataSource.updateSchedule(
         UpdateScheduleRequest(
           meetingId: 1,
           scheduleId: 20,
           preparation: '러닝화, 물',
-          responseDeadlineAt: DateTime.utc(2026, 10, 10, 14, 59),
+          responseDeadlineAt: responseDeadlineAt,
         ),
       );
 
       expect(adapter.request!.data, {
         'preparation': '러닝화, 물',
-        'responseDeadlineAt': '2026-10-10T14:59:00.000Z',
+        'responseDeadlineAt': responseDeadlineAt.toUtc().toIso8601String(),
       });
     });
 
