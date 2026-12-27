@@ -120,7 +120,8 @@ class _ResponseCount extends StatelessWidget {
   }
 }
 
-/// 참석하는 구성원의 프로필을 8씩 겹쳐서 보여줍니다. [_maxShown] 명이 넘으면 나머지는 `+N` 으로 줄입니다.
+/// 참석하는 구성원의 프로필(지름 [_size])을 옆 사람과 8 만큼 겹쳐 놓습니다.
+/// [_maxShown]명까지 보여주고, 넘으면 나머지 인원은 `+N` 으로 줄입니다.
 class _AttendeeAvatars extends StatelessWidget {
   const _AttendeeAvatars({required this.attendees});
 
