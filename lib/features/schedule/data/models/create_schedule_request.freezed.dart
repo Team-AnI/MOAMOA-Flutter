@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CreateScheduleRequest {
 
-@JsonKey(includeToJson: false) int get meetingId; String get title;@JsonKey(includeIfNull: false) String? get description;@JsonKey(toJson: _utcIsoString) DateTime get startAt;@JsonKey(includeIfNull: false, toJson: _utcIsoString) DateTime? get endAt;@JsonKey(includeIfNull: false) String? get location;
+@JsonKey(includeToJson: false) int get meetingId; String get title;@JsonKey(includeIfNull: false) String? get description;@JsonKey(toJson: utcIsoString) DateTime get startAt;@JsonKey(includeIfNull: false, toJson: utcIsoStringOrNull) DateTime? get endAt;@JsonKey(includeIfNull: false) String? get location;
 /// Create a copy of CreateScheduleRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $CreateScheduleRequestCopyWith<$Res>  {
   factory $CreateScheduleRequestCopyWith(CreateScheduleRequest value, $Res Function(CreateScheduleRequest) _then) = _$CreateScheduleRequestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(includeIfNull: false) String? description,@JsonKey(toJson: _utcIsoString) DateTime startAt,@JsonKey(includeIfNull: false, toJson: _utcIsoString) DateTime? endAt,@JsonKey(includeIfNull: false) String? location
+@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(includeIfNull: false) String? description,@JsonKey(toJson: utcIsoString) DateTime startAt,@JsonKey(includeIfNull: false, toJson: utcIsoStringOrNull) DateTime? endAt,@JsonKey(includeIfNull: false) String? location
 });
 
 
@@ -159,7 +159,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description, @JsonKey(toJson: _utcIsoString)  DateTime startAt, @JsonKey(includeIfNull: false, toJson: _utcIsoString)  DateTime? endAt, @JsonKey(includeIfNull: false)  String? location)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description, @JsonKey(toJson: utcIsoString)  DateTime startAt, @JsonKey(includeIfNull: false, toJson: utcIsoStringOrNull)  DateTime? endAt, @JsonKey(includeIfNull: false)  String? location)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateScheduleRequest() when $default != null:
 return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
@@ -180,7 +180,7 @@ return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description, @JsonKey(toJson: _utcIsoString)  DateTime startAt, @JsonKey(includeIfNull: false, toJson: _utcIsoString)  DateTime? endAt, @JsonKey(includeIfNull: false)  String? location)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description, @JsonKey(toJson: utcIsoString)  DateTime startAt, @JsonKey(includeIfNull: false, toJson: utcIsoStringOrNull)  DateTime? endAt, @JsonKey(includeIfNull: false)  String? location)  $default,) {final _that = this;
 switch (_that) {
 case _CreateScheduleRequest():
 return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
@@ -200,7 +200,7 @@ return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description, @JsonKey(toJson: _utcIsoString)  DateTime startAt, @JsonKey(includeIfNull: false, toJson: _utcIsoString)  DateTime? endAt, @JsonKey(includeIfNull: false)  String? location)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId,  String title, @JsonKey(includeIfNull: false)  String? description, @JsonKey(toJson: utcIsoString)  DateTime startAt, @JsonKey(includeIfNull: false, toJson: utcIsoStringOrNull)  DateTime? endAt, @JsonKey(includeIfNull: false)  String? location)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateScheduleRequest() when $default != null:
 return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_that.endAt,_that.location);case _:
@@ -215,14 +215,14 @@ return $default(_that.meetingId,_that.title,_that.description,_that.startAt,_tha
 @JsonSerializable()
 
 class _CreateScheduleRequest implements CreateScheduleRequest {
-  const _CreateScheduleRequest({@JsonKey(includeToJson: false) required this.meetingId, required this.title, @JsonKey(includeIfNull: false) this.description, @JsonKey(toJson: _utcIsoString) required this.startAt, @JsonKey(includeIfNull: false, toJson: _utcIsoString) this.endAt, @JsonKey(includeIfNull: false) this.location});
+  const _CreateScheduleRequest({@JsonKey(includeToJson: false) required this.meetingId, required this.title, @JsonKey(includeIfNull: false) this.description, @JsonKey(toJson: utcIsoString) required this.startAt, @JsonKey(includeIfNull: false, toJson: utcIsoStringOrNull) this.endAt, @JsonKey(includeIfNull: false) this.location});
   factory _CreateScheduleRequest.fromJson(Map<String, dynamic> json) => _$CreateScheduleRequestFromJson(json);
 
 @override@JsonKey(includeToJson: false) final  int meetingId;
 @override final  String title;
 @override@JsonKey(includeIfNull: false) final  String? description;
-@override@JsonKey(toJson: _utcIsoString) final  DateTime startAt;
-@override@JsonKey(includeIfNull: false, toJson: _utcIsoString) final  DateTime? endAt;
+@override@JsonKey(toJson: utcIsoString) final  DateTime startAt;
+@override@JsonKey(includeIfNull: false, toJson: utcIsoStringOrNull) final  DateTime? endAt;
 @override@JsonKey(includeIfNull: false) final  String? location;
 
 /// Create a copy of CreateScheduleRequest
@@ -258,7 +258,7 @@ abstract mixin class _$CreateScheduleRequestCopyWith<$Res> implements $CreateSch
   factory _$CreateScheduleRequestCopyWith(_CreateScheduleRequest value, $Res Function(_CreateScheduleRequest) _then) = __$CreateScheduleRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(includeIfNull: false) String? description,@JsonKey(toJson: _utcIsoString) DateTime startAt,@JsonKey(includeIfNull: false, toJson: _utcIsoString) DateTime? endAt,@JsonKey(includeIfNull: false) String? location
+@JsonKey(includeToJson: false) int meetingId, String title,@JsonKey(includeIfNull: false) String? description,@JsonKey(toJson: utcIsoString) DateTime startAt,@JsonKey(includeIfNull: false, toJson: utcIsoStringOrNull) DateTime? endAt,@JsonKey(includeIfNull: false) String? location
 });
 
 

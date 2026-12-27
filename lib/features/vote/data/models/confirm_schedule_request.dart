@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:moamoa/core/network/utc_iso_string.dart';
 
 part 'confirm_schedule_request.freezed.dart';
 part 'confirm_schedule_request.g.dart';
@@ -10,11 +11,9 @@ abstract class ConfirmScheduleRequest with _$ConfirmScheduleRequest {
   const factory ConfirmScheduleRequest({
     @JsonKey(includeToJson: false) required int meetingId,
     @JsonKey(includeToJson: false) required int scheduleId,
-    @JsonKey(toJson: _utcIsoString) required DateTime meetingTime,
+    @JsonKey(toJson: utcIsoString) required DateTime meetingTime,
   }) = _ConfirmScheduleRequest;
 
   factory ConfirmScheduleRequest.fromJson(Map<String, dynamic> json) =>
       _$ConfirmScheduleRequestFromJson(json);
 }
-
-String _utcIsoString(DateTime dateTime) => dateTime.toUtc().toIso8601String();

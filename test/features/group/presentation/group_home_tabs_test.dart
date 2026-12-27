@@ -26,6 +26,7 @@ import 'package:moamoa/features/notice/presentation/pages/notice_write_page.dart
 import 'package:moamoa/features/notice/presentation/providers/notice_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_detail_page.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_list_page.dart';
 import 'package:moamoa/features/schedule/presentation/providers/schedule_providers.dart';
@@ -176,6 +177,54 @@ void main() {
       await tester.tap(find.byTooltip('공지'));
       await tester.pumpAndSettle();
       expect(find.byType(NoticeListPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('일정 표시 기준을 유지하면서 목록·캘린더와 하단 탭을 이동한다', (tester) async {
+      await open(tester);
+      final schedule = schedules.schedules.single;
+      schedules.schedules = [
+        schedule,
+        schedule.copyWith(
+          id: 32,
+          title: '투표로 시간 정하기',
+          status: ScheduleStatus.voting,
+        ),
+        schedule.copyWith(
+          id: 33,
+          title: '취소한 일정',
+          status: ScheduleStatus.canceled,
+        ),
+        schedule.copyWith(
+          id: 34,
+          title: '알 수 없는 일정',
+          status: ScheduleStatus.unknown,
+        ),
+      ];
+
+      await tester.tap(find.byTooltip('일정'));
+      await tester.pumpAndSettle();
+      expect(find.text('연결된 일정'), findsOneWidget);
+      expect(find.text('투표로 시간 정하기'), findsOneWidget);
+      expect(find.text('취소한 일정'), findsNothing);
+      expect(find.text('알 수 없는 일정'), findsNothing);
+      expect(find.byType(MeetingTabs), findsOneWidget);
+      expect(find.byType(MeetingHeader), findsNothing);
+
+      await tester.tap(find.text('캘린더'));
+      await tester.pumpAndSettle();
+      expect(find.text('연결된 일정'), findsOneWidget);
+      expect(find.text('투표로 시간 정하기'), findsNothing);
+      expect(find.text('취소한 일정'), findsNothing);
+      expect(find.text('알 수 없는 일정'), findsNothing);
+      expect(find.byType(MeetingTabs), findsOneWidget);
+
+      await tester.tap(find.byTooltip('공지'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoticeListPage), findsOneWidget);
+      await tester.tap(find.byTooltip('홈'));
+      await tester.pumpAndSettle();
+      expect(find.byType(GroupHomePage), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

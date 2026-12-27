@@ -6,6 +6,7 @@ import '../models/delete_schedule_request.dart';
 import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
+import '../models/update_schedule_request.dart';
 import 'schedule_remote_data_source.dart';
 
 /// 일정 API 를 Dio 로 호출합니다.
@@ -60,6 +61,14 @@ class ScheduleRemoteDataSourceImpl implements ScheduleRemoteDataSource {
   Future<void> deleteSchedule(DeleteScheduleRequest request) async {
     await _dio.delete<Map<String, dynamic>>(
       '${_schedulesPath(request.meetingId)}/${request.scheduleId}',
+    );
+  }
+
+  @override
+  Future<void> updateSchedule(UpdateScheduleRequest request) async {
+    await _dio.patch<Map<String, dynamic>>(
+      '${_schedulesPath(request.meetingId)}/${request.scheduleId}',
+      data: request.toJson(),
     );
   }
 }

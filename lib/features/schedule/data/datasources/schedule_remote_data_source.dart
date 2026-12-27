@@ -3,6 +3,7 @@ import '../models/delete_schedule_request.dart';
 import '../models/fetch_schedule_request.dart';
 import '../models/fetch_schedules_request.dart';
 import '../models/schedule_model.dart';
+import '../models/update_schedule_request.dart';
 
 /// 일정 API 호출 (API 명세 2장)
 abstract interface class ScheduleRemoteDataSource {
@@ -23,4 +24,9 @@ abstract interface class ScheduleRemoteDataSource {
   ///
   /// 응답의 scheduleId 는 요청한 값과 같아 돌려주지 않습니다.
   Future<void> deleteSchedule(DeleteScheduleRequest request);
+
+  /// PATCH /v1/meetings/{meetingId}/schedules/{scheduleId}. 요청에 담긴 필드만 바꿉니다.
+  ///
+  /// 응답으로 오는 수정된 일정은 쓰지 않아 돌려주지 않습니다.
+  Future<void> updateSchedule(UpdateScheduleRequest request);
 }

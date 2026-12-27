@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SubmitMyVoteRequest {
 
-@JsonKey(includeToJson: false) int get meetingId;@JsonKey(includeToJson: false) int get scheduleId;@JsonKey(toJson: _utcIsoStrings) List<DateTime> get meetingTimes;
+@JsonKey(includeToJson: false) int get meetingId;@JsonKey(includeToJson: false) int get scheduleId;@JsonKey(toJson: utcIsoStrings) List<DateTime> get meetingTimes;
 /// Create a copy of SubmitMyVoteRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $SubmitMyVoteRequestCopyWith<$Res>  {
   factory $SubmitMyVoteRequestCopyWith(SubmitMyVoteRequest value, $Res Function(SubmitMyVoteRequest) _then) = _$SubmitMyVoteRequestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId,@JsonKey(toJson: _utcIsoStrings) List<DateTime> meetingTimes
+@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId,@JsonKey(toJson: utcIsoStrings) List<DateTime> meetingTimes
 });
 
 
@@ -156,7 +156,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: _utcIsoStrings)  List<DateTime> meetingTimes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: utcIsoStrings)  List<DateTime> meetingTimes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SubmitMyVoteRequest() when $default != null:
 return $default(_that.meetingId,_that.scheduleId,_that.meetingTimes);case _:
@@ -177,7 +177,7 @@ return $default(_that.meetingId,_that.scheduleId,_that.meetingTimes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: _utcIsoStrings)  List<DateTime> meetingTimes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: utcIsoStrings)  List<DateTime> meetingTimes)  $default,) {final _that = this;
 switch (_that) {
 case _SubmitMyVoteRequest():
 return $default(_that.meetingId,_that.scheduleId,_that.meetingTimes);case _:
@@ -197,7 +197,7 @@ return $default(_that.meetingId,_that.scheduleId,_that.meetingTimes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: _utcIsoStrings)  List<DateTime> meetingTimes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId, @JsonKey(toJson: utcIsoStrings)  List<DateTime> meetingTimes)?  $default,) {final _that = this;
 switch (_that) {
 case _SubmitMyVoteRequest() when $default != null:
 return $default(_that.meetingId,_that.scheduleId,_that.meetingTimes);case _:
@@ -212,13 +212,13 @@ return $default(_that.meetingId,_that.scheduleId,_that.meetingTimes);case _:
 @JsonSerializable()
 
 class _SubmitMyVoteRequest implements SubmitMyVoteRequest {
-  const _SubmitMyVoteRequest({@JsonKey(includeToJson: false) required this.meetingId, @JsonKey(includeToJson: false) required this.scheduleId, @JsonKey(toJson: _utcIsoStrings) required  List<DateTime> meetingTimes}): _meetingTimes = meetingTimes;
+  const _SubmitMyVoteRequest({@JsonKey(includeToJson: false) required this.meetingId, @JsonKey(includeToJson: false) required this.scheduleId, @JsonKey(toJson: utcIsoStrings) required  List<DateTime> meetingTimes}): _meetingTimes = meetingTimes;
   factory _SubmitMyVoteRequest.fromJson(Map<String, dynamic> json) => _$SubmitMyVoteRequestFromJson(json);
 
 @override@JsonKey(includeToJson: false) final  int meetingId;
 @override@JsonKey(includeToJson: false) final  int scheduleId;
  final  List<DateTime> _meetingTimes;
-@override@JsonKey(toJson: _utcIsoStrings) List<DateTime> get meetingTimes {
+@override@JsonKey(toJson: utcIsoStrings) List<DateTime> get meetingTimes {
   if (_meetingTimes is EqualUnmodifiableListView) return _meetingTimes;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_meetingTimes);
@@ -258,7 +258,7 @@ abstract mixin class _$SubmitMyVoteRequestCopyWith<$Res> implements $SubmitMyVot
   factory _$SubmitMyVoteRequestCopyWith(_SubmitMyVoteRequest value, $Res Function(_SubmitMyVoteRequest) _then) = __$SubmitMyVoteRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId,@JsonKey(toJson: _utcIsoStrings) List<DateTime> meetingTimes
+@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId,@JsonKey(toJson: utcIsoStrings) List<DateTime> meetingTimes
 });
 
 

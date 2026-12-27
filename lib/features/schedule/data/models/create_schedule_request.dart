@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:moamoa/core/network/utc_iso_string.dart';
 
 part 'create_schedule_request.freezed.dart';
 part 'create_schedule_request.g.dart';
@@ -11,14 +12,11 @@ abstract class CreateScheduleRequest with _$CreateScheduleRequest {
     @JsonKey(includeToJson: false) required int meetingId,
     required String title,
     @JsonKey(includeIfNull: false) String? description,
-    @JsonKey(toJson: _utcIsoString) required DateTime startAt,
-    @JsonKey(includeIfNull: false, toJson: _utcIsoString) DateTime? endAt,
+    @JsonKey(toJson: utcIsoString) required DateTime startAt,
+    @JsonKey(includeIfNull: false, toJson: utcIsoStringOrNull) DateTime? endAt,
     @JsonKey(includeIfNull: false) String? location,
   }) = _CreateScheduleRequest;
 
   factory CreateScheduleRequest.fromJson(Map<String, dynamic> json) =>
       _$CreateScheduleRequestFromJson(json);
 }
-
-String? _utcIsoString(DateTime? dateTime) =>
-    dateTime?.toUtc().toIso8601String();

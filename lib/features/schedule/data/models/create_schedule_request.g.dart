@@ -22,7 +22,7 @@ Map<String, dynamic> _$CreateScheduleRequestToJson(
 ) => <String, dynamic>{
   'title': instance.title,
   'description': ?instance.description,
-  'startAt': _utcIsoString(instance.startAt),
-  'endAt': ?_utcIsoString(instance.endAt),
+  'startAt': utcIsoString(instance.startAt),
+  'endAt': ?utcIsoStringOrNull(instance.endAt),
   'location': ?instance.location,
 };

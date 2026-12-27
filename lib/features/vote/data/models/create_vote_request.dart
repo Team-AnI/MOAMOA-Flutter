@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:moamoa/core/network/utc_iso_string.dart';
 
 part 'create_vote_request.freezed.dart';
 part 'create_vote_request.g.dart';
@@ -10,15 +11,10 @@ abstract class CreateVoteRequest with _$CreateVoteRequest {
   const factory CreateVoteRequest({
     @JsonKey(includeToJson: false) required int meetingId,
     required String title,
-    @JsonKey(toJson: _utcIsoString) required DateTime voteDeadlineAt,
-    @JsonKey(toJson: _utcIsoStrings) required List<DateTime> meetingTimes,
+    @JsonKey(toJson: utcIsoString) required DateTime voteDeadlineAt,
+    @JsonKey(toJson: utcIsoStrings) required List<DateTime> meetingTimes,
   }) = _CreateVoteRequest;
 
   factory CreateVoteRequest.fromJson(Map<String, dynamic> json) =>
       _$CreateVoteRequestFromJson(json);
 }
-
-String _utcIsoString(DateTime dateTime) => dateTime.toUtc().toIso8601String();
-
-List<String> _utcIsoStrings(List<DateTime> dateTimes) =>
-    dateTimes.map(_utcIsoString).toList();
