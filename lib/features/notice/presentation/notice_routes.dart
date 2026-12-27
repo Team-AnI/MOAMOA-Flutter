@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,37 +8,51 @@ import 'pages/notice_detail_page.dart';
 import 'pages/notice_list_page.dart';
 import 'pages/notice_write_page.dart';
 
-/// 공지 route 목록. `app/router/app_router.dart` 의 `_featureRoutes` 에 추가합니다.
+/// 앱 라우터의 공통 모임 쉘 안에 표시할 공지 경로입니다.
 ///
 /// - /meetings/:meetingId/notices                    공지 목록
 /// - /meetings/:meetingId/notices/new                공지 작성 (관리자만)
 /// - /meetings/:meetingId/notices/:noticeId          공지 상세
 /// - /meetings/:meetingId/notices/:noticeId/edit     공지 수정 (관리자만)
-final List<RouteBase> noticeRoutes = [
+List<GoRoute> noticeShellRoutes({
+  required GlobalKey<NavigatorState> rootNavigatorKey,
+}) => [
   GoRoute(
     path: '/meetings/:meetingId/notices',
-    builder: (context, state) => NoticeListPage(meetingId: _meetingId(state)),
+    builder: (_, state) => NoticeListPage(meetingId: _meetingId(state)),
     routes: [
-      // 'new' 가 ':noticeId' 보다 먼저 와야 합니다.
+      // 상세·작성·수정은 루트에 띄워 목록 쉘을 덮습니다.
+      // 주소로 바로 진입해도 뒤로 가면 목록 쉘이 남습니다.
       GoRoute(
         path: 'new',
+        parentNavigatorKey: rootNavigatorKey,
         redirect: _adminOnly,
-        builder: (context, state) =>
-            NoticeWritePage(meetingId: _meetingId(state)),
+        pageBuilder: (_, state) => MaterialPage<void>(
+          key: state.pageKey,
+          child: NoticeWritePage(meetingId: _meetingId(state)),
+        ),
       ),
       GoRoute(
         path: ':noticeId',
-        builder: (context, state) => NoticeDetailPage(
-          meetingId: _meetingId(state),
-          noticeId: _noticeId(state),
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (_, state) => MaterialPage<void>(
+          key: state.pageKey,
+          child: NoticeDetailPage(
+            meetingId: _meetingId(state),
+            noticeId: _noticeId(state),
+          ),
         ),
         routes: [
           GoRoute(
             path: 'edit',
+            parentNavigatorKey: rootNavigatorKey,
             redirect: _adminOnly,
-            builder: (context, state) => NoticeWritePage(
-              meetingId: _meetingId(state),
-              noticeId: _noticeId(state),
+            pageBuilder: (_, state) => MaterialPage<void>(
+              key: state.pageKey,
+              child: NoticeWritePage(
+                meetingId: _meetingId(state),
+                noticeId: _noticeId(state),
+              ),
             ),
           ),
         ],

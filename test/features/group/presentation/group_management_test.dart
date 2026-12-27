@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/core/network/api_response_interceptor.dart';
 import 'package:moamoa/features/group/data/datasources/group_remote_data_source_impl.dart';
 import 'package:moamoa/features/group/data/repositories/group_repository_impl.dart';
@@ -16,7 +17,6 @@ import 'package:moamoa/features/group/domain/usecases/delete_group_impl.dart';
 import 'package:moamoa/features/group/domain/usecases/params/delete_group_params.dart';
 import 'package:moamoa/features/group/domain/usecases/params/update_group_params.dart';
 import 'package:moamoa/features/group/domain/usecases/update_group_impl.dart';
-import 'package:moamoa/features/group/presentation/group_routes.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 
 import '../data/api_group_repository_test.dart' show StubAdapter;
@@ -148,8 +148,7 @@ void main() {
   tearDown(() => container.dispose());
 
   Future<GoRouter> showPage(WidgetTester tester, String route) async {
-    final router = GoRouter(initialLocation: route, routes: groupRoutes);
-    addTearDown(router.dispose);
+    final router = container.read(appRouterProvider)..go(route);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,

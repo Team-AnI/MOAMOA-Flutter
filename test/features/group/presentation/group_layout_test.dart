@@ -59,19 +59,12 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         final repository = FakeGroupRepository()..groups = [makeGroup(role)];
-        final router = GoRouter(
-          initialLocation: '/groups/home',
-          routes: groupRoutes,
-        );
-        addTearDown(router.dispose);
         final container = ProviderContainer(
-          overrides: [
-            groupRepositoryProvider.overrideWithValue(repository),
-            appRouterProvider.overrideWithValue(router),
-          ],
+          overrides: [groupRepositoryProvider.overrideWithValue(repository)],
         );
         addTearDown(container.dispose);
         await container.read(groupProvider.notifier).selectGroup(1);
+        container.read(appRouterProvider).go('/groups/home');
         final boundary = GlobalKey();
         await tester.pumpWidget(
           UncontrolledProviderScope(

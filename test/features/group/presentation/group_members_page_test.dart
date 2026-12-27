@@ -6,12 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/app/theme/app_theme.dart';
 import 'package:moamoa/features/group/domain/entities/group_member_profile.dart';
 import 'package:moamoa/features/group/domain/entities/group_profile_color.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
-import 'package:moamoa/features/group/presentation/group_routes.dart';
 import 'package:moamoa/features/group/presentation/pages/group_members_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 
@@ -86,8 +86,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final router = GoRouter(initialLocation: path, routes: groupRoutes);
-    addTearDown(router.dispose);
+    final router = container.read(appRouterProvider)..go(path);
     final key = GlobalKey();
     await tester.pumpWidget(
       UncontrolledProviderScope(
