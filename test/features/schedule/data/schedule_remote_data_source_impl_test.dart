@@ -128,7 +128,7 @@ void main() {
       });
     });
 
-    test('기기 시간대로 고른 시작·종료 일시는 UTC 로 바꿔 보낸다', () async {
+    test('기기 시간대로 고른 시작·종료 일시와 참석 응답 마감은 UTC 로 바꿔 보낸다', () async {
       respond(201, '''
         {"success": true, "error": null,
          "data": {"scheduleId": 20, "title": "정모",
@@ -136,6 +136,7 @@ void main() {
       ''');
       final startAt = DateTime(2026, 10, 11, 7);
       final endAt = DateTime(2026, 10, 11, 9);
+      final responseDeadlineAt = DateTime(2026, 10, 10, 23, 59);
 
       await dataSource.createSchedule(
         CreateScheduleRequest(
@@ -143,12 +144,17 @@ void main() {
           title: '정모',
           startAt: startAt,
           endAt: endAt,
+          responseDeadlineAt: responseDeadlineAt,
         ),
       );
 
       final body = adapter.request!.data as Map<String, dynamic>;
       expect(body['startAt'], startAt.toUtc().toIso8601String());
       expect(body['endAt'], endAt.toUtc().toIso8601String());
+      expect(
+        body['responseDeadlineAt'],
+        responseDeadlineAt.toUtc().toIso8601String(),
+      );
     });
 
     test('응답에 data 가 없으면 DioException 을 던진다', () async {
