@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SubmitMyResponseRequest {
 
-@JsonKey(includeToJson: false) int get meetingId;@JsonKey(includeToJson: false) int get scheduleId; ScheduleResponseStatus get status;
+@JsonKey(includeToJson: false) int get meetingId;@JsonKey(includeToJson: false) int get scheduleId; String get status;
 /// Create a copy of SubmitMyResponseRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $SubmitMyResponseRequestCopyWith<$Res>  {
   factory $SubmitMyResponseRequestCopyWith(SubmitMyResponseRequest value, $Res Function(SubmitMyResponseRequest) _then) = _$SubmitMyResponseRequestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId, ScheduleResponseStatus status
+@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId, String status
 });
 
 
@@ -71,7 +71,7 @@ class _$SubmitMyResponseRequestCopyWithImpl<$Res>
 meetingId: null == meetingId ? _self.meetingId : meetingId // ignore: cast_nullable_to_non_nullable
 as int,scheduleId: null == scheduleId ? _self.scheduleId : scheduleId // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ScheduleResponseStatus,
+as String,
   ));
 }
 
@@ -156,7 +156,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId,  ScheduleResponseStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId,  String status)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SubmitMyResponseRequest() when $default != null:
 return $default(_that.meetingId,_that.scheduleId,_that.status);case _:
@@ -177,7 +177,7 @@ return $default(_that.meetingId,_that.scheduleId,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId,  ScheduleResponseStatus status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId,  String status)  $default,) {final _that = this;
 switch (_that) {
 case _SubmitMyResponseRequest():
 return $default(_that.meetingId,_that.scheduleId,_that.status);case _:
@@ -197,7 +197,7 @@ return $default(_that.meetingId,_that.scheduleId,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId,  ScheduleResponseStatus status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  int meetingId, @JsonKey(includeToJson: false)  int scheduleId,  String status)?  $default,) {final _that = this;
 switch (_that) {
 case _SubmitMyResponseRequest() when $default != null:
 return $default(_that.meetingId,_that.scheduleId,_that.status);case _:
@@ -217,7 +217,7 @@ class _SubmitMyResponseRequest implements SubmitMyResponseRequest {
 
 @override@JsonKey(includeToJson: false) final  int meetingId;
 @override@JsonKey(includeToJson: false) final  int scheduleId;
-@override final  ScheduleResponseStatus status;
+@override final  String status;
 
 /// Create a copy of SubmitMyResponseRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -252,7 +252,7 @@ abstract mixin class _$SubmitMyResponseRequestCopyWith<$Res> implements $SubmitM
   factory _$SubmitMyResponseRequestCopyWith(_SubmitMyResponseRequest value, $Res Function(_SubmitMyResponseRequest) _then) = __$SubmitMyResponseRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId, ScheduleResponseStatus status
+@JsonKey(includeToJson: false) int meetingId,@JsonKey(includeToJson: false) int scheduleId, String status
 });
 
 
@@ -274,7 +274,7 @@ class __$SubmitMyResponseRequestCopyWithImpl<$Res>
 meetingId: null == meetingId ? _self.meetingId : meetingId // ignore: cast_nullable_to_non_nullable
 as int,scheduleId: null == scheduleId ? _self.scheduleId : scheduleId // ignore: cast_nullable_to_non_nullable
 as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ScheduleResponseStatus,
+as String,
   ));
 }
 

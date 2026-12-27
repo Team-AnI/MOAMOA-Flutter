@@ -11,17 +11,9 @@ _SubmitMyResponseRequest _$SubmitMyResponseRequestFromJson(
 ) => _SubmitMyResponseRequest(
   meetingId: (json['meetingId'] as num).toInt(),
   scheduleId: (json['scheduleId'] as num).toInt(),
-  status: $enumDecode(_$ScheduleResponseStatusEnumMap, json['status']),
+  status: json['status'] as String,
 );
 
 Map<String, dynamic> _$SubmitMyResponseRequestToJson(
   _SubmitMyResponseRequest instance,
-) => <String, dynamic>{
-  'status': _$ScheduleResponseStatusEnumMap[instance.status]!,
-};
-
-const _$ScheduleResponseStatusEnumMap = {
-  ScheduleResponseStatus.attending: 'ATTENDING',
-  ScheduleResponseStatus.notAttending: 'NOT_ATTENDING',
-  ScheduleResponseStatus.undecided: 'UNDECIDED',
-};
+) => <String, dynamic>{'status': instance.status};
