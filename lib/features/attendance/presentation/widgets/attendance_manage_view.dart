@@ -4,9 +4,10 @@ import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/profile_name.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
+import 'package:moamoa/features/attendance/domain/entities/attendance_status.dart';
 
 import '../attendance_member_item.dart';
-import '../attendance_status_option.dart';
+import '../attendance_status_display.dart';
 
 /// 관리자가 일정의 출석을 체크하는 화면입니다. (Figma "출석 관리 · 관리자")
 ///
@@ -27,10 +28,7 @@ class AttendanceManageView extends StatelessWidget {
   /// 일정 날짜 문구. 예: 9월 9일(수)
   final String scheduleDateLabel;
   final List<AttendanceMemberItem> members;
-  final void Function(
-    AttendanceMemberItem member,
-    AttendanceStatusOption status,
-  )
+  final void Function(AttendanceMemberItem member, AttendanceStatus status)
   onStatusPicked;
 
   @override
@@ -109,7 +107,7 @@ class _StatusCounts extends StatelessWidget {
     return Row(
       spacing: 6,
       children: [
-        for (final status in AttendanceStatusOption.values)
+        for (final status in AttendanceStatus.values)
           _CountCell(
             count: members.countOf(status),
             label: status.label,
@@ -166,10 +164,7 @@ class _MemberGroup extends StatelessWidget {
   const _MemberGroup({required this.members, required this.onStatusPicked});
 
   final List<AttendanceMemberItem> members;
-  final void Function(
-    AttendanceMemberItem member,
-    AttendanceStatusOption status,
-  )
+  final void Function(AttendanceMemberItem member, AttendanceStatus status)
   onStatusPicked;
 
   @override
@@ -204,7 +199,7 @@ class _MemberRow extends StatelessWidget {
   const _MemberRow({required this.member, required this.onPicked});
 
   final AttendanceMemberItem member;
-  final ValueChanged<AttendanceStatusOption> onPicked;
+  final ValueChanged<AttendanceStatus> onPicked;
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +223,7 @@ class _MemberRow extends StatelessWidget {
           Row(
             spacing: 4,
             children: [
-              for (final status in AttendanceStatusOption.values)
+              for (final status in AttendanceStatus.values)
                 _StatusChip(
                   status: status,
                   picked: status == member.status,
@@ -251,7 +246,7 @@ class _StatusChip extends StatelessWidget {
     required this.onTap,
   });
 
-  final AttendanceStatusOption status;
+  final AttendanceStatus status;
   final bool picked;
   final VoidCallback onTap;
 

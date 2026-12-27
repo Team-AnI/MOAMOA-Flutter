@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AttendanceMemberItem {
 
- int get memberId; String? get userName; ProfileColor get profileColor; AttendanceStatusOption? get status;
+ int get memberId; String? get userName; ProfileColor get profileColor; AttendanceStatus? get status;
 /// Create a copy of AttendanceMemberItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -46,7 +46,7 @@ abstract mixin class $AttendanceMemberItemCopyWith<$Res>  {
   factory $AttendanceMemberItemCopyWith(AttendanceMemberItem value, $Res Function(AttendanceMemberItem) _then) = _$AttendanceMemberItemCopyWithImpl;
 @useResult
 $Res call({
- int memberId, String? userName, ProfileColor profileColor, AttendanceStatusOption? status
+ int memberId, String? userName, ProfileColor profileColor, AttendanceStatus? status
 });
 
 
@@ -69,7 +69,7 @@ memberId: null == memberId ? _self.memberId : memberId // ignore: cast_nullable_
 as int,userName: freezed == userName ? _self.userName : userName // ignore: cast_nullable_to_non_nullable
 as String?,profileColor: null == profileColor ? _self.profileColor : profileColor // ignore: cast_nullable_to_non_nullable
 as ProfileColor,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AttendanceStatusOption?,
+as AttendanceStatus?,
   ));
 }
 
@@ -154,7 +154,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int memberId,  String? userName,  ProfileColor profileColor,  AttendanceStatusOption? status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int memberId,  String? userName,  ProfileColor profileColor,  AttendanceStatus? status)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AttendanceMemberItem() when $default != null:
 return $default(_that.memberId,_that.userName,_that.profileColor,_that.status);case _:
@@ -175,7 +175,7 @@ return $default(_that.memberId,_that.userName,_that.profileColor,_that.status);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int memberId,  String? userName,  ProfileColor profileColor,  AttendanceStatusOption? status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int memberId,  String? userName,  ProfileColor profileColor,  AttendanceStatus? status)  $default,) {final _that = this;
 switch (_that) {
 case _AttendanceMemberItem():
 return $default(_that.memberId,_that.userName,_that.profileColor,_that.status);case _:
@@ -195,7 +195,7 @@ return $default(_that.memberId,_that.userName,_that.profileColor,_that.status);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int memberId,  String? userName,  ProfileColor profileColor,  AttendanceStatusOption? status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int memberId,  String? userName,  ProfileColor profileColor,  AttendanceStatus? status)?  $default,) {final _that = this;
 switch (_that) {
 case _AttendanceMemberItem() when $default != null:
 return $default(_that.memberId,_that.userName,_that.profileColor,_that.status);case _:
@@ -216,7 +216,7 @@ class _AttendanceMemberItem implements AttendanceMemberItem {
 @override final  int memberId;
 @override final  String? userName;
 @override final  ProfileColor profileColor;
-@override final  AttendanceStatusOption? status;
+@override final  AttendanceStatus? status;
 
 /// Create a copy of AttendanceMemberItem
 /// with the given fields replaced by the non-null parameter values.
@@ -248,7 +248,7 @@ abstract mixin class _$AttendanceMemberItemCopyWith<$Res> implements $Attendance
   factory _$AttendanceMemberItemCopyWith(_AttendanceMemberItem value, $Res Function(_AttendanceMemberItem) _then) = __$AttendanceMemberItemCopyWithImpl;
 @override @useResult
 $Res call({
- int memberId, String? userName, ProfileColor profileColor, AttendanceStatusOption? status
+ int memberId, String? userName, ProfileColor profileColor, AttendanceStatus? status
 });
 
 
@@ -271,7 +271,7 @@ memberId: null == memberId ? _self.memberId : memberId // ignore: cast_nullable_
 as int,userName: freezed == userName ? _self.userName : userName // ignore: cast_nullable_to_non_nullable
 as String?,profileColor: null == profileColor ? _self.profileColor : profileColor // ignore: cast_nullable_to_non_nullable
 as ProfileColor,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AttendanceStatusOption?,
+as AttendanceStatus?,
   ));
 }
 

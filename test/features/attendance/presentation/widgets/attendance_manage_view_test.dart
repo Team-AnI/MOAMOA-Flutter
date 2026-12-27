@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/features/attendance/domain/entities/attendance_status.dart';
 import 'package:moamoa/features/attendance/presentation/attendance_member_item.dart';
-import 'package:moamoa/features/attendance/presentation/attendance_status_option.dart';
 import 'package:moamoa/features/attendance/presentation/widgets/attendance_manage_view.dart';
 
 void main() {
@@ -11,19 +11,19 @@ void main() {
       memberId: 3,
       userName: '김도윤',
       profileColor: ProfileColor.lightBlue,
-      status: AttendanceStatusOption.present,
+      status: AttendanceStatus.present,
     ),
     AttendanceMemberItem(
       memberId: 5,
       userName: '박지훈',
       profileColor: ProfileColor.blue,
-      status: AttendanceStatusOption.late,
+      status: AttendanceStatus.late,
     ),
     AttendanceMemberItem(
       memberId: 7,
       userName: '오세준',
       profileColor: ProfileColor.gray,
-      status: AttendanceStatusOption.absent,
+      status: AttendanceStatus.absent,
     ),
     AttendanceMemberItem(
       memberId: 9,
@@ -33,7 +33,7 @@ void main() {
     ),
   ];
 
-  late List<(int, AttendanceStatusOption)> picks;
+  late List<(int, AttendanceStatus)> picks;
 
   setUp(() => picks = []);
 
@@ -79,7 +79,7 @@ void main() {
       await tester.tap(chipOf('김도윤', '결석'));
       await tester.pump();
 
-      expect(picks, [(3, AttendanceStatusOption.absent)]);
+      expect(picks, [(3, AttendanceStatus.absent)]);
     });
 
     testWidgets('이미 고른 칩을 다시 누르면 알리지 않는다', (tester) async {
@@ -97,7 +97,7 @@ void main() {
       await tester.tap(chipOf('이름 미설정', '출석'));
       await tester.pump();
 
-      expect(picks, [(9, AttendanceStatusOption.present)]);
+      expect(picks, [(9, AttendanceStatus.present)]);
     });
   });
 }

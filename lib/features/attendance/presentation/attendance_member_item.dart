@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
-
-import 'attendance_status_option.dart';
+import 'package:moamoa/features/attendance/domain/entities/attendance_status.dart';
 
 part 'attendance_member_item.freezed.dart';
 
@@ -12,13 +11,13 @@ abstract class AttendanceMemberItem with _$AttendanceMemberItem {
     required int memberId,
     required String? userName,
     required ProfileColor profileColor,
-    required AttendanceStatusOption? status,
+    required AttendanceStatus? status,
   }) = _AttendanceMemberItem;
 }
 
 /// 인원 칸에 보여줄 상태별 인원입니다.
 extension AttendanceMemberItemsX on List<AttendanceMemberItem> {
-  int countOf(AttendanceStatusOption status) =>
+  int countOf(AttendanceStatus status) =>
       where((member) => member.status == status).length;
 
   int get uncheckedCount => where((member) => member.status == null).length;
