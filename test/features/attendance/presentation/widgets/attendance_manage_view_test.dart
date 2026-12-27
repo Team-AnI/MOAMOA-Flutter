@@ -42,7 +42,7 @@ void main() {
       MaterialApp(
         home: AttendanceManageView(
           scheduleTitle: '스터디 회식',
-          scheduleStartAt: DateTime(2026, 9, 9, 19),
+          scheduleDateLabel: '9월 9일(수)',
           members: members,
           onStatusPicked: (member, status) =>
               picks.add((member.memberId, status)),
@@ -58,7 +58,7 @@ void main() {
   );
 
   group(AttendanceManageView, () {
-    testWidgets('일정 날짜·이름과 상태별 인원(출석·지각·결석·미체크)을 보여준다', (tester) async {
+    testWidgets('받은 일정 날짜 문구와 이름, 상태별 인원(출석·지각·결석·미체크)을 보여준다', (tester) async {
       await pumpView(tester);
 
       expect(find.text('9월 9일(수) 스터디 회식'), findsOneWidget);

@@ -4,7 +4,6 @@ import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/profile_name.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
-import 'package:moamoa/features/schedule/presentation/schedule_format.dart';
 
 import '../attendance_member_item.dart';
 import '../attendance_status_option.dart';
@@ -13,18 +12,20 @@ import '../attendance_status_option.dart';
 ///
 /// 일정, 상태별 인원(출석·지각·결석·미체크), 구성원마다 출석·지각·결석 칩을 보여줍니다.
 /// 칩을 누르면 [onStatusPicked] 로 그 구성원과 고른 상태를 알립니다. 이미 고른 상태를 다시 누르면 알리지 않습니다.
-/// 값([members])을 받아 그리기만 하고, 저장과 다시 불러오기는 이 화면을 쓰는 쪽이 맡습니다.
+/// 값([members])을 받아 그리기만 하고, 저장과 다시 불러오기, 일정 날짜 문구 만들기는 이 화면을 쓰는 쪽이 맡습니다.
 class AttendanceManageView extends StatelessWidget {
   const AttendanceManageView({
     super.key,
     required this.scheduleTitle,
-    required this.scheduleStartAt,
+    required this.scheduleDateLabel,
     required this.members,
     required this.onStatusPicked,
   });
 
   final String scheduleTitle;
-  final DateTime scheduleStartAt;
+
+  /// 일정 날짜 문구. 예: 9월 9일(수)
+  final String scheduleDateLabel;
   final List<AttendanceMemberItem> members;
   final void Function(
     AttendanceMemberItem member,
@@ -46,7 +47,7 @@ class AttendanceManageView extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 24),
               child: Text('출석 관리', style: MoaText.titleXl),
             ),
-            _ScheduleCard(title: scheduleTitle, startAt: scheduleStartAt),
+            _ScheduleCard(title: scheduleTitle, dateLabel: scheduleDateLabel),
             const SizedBox(height: 14),
             _StatusCounts(members: members),
             if (members.isNotEmpty) ...[
@@ -70,15 +71,12 @@ class AttendanceManageView extends StatelessWidget {
 
 /// 출석을 체크하는 일정입니다. 예: 9월 9일(수) 스터디 회식
 class _ScheduleCard extends StatelessWidget {
-  const _ScheduleCard({required this.title, required this.startAt});
+  const _ScheduleCard({required this.title, required this.dateLabel});
 
   final String title;
-  final DateTime startAt;
+  final String dateLabel;
 
-  String get _label {
-    final start = startAt.toLocal();
-    return '${start.month}월 ${start.day}일(${start.weekdayKo}) $title';
-  }
+  String get _label => '$dateLabel $title';
 
   @override
   Widget build(BuildContext context) {
