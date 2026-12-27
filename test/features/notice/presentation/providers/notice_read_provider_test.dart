@@ -46,7 +46,7 @@ void main() {
     });
 
     test('읽음 처리가 공지 예외가 아닌 오류로 실패해도 오류 없이 끝난다', () async {
-      repository.readError = const UnexpectedFailure();
+      repository.readError = Exception('시간 초과');
 
       await container.read(noticeReadProvider(request).future);
 
