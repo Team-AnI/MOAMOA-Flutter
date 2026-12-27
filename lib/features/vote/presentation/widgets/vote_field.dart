@@ -108,9 +108,12 @@ class _FieldError extends StatelessWidget {
         spacing: 6,
         children: [
           SvgPicture.asset('assets/icons/warning_circle.svg'),
-          Text(
-            message,
-            style: MoaText.caption.copyWith(color: MoaColors.danger),
+          // 글자를 키워도 넘치지 않고 줄을 바꿉니다.
+          Expanded(
+            child: Text(
+              message,
+              style: MoaText.caption.copyWith(color: MoaColors.danger),
+            ),
           ),
         ],
       ),

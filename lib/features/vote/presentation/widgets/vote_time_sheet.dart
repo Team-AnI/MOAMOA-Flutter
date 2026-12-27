@@ -323,9 +323,11 @@ class _Summary extends StatelessWidget {
         spacing: 6,
         children: [
           SvgPicture.asset('assets/icons/warning_circle.svg'),
-          Text(
-            '종료 시간은 시작 시간보다 늦어야 해요',
-            style: MoaText.caption.copyWith(color: MoaColors.danger),
+          Expanded(
+            child: Text(
+              '종료 시간은 시작 시간보다 늦어야 해요',
+              style: MoaText.caption.copyWith(color: MoaColors.danger),
+            ),
           ),
         ],
       );

@@ -272,6 +272,19 @@ void main() {
       );
     });
 
+    testWidgets('너비 320 에서 글자를 2배로 키워도 빈 항목 오류 문구가 넘치지 않는다', (tester) async {
+      tester.view.physicalSize = const Size(320, 1600);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await pumpView(tester, form: const VoteCreateForm(showErrors: true));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('후보 날짜를 하나 이상 골라 주세요'), findsOneWidget);
+    });
+
     testWidgets('마감이 지난 입력값을 받으면 마감 칸에 오류 문구를 보여준다', (tester) async {
       await pumpView(tester, form: filled.copyWith(deadlinePassed: true));
 
