@@ -62,15 +62,14 @@ void main() {
     });
 
     for (final role in [MemberRole.member, MemberRole.unknown]) {
-      test('${role.name} 역할이 조회하면 저장소를 호출하지 않고 권한을 거부한다', () {
+      test('${role.name} 역할이 조회하면 저장소를 호출하지 않고 권한을 거부한다', () async {
         final repository = FakeGroupRepository();
         final GetGroupInviteCode getCode = GetGroupInviteCodeImpl(
           repository: repository,
         );
 
-        expect(
-          () =>
-              getCode(GetGroupInviteCodeParams(currentGroup: makeGroup(role))),
+        await expectLater(
+          getCode(GetGroupInviteCodeParams(currentGroup: makeGroup(role))),
           throwsA(
             isA<GroupFailure>().having(
               (failure) => failure.reason,
