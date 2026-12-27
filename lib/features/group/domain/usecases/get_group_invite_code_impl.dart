@@ -7,7 +7,7 @@ final class GetGroupInviteCodeImpl implements GetGroupInviteCode {
   const GetGroupInviteCodeImpl({required this.repository});
   final GroupRepository repository;
   @override
-  Future<String?> call(GetGroupInviteCodeParams params) {
+  Future<String?> call(GetGroupInviteCodeParams params) async {
     if (!params.currentGroup.canViewInviteCode) {
       throw const GroupFailure(GroupFailureReason.forbidden);
     }
