@@ -11,6 +11,7 @@ import 'vote_primary_button.dart';
 /// 하루 중 후보 시간 범위와 간격을 고르는 시트입니다. (Figma "[P0] 후보 시간 설정 시트")
 ///
 /// 시작·종료는 30분 단위 휠로 고릅니다. 종료가 시작보다 늦지 않으면 적용할 수 없습니다.
+/// 종료 시각은 후보에 들어가지 않으므로, 종료 휠은 23:30 후보도 만들 수 있게 24:00 까지 있습니다.
 /// 적용을 누르면 고른 범위를 돌려주고, 그냥 닫으면 null 입니다.
 class VoteTimeSheet extends StatefulWidget {
   const VoteTimeSheet({super.key, required this.initialRange});
@@ -24,6 +25,18 @@ class VoteTimeSheet extends StatefulWidget {
 /// 고르는 중인 범위를 들고 있습니다.
 class _VoteTimeSheetState extends State<VoteTimeSheet> {
   late VoteTimeRange _range = widget.initialRange;
+
+  /// 시작 휠: 0:00 ~ 23:30
+  static final _startTimes = [
+    for (var minutes = 0; minutes < 24 * 60; minutes += 30)
+      Duration(minutes: minutes),
+  ];
+
+  /// 종료 휠: 0:30 ~ 24:00
+  static final _endTimes = [
+    for (var minutes = 30; minutes <= 24 * 60; minutes += 30)
+      Duration(minutes: minutes),
+  ];
 
   VoidCallback? get _onApply => _range.isValid ? _apply : null;
 
@@ -77,6 +90,7 @@ class _VoteTimeSheetState extends State<VoteTimeSheet> {
                       Expanded(
                         child: _TimeWheel(
                           label: '시작',
+                          times: _startTimes,
                           value: _range.start,
                           onChanged: _changeStart,
                         ),
@@ -98,6 +112,7 @@ class _VoteTimeSheetState extends State<VoteTimeSheet> {
                       Expanded(
                         child: _TimeWheel(
                           label: '종료',
+                          times: _endTimes,
                           value: _range.end,
                           invalid: !_range.isValid,
                           onChanged: _changeEnd,
@@ -153,17 +168,21 @@ class _Head extends StatelessWidget {
   }
 }
 
-/// 라벨과 30분 단위 시각 휠입니다. 가운데 줄이 [value] 이고, 멀어질수록 흐려집니다.
+/// 라벨과 시각 휠입니다. [times] 중 가운데 줄이 [value] 이고, 멀어질수록 흐려집니다.
 /// [invalid] 이면 가운데 시각을 빨갛게 보여줍니다.
 class _TimeWheel extends StatefulWidget {
   const _TimeWheel({
     required this.label,
+    required this.times,
     required this.value,
     required this.onChanged,
     this.invalid = false,
   });
 
   final String label;
+
+  /// 휠에 보여줄 시각(30분 간격)
+  final List<Duration> times;
   final Duration value;
   final ValueChanged<Duration> onChanged;
   final bool invalid;
@@ -174,17 +193,11 @@ class _TimeWheel extends StatefulWidget {
 
 /// 휠 위치를 옮기는 컨트롤러를 들고 있습니다.
 class _TimeWheelState extends State<_TimeWheel> {
-  /// 0:00 부터 23:30 까지 30분 간격
-  static final _times = [
-    for (var minutes = 0; minutes < 24 * 60; minutes += 30)
-      Duration(minutes: minutes),
-  ];
-
   late final _controller = FixedExtentScrollController(initialItem: _selected);
 
-  /// 휠이 가리킬 칸. 30분 간격 목록에 없는 값이 들어와도 오류 없이 맨 위(0:00)에 둡니다.
+  /// 휠이 가리킬 칸. 목록에 없는 값이 들어와도 오류 없이 맨 위에 둡니다.
   int get _selected {
-    final index = _times.indexOf(widget.value);
+    final index = widget.times.indexOf(widget.value);
     return index < 0 ? 0 : index;
   }
 
@@ -226,11 +239,12 @@ class _TimeWheelState extends State<_TimeWheel> {
             itemExtent: 44,
             diameterRatio: 100,
             physics: const FixedExtentScrollPhysics(),
-            onSelectedItemChanged: (index) => widget.onChanged(_times[index]),
+            onSelectedItemChanged: (index) =>
+                widget.onChanged(widget.times[index]),
             childDelegate: ListWheelChildBuilderDelegate(
-              childCount: _times.length,
+              childCount: widget.times.length,
               builder: (context, index) => Center(
-                child: Text(_times[index].hhmm, style: _styleOf(index)),
+                child: Text(widget.times[index].hhmm, style: _styleOf(index)),
               ),
             ),
           ),

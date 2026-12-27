@@ -364,6 +364,24 @@ void main() {
       expect(apply.onPressed, isNull);
     });
 
+    testWidgets('종료를 24:00 으로 두면 23:30 까지 후보로 만들 수 있다', (tester) async {
+      await pumpView(
+        tester,
+        form: const VoteCreateForm(
+          timeRange: VoteTimeRange(
+            start: Duration(hours: 23),
+            end: Duration(hours: 24),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('23:00 ~ 24:00 · 30분 단위'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('24:00'), findsOneWidget);
+      expect(find.text('23:00부터 24:00까지 2칸으로 투표해요'), findsOneWidget);
+    });
+
     testWidgets('30분 간격에 맞지 않는 시각이 들어와도 오류 없이 열린다', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
