@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/widgets/moa_sheet_grabber.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_response_status.dart';
 
 import '../schedule_format.dart';
-import '../schedule_response_option.dart';
+import '../schedule_response_status_label.dart';
 
 /// 내 참석 여부를 고르는 시트입니다. (Figma "참석 응답 시트")
 ///
@@ -24,7 +25,7 @@ class ScheduleResponseSheet extends StatefulWidget {
   final DateTime responseDeadline;
 
   /// 이미 보낸 답. 처음 응답하면 null 입니다.
-  final ScheduleResponseOption? initialOption;
+  final ScheduleResponseStatus? initialOption;
 
   @override
   State<ScheduleResponseSheet> createState() => _ScheduleResponseSheetState();
@@ -32,7 +33,14 @@ class ScheduleResponseSheet extends StatefulWidget {
 
 /// 지금 고른 답을 들고 있습니다.
 class _ScheduleResponseSheetState extends State<ScheduleResponseSheet> {
-  late ScheduleResponseOption? _picked = widget.initialOption;
+  late ScheduleResponseStatus? _picked = widget.initialOption;
+
+  /// 시트에 보여줄 순서입니다. 서버 값 순서와 달리 미정을 가운데에 둡니다.
+  static const _options = [
+    ScheduleResponseStatus.attending,
+    ScheduleResponseStatus.undecided,
+    ScheduleResponseStatus.notAttending,
+  ];
 
   bool get _canSend => _picked != null && _picked != widget.initialOption;
 
@@ -40,7 +48,7 @@ class _ScheduleResponseSheetState extends State<ScheduleResponseSheet> {
 
   void _send() => Navigator.pop(context, _picked);
 
-  void _pick(ScheduleResponseOption option) => setState(() => _picked = option);
+  void _pick(ScheduleResponseStatus option) => setState(() => _picked = option);
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +69,7 @@ class _ScheduleResponseSheetState extends State<ScheduleResponseSheet> {
               child: Column(
                 spacing: 8,
                 children: [
-                  for (final option in ScheduleResponseOption.values)
+                  for (final option in _options)
                     _OptionTile(
                       option: option,
                       picked: option == _picked,
@@ -120,7 +128,7 @@ class _OptionTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final ScheduleResponseOption option;
+  final ScheduleResponseStatus option;
   final bool picked;
   final VoidCallback onTap;
 

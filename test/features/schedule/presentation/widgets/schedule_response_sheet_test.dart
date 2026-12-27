@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/features/schedule/presentation/schedule_response_option.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_response_status.dart';
+import 'package:moamoa/features/schedule/presentation/schedule_response_status_label.dart';
 import 'package:moamoa/features/schedule/presentation/widgets/schedule_response_sheet.dart';
 
 void main() {
-  late ScheduleResponseOption? sent;
+  late ScheduleResponseStatus? sent;
   late bool closed;
 
   setUp(() {
@@ -15,7 +16,7 @@ void main() {
   /// 버튼을 누르면 시트를 열고, 시트가 닫히면 돌려받은 답을 기록합니다.
   Future<void> openSheet(
     WidgetTester tester, {
-    ScheduleResponseOption? initialOption,
+    ScheduleResponseStatus? initialOption,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -24,7 +25,7 @@ void main() {
             body: Center(
               child: TextButton(
                 onPressed: () async {
-                  sent = await showModalBottomSheet<ScheduleResponseOption>(
+                  sent = await showModalBottomSheet<ScheduleResponseStatus>(
                     context: context,
                     isScrollControlled: true,
                     useSafeArea: true,
@@ -56,7 +57,7 @@ void main() {
 
       expect(find.text('9월 정기 모임에 참석하나요?'), findsOneWidget);
       expect(find.text('응답은 9월 15일(화) 23:59까지 바꿀 수 있어요.'), findsOneWidget);
-      for (final option in ScheduleResponseOption.values) {
+      for (final option in ScheduleResponseStatus.values) {
         expect(find.text(option.label), findsOneWidget);
       }
     });
@@ -76,11 +77,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(closed, isTrue);
-      expect(sent, ScheduleResponseOption.undecided);
+      expect(sent, ScheduleResponseStatus.undecided);
     });
 
     testWidgets('이미 보낸 답은 골라진 채로 열리고, 같은 답이면 응답 보내기가 꺼져 있다', (tester) async {
-      await openSheet(tester, initialOption: ScheduleResponseOption.attending);
+      await openSheet(tester, initialOption: ScheduleResponseStatus.attending);
 
       expect(sendButton(tester).onPressed, isNull);
 
