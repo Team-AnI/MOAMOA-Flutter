@@ -13,6 +13,12 @@ abstract class Schedule with _$Schedule {
     required DateTime startAt,
     DateTime? endAt,
     @Default('') String location,
+
+    /// 준비물. 없으면 빈 문자열입니다. 상세 조회(2-3)에만 있고 목록에서는 빈 문자열입니다.
+    @Default('') String preparation,
+
+    /// 참석 응답 마감. 정하지 않았으면 null 이고, 그때는 시작 일시까지 응답할 수 있습니다. 상세 조회(2-3)에만 있습니다.
+    DateTime? responseDeadlineAt,
     @Default(ScheduleStatus.scheduled) ScheduleStatus status,
   }) = _Schedule;
 }

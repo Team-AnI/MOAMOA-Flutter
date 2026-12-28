@@ -4,7 +4,8 @@ import 'package:moamoa/features/schedule/domain/repositories/schedule_repository
 
 /// UpdateSchedule 전용 파라미터입니다.
 /// 바뀐 필드만 값이 있고, null 인 필드는 바꾸지 않습니다.
-/// 설명·장소는 `''` 이면 비우고, 종료 일시는 [clearEndAt] 이 true 이면 비웁니다. 이때 [endAt] 은 넣지 않습니다.
+/// 설명·장소·준비물은 `''` 이면 비우고, 종료 일시는 [clearEndAt] 이 true 이면 비웁니다. 이때 [endAt] 은 넣지 않습니다.
+/// 참석 응답 마감은 [clearResponseDeadlineAt] 이 true 이면 비웁니다. 이때 [responseDeadlineAt] 은 넣지 않습니다.
 final class UpdateScheduleParams extends Params {
   const UpdateScheduleParams({
     required this.meetingId,
@@ -15,7 +16,14 @@ final class UpdateScheduleParams extends Params {
     this.endAt,
     this.location,
     this.clearEndAt = false,
-  }) : assert(!clearEndAt || endAt == null, '종료 일시를 비울 때는 endAt 을 함께 넣지 않습니다.');
+    this.preparation,
+    this.responseDeadlineAt,
+    this.clearResponseDeadlineAt = false,
+  }) : assert(!clearEndAt || endAt == null, '종료 일시를 비울 때는 endAt 을 함께 넣지 않습니다.'),
+       assert(
+         !clearResponseDeadlineAt || responseDeadlineAt == null,
+         '참석 응답 마감을 비울 때는 responseDeadlineAt 을 함께 넣지 않습니다.',
+       );
 
   final int meetingId;
   final int scheduleId;
@@ -25,6 +33,9 @@ final class UpdateScheduleParams extends Params {
   final DateTime? endAt;
   final String? location;
   final bool clearEndAt;
+  final String? preparation;
+  final DateTime? responseDeadlineAt;
+  final bool clearResponseDeadlineAt;
 
   @override
   List<Object?> get props => [
@@ -36,6 +47,9 @@ final class UpdateScheduleParams extends Params {
     endAt,
     location,
     clearEndAt,
+    preparation,
+    responseDeadlineAt,
+    clearResponseDeadlineAt,
   ];
 }
 
@@ -62,6 +76,9 @@ final class UpdateScheduleImpl implements UpdateSchedule {
         endAt: params.endAt,
         location: params.location,
         clearEndAt: params.clearEndAt,
+        preparation: params.preparation,
+        responseDeadlineAt: params.responseDeadlineAt,
+        clearResponseDeadlineAt: params.clearResponseDeadlineAt,
       ),
     );
   }

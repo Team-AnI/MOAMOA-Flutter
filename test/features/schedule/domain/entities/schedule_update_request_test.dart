@@ -14,6 +14,18 @@ void main() {
       expect(request.endAt, isNull);
     });
 
+    test('참석 응답 마감 비우기와 참석 응답 마감을 함께 넣으면 AssertionError 가 난다', () {
+      expect(
+        () => ScheduleUpdateRequest(
+          meetingId: 1,
+          scheduleId: 20,
+          responseDeadlineAt: DateTime(DateTime.now().year + 1, 10, 10, 23, 59),
+          clearResponseDeadlineAt: true,
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
     test('종료 일시 비우기와 종료 일시를 함께 넣으면 AssertionError 가 난다', () {
       expect(
         () => ScheduleUpdateRequest(
