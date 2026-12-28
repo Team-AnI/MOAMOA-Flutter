@@ -371,6 +371,58 @@ void main() {
       });
     });
 
+    test('준비물과 기기 시간대로 고른 참석 응답 마감을 넣으면 본문에 담고, 마감은 UTC 로 보낸다', () async {
+      respond(200, updatedSchedule);
+      final responseDeadlineAt = DateTime(2026, 10, 10, 23, 59);
+
+      await dataSource.updateSchedule(
+        UpdateScheduleRequest(
+          meetingId: 1,
+          scheduleId: 20,
+          preparation: '러닝화, 물',
+          responseDeadlineAt: responseDeadlineAt,
+        ),
+      );
+
+      expect(adapter.request!.data, {
+        'preparation': '러닝화, 물',
+        'responseDeadlineAt': responseDeadlineAt.toUtc().toIso8601String(),
+      });
+    });
+
+    test('준비물을 빈 문자열로, 참석 응답 마감을 비우기로 넣으면 본문에 null 로 보낸다', () async {
+      respond(200, updatedSchedule);
+
+      await dataSource.updateSchedule(
+        const UpdateScheduleRequest(
+          meetingId: 1,
+          scheduleId: 20,
+          preparation: '',
+          clearResponseDeadlineAt: true,
+        ),
+      );
+
+      expect(adapter.request!.data, {
+        'preparation': null,
+        'responseDeadlineAt': null,
+      });
+    });
+
+    test(
+      '참석 응답 마감을 비우면서 responseDeadlineAt 을 함께 넣으면 AssertionError 가 발생한다',
+      () {
+        expect(
+          () => UpdateScheduleRequest(
+            meetingId: 1,
+            scheduleId: 20,
+            responseDeadlineAt: DateTime.utc(2026, 10, 10, 14, 59),
+            clearResponseDeadlineAt: true,
+          ),
+          throwsA(isA<AssertionError>()),
+        );
+      },
+    );
+
     test('종료 일시를 비우면서 endAt 을 함께 넣으면 AssertionError 가 발생한다', () {
       expect(
         () => UpdateScheduleRequest(
