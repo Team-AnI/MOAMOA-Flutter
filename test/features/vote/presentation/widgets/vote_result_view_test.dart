@@ -1,0 +1,276 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:moamoa/core/widgets/moa_app_bar.dart';
+import 'package:moamoa/features/vote/domain/entities/vote.dart';
+import 'package:moamoa/features/vote/domain/entities/vote_candidate.dart';
+import 'package:moamoa/features/vote/domain/entities/vote_member_response.dart';
+import 'package:moamoa/features/vote/domain/entities/vote_responses.dart';
+import 'package:moamoa/features/vote/domain/entities/vote_status.dart';
+import 'package:moamoa/features/vote/presentation/widgets/vote_candidate_table.dart';
+import 'package:moamoa/features/vote/presentation/widgets/vote_confirm_sheet.dart';
+import 'package:moamoa/features/vote/presentation/widgets/vote_result_view.dart';
+
+import '../../fakes/vote_fixtures.dart';
+
+/// 화면을 쓰는 쪽 대신 콜백으로 받은 값을 기록합니다.
+class _Calls {
+  final confirmed = <DateTime>[];
+  var retries = 0;
+}
+
+void main() {
+  late _Calls calls;
+
+  setUp(() => calls = _Calls());
+
+  /// 목록 화면(`/start`) 위에 결과 화면을 띄웁니다. 화면이 닫히면 목록 문구가 보입니다.
+  Future<void> pumpView(
+    WidgetTester tester, {
+    Vote? vote,
+    bool isAdmin = true,
+    AsyncValue<VoteResponses>? responses,
+    bool confirming = false,
+  }) async {
+    // 시안과 같은 393 x 852 화면에 띄웁니다.
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final router = GoRouter(
+      initialLocation: '/start',
+      routes: [
+        GoRoute(
+          path: '/start',
+          builder: (_, _) => const Scaffold(body: Text('목록')),
+        ),
+        GoRoute(
+          path: '/vote',
+          builder: (_, _) => VoteResultView(
+            vote: vote ?? sampleVote(),
+            isAdmin: isAdmin,
+            responses: isAdmin
+                ? responses ?? AsyncValue.data(sampleResponses())
+                : null,
+            confirming: confirming,
+            onRetryResponses: () => calls.retries++,
+            onConfirm: calls.confirmed.add,
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    router.push('/vote');
+    await tester.pumpAndSettle();
+  }
+
+  group(VoteResultView, () {
+    testWidgets('투표 중인 투표를 받으면 마감 알약·제목·안내 문구와 후보 표를 보여준다', (tester) async {
+      await pumpView(tester);
+
+      expect(find.text('투표 중 · 9월 20일 마감'), findsOneWidget);
+      expect(find.text('10월 정기 모임'), findsOneWidget);
+      expect(find.text('가능한 시간을 모두 눌러 주세요.'), findsOneWidget);
+      expect(find.textContaining('10/13'), findsOneWidget);
+      expect(find.textContaining('10/14'), findsOneWidget);
+      expect(find.text('18:00'), findsOneWidget);
+      expect(find.text('19:00'), findsOneWidget);
+      for (final count in ['2', '5', '0', '7']) {
+        expect(
+          find.descendant(
+            of: find.byType(VoteCandidateTable),
+            matching: find.text(count),
+          ),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('서버에 저장된 내 선택 칸 하나만 선택된 칸으로 표시한다', (tester) async {
+      await pumpView(tester);
+
+      final selected = tester
+          .widgetList<Semantics>(find.byType(Semantics))
+          .where((s) => s.properties.selected == true);
+      expect(selected, hasLength(1));
+    });
+
+    testWidgets('관리자에게는 응답·미응답 수와 미응답 이름, 일정 확정하기 버튼을 보여준다', (tester) async {
+      await pumpView(tester);
+
+      expect(find.text('7/8명'), findsOneWidget);
+      expect(find.text('응답'), findsOneWidget);
+      expect(find.text('미응답'), findsOneWidget);
+      expect(find.text('미응답 이름 미설정'), findsOneWidget);
+      expect(find.text('일정 확정하기'), findsOneWidget);
+    });
+
+    testWidgets('구성원에게는 응답 인원만 보여주고 확정 버튼을 보여주지 않는다', (tester) async {
+      await pumpView(tester, isAdmin: false);
+
+      expect(find.text('응답 7/8명'), findsOneWidget);
+      expect(find.text('미응답'), findsNothing);
+      expect(find.textContaining('미응답 이름'), findsNothing);
+      expect(find.text('일정 확정하기'), findsNothing);
+    });
+
+    testWidgets('마감된 투표를 구성원이 보면 확정을 기다린다는 안내를 보여준다', (tester) async {
+      await pumpView(
+        tester,
+        vote: sampleVote(votingOpen: false),
+        isAdmin: false,
+      );
+
+      expect(find.text('투표 마감'), findsOneWidget);
+      expect(find.text('투표가 끝났어요.'), findsOneWidget);
+      expect(find.text('투표가 마감됐어요. 관리자가 일정을 확정하면 알려 드릴게요.'), findsOneWidget);
+    });
+
+    testWidgets('마감된 투표를 관리자가 보면 확정 전 알약과 확정 버튼을 보여준다', (tester) async {
+      await pumpView(tester, vote: sampleVote(votingOpen: false));
+
+      expect(find.text('투표 마감 · 확정 전'), findsOneWidget);
+      expect(find.text('투표가 끝났어요. 일정을 확정해 주세요.'), findsOneWidget);
+      expect(find.text('일정 확정하기'), findsOneWidget);
+    });
+
+    for (final status in [VoteStatus.confirmed, VoteStatus.canceled]) {
+      testWidgets('${status.name} 투표는 관리자에게도 확정 버튼을 보여주지 않는다', (tester) async {
+        await pumpView(
+          tester,
+          vote: sampleVote(status: status, votingOpen: false),
+        );
+
+        expect(find.text('일정 확정하기'), findsNothing);
+      });
+    }
+
+    testWidgets(
+      '응답 현황 조회가 실패하면 실패 문구를 보여주고 다시 시도를 누르면 onRetryResponses 를 부른다',
+      (tester) async {
+        await pumpView(
+          tester,
+          responses: AsyncValue.error(Exception('network'), StackTrace.empty),
+        );
+
+        expect(find.text('미응답 이름을 불러오지 못했어요'), findsOneWidget);
+        expect(find.text('7/8명'), findsOneWidget);
+        await tester.tap(find.text('다시 시도'));
+        expect(calls.retries, 1);
+      },
+    );
+
+    testWidgets('응답 현황을 불러오는 중이면 불러오는 중 문구를 보여준다', (tester) async {
+      await pumpView(tester, responses: const AsyncValue.loading());
+
+      expect(find.text('미응답 이름을 불러오는 중이에요'), findsOneWidget);
+    });
+
+    testWidgets('모두 응답했으면 미응답 이름 줄을 보여주지 않는다', (tester) async {
+      await pumpView(
+        tester,
+        responses: const AsyncValue.data(
+          VoteResponses(
+            memberCount: 1,
+            respondedCount: 1,
+            members: [VoteMemberResponse(memberId: 1, responded: true)],
+          ),
+        ),
+      );
+
+      expect(find.textContaining('미응답 이름'), findsNothing);
+      expect(find.textContaining('미응답 '), findsNothing);
+    });
+
+    testWidgets('확정 시트에서 맨 위 후보 그대로 확정하면 가능 인원이 가장 많은 시간으로 onConfirm 을 부른다', (
+      tester,
+    ) async {
+      await pumpView(tester);
+
+      await tester.tap(find.text('일정 확정하기'));
+      await tester.pumpAndSettle();
+      expect(find.text('어느 시간으로 확정할까요?'), findsOneWidget);
+      expect(find.text('7명 가능 · 가장 많음'), findsOneWidget);
+      await tester.tap(find.text('이 시간으로 확정'));
+      await tester.pumpAndSettle();
+
+      expect(calls.confirmed, [DateTime(voteYear, 10, 14, 19)]);
+      expect(find.byType(VoteConfirmSheet), findsNothing);
+    });
+
+    testWidgets('확정 시트에서 다른 후보를 고르고 확정하면 고른 시간으로 onConfirm 을 부른다', (
+      tester,
+    ) async {
+      await pumpView(tester);
+
+      await tester.tap(find.text('일정 확정하기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('5명 가능'));
+      await tester.pump();
+      await tester.tap(find.text('이 시간으로 확정'));
+      await tester.pumpAndSettle();
+
+      expect(calls.confirmed, [DateTime(voteYear, 10, 13, 19)]);
+    });
+
+    testWidgets('확정 시트를 그냥 닫으면 onConfirm 을 부르지 않는다', (tester) async {
+      await pumpView(tester);
+
+      await tester.tap(find.text('일정 확정하기'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(200, 40));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(VoteConfirmSheet), findsNothing);
+      expect(calls.confirmed, isEmpty);
+    });
+
+    testWidgets('확정 중이면 확정 버튼과 뒤로 버튼이 눌리지 않고 시스템 뒤로가기로도 닫히지 않는다', (
+      tester,
+    ) async {
+      await pumpView(tester, confirming: true);
+
+      final button = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, '일정 확정하기'),
+      );
+      expect(button.onPressed, isNull);
+      final back = tester.widget<IconButton>(
+        find.descendant(
+          of: find.byType(MoaAppBar),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(back.onPressed, isNull);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(VoteResultView), findsOneWidget);
+    });
+
+    testWidgets('날짜가 3개를 넘으면 칸 영역을 옆으로 넘기고 날짜 머리줄이 따라온다', (tester) async {
+      final vote = sampleVote().copyWith(
+        candidates: [
+          for (var day = 1; day <= 6; day++)
+            VoteCandidate(
+              meetingTime: DateTime(voteYear, 10, day, 19),
+              availableCount: day,
+              selectedByMe: false,
+            ),
+        ],
+      );
+      await pumpView(tester, vote: vote);
+      expect(find.text('날짜는 옆으로, 시간은 위아래로 넘겨 보세요.'), findsOneWidget);
+      final firstHeader = find.textContaining('10/1 ');
+      final before = tester.getTopLeft(firstHeader).dx;
+
+      await tester.drag(
+        find.byKey(const Key('vote-grid')),
+        const Offset(-120, 0),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(firstHeader).dx, lessThan(before));
+    });
+  });
+}
