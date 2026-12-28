@@ -42,16 +42,15 @@ class VoteCreateViewModel extends Notifier<VoteCreateState> {
   /// 빈 항목이 있거나 마감이 지났으면 오류 문구만 보여주고, 아니면 투표를 만듭니다.
   Future<void> submit() async {
     if (state.submitting) return; // 중복 탭 방지
+    var form = state.form;
     // 고른 뒤 시간이 흘러 마감이 지났을 수 있어 제출할 때 한 번 더 확인합니다.
-    if (state.form.voteDeadlineAt case final deadline?
-        when _hasPassed(deadline)) {
-      _changeForm(state.form.copyWith(deadlinePassed: true));
+    if (form.voteDeadlineAt case final deadline? when _hasPassed(deadline)) {
+      form = form.copyWith(deadlinePassed: true);
     }
-    if (!state.form.canSubmit) {
-      _changeForm(state.form.copyWith(showErrors: true));
+    if (!form.canSubmit) {
+      _changeForm(form.copyWith(showErrors: true));
       return;
     }
-    final form = state.form;
     state = state.copyWith(
       status: VoteCreateStatus.submitting,
       errorMessage: null,
