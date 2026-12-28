@@ -36,10 +36,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,meetingId,scheduleId,title,totalAmount,const DeepCollectionEquality().hash(memberIds),bankName,accountNumber,accountHolder,dueAt,postNotice,replacesSettlementId);
 
-@override
-String toString() {
-  return 'CreateSettlementRequest(meetingId: $meetingId, scheduleId: $scheduleId, title: $title, totalAmount: $totalAmount, memberIds: $memberIds, bankName: $bankName, accountNumber: $accountNumber, accountHolder: $accountHolder, dueAt: $dueAt, postNotice: $postNotice, replacesSettlementId: $replacesSettlementId)';
-}
 
 
 }
@@ -219,8 +215,8 @@ return $default(_that.meetingId,_that.scheduleId,_that.title,_that.totalAmount,_
 /// @nodoc
 @JsonSerializable()
 
-class _CreateSettlementRequest implements CreateSettlementRequest {
-  const _CreateSettlementRequest({@JsonKey(includeToJson: false) required this.meetingId, @JsonKey(includeIfNull: false) this.scheduleId, required this.title, required this.totalAmount, required  List<int> memberIds, required this.bankName, required this.accountNumber, required this.accountHolder, @JsonKey(toJson: utcIsoString) required this.dueAt, this.postNotice = false, @JsonKey(includeIfNull: false) this.replacesSettlementId}): _memberIds = memberIds;
+class _CreateSettlementRequest extends CreateSettlementRequest {
+  const _CreateSettlementRequest({@JsonKey(includeToJson: false) required this.meetingId, @JsonKey(includeIfNull: false) this.scheduleId, required this.title, required this.totalAmount, required  List<int> memberIds, required this.bankName, required this.accountNumber, required this.accountHolder, @JsonKey(toJson: utcIsoString) required this.dueAt, this.postNotice = false, @JsonKey(includeIfNull: false) this.replacesSettlementId}): _memberIds = memberIds,super._();
   factory _CreateSettlementRequest.fromJson(Map<String, dynamic> json) => _$CreateSettlementRequestFromJson(json);
 
 @override@JsonKey(includeToJson: false) final  int meetingId;
@@ -261,10 +257,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,meetingId,scheduleId,title,totalAmount,const DeepCollectionEquality().hash(_memberIds),bankName,accountNumber,accountHolder,dueAt,postNotice,replacesSettlementId);
 
-@override
-String toString() {
-  return 'CreateSettlementRequest(meetingId: $meetingId, scheduleId: $scheduleId, title: $title, totalAmount: $totalAmount, memberIds: $memberIds, bankName: $bankName, accountNumber: $accountNumber, accountHolder: $accountHolder, dueAt: $dueAt, postNotice: $postNotice, replacesSettlementId: $replacesSettlementId)';
-}
 
 
 }

@@ -22,6 +22,17 @@ abstract class CreateSettlementRequest with _$CreateSettlementRequest {
     @JsonKey(includeIfNull: false) int? replacesSettlementId,
   }) = _CreateSettlementRequest;
 
+  const CreateSettlementRequest._();
+
   factory CreateSettlementRequest.fromJson(Map<String, dynamic> json) =>
       _$CreateSettlementRequestFromJson(json);
+
+  /// 로그나 예외 문자열에 계좌번호가 드러나지 않도록 가립니다.
+  @override
+  String toString() =>
+      'CreateSettlementRequest(meetingId: $meetingId, scheduleId: $scheduleId, '
+      'title: $title, totalAmount: $totalAmount, memberIds: $memberIds, '
+      'bankName: $bankName, accountNumber: ***, accountHolder: $accountHolder, '
+      'dueAt: $dueAt, postNotice: $postNotice, '
+      'replacesSettlementId: $replacesSettlementId)';
 }
