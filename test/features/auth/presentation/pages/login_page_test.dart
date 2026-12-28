@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/core/network/auth_session.dart';
 import 'package:moamoa/features/auth/presentation/auth_routes.dart';
 import 'package:moamoa/features/auth/presentation/pages/login_page.dart';
@@ -114,7 +113,7 @@ void main() {
     });
 
     testWidgets('서버 문구 없이 401 이면 이메일 또는 비밀번호를 확인하라고 안내한다', (tester) async {
-      repository.error = const ApiException(code: ApiErrorCode.unauthorized);
+      repository.error = const UnauthorizedFailure();
       await openLogin(tester);
 
       await enterAndSubmit(
@@ -128,8 +127,7 @@ void main() {
     });
 
     testWidgets('서버 문구가 있으면 그 문구로 안내한다', (tester) async {
-      repository.error = const ApiException(
-        code: ApiErrorCode.unauthorized,
+      repository.error = const UnauthorizedFailure(
         message: '이메일 또는 비밀번호가 올바르지 않습니다.',
       );
       await openLogin(tester);

@@ -2,14 +2,10 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/core/network/auth_interceptor.dart';
 import 'package:moamoa/core/storage/jwt.dart';
-import 'package:moamoa/core/storage/token_storage.dart';
-import 'package:moamoa/core/storage/token_storage_impl.dart';
 import 'package:moamoa/features/auth/data/datasources/auth_remote_data_source_impl.dart';
 import 'package:moamoa/features/auth/data/repositories/auth_repository_impl.dart';
 
@@ -41,24 +37,15 @@ class _StubAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-const _ok = '{"success": true, "data": null, "error": null}';
-
 void main() {
   group(AuthRepositoryImpl, () {
     late _StubAdapter adapter;
-    late TokenStorage storage;
-
-    setUp(() {
-      FlutterSecureStorage.setMockInitialValues({});
-      storage = TokenStorageImpl(secureStorage: const FlutterSecureStorage());
-    });
 
     AuthRepositoryImpl repositoryWith(int statusCode, String body) {
       adapter = _StubAdapter(statusCode, body);
       final dio = Dio()..httpClientAdapter = adapter;
       return AuthRepositoryImpl(
         authRemoteDataSource: AuthRemoteDataSourceImpl(dio: dio),
-        tokenStorage: storage,
       );
     }
 
@@ -80,18 +67,18 @@ void main() {
       });
     });
 
-    test('로그인에 성공하면 받은 토큰을 저장한다', () async {
+    test('로그인에 성공하면 받은 토큰을 반환한다', () async {
       final repository = repositoryWith(200, loginOk);
 
-      await repository.login(email: 'moa@example.com', password: 'moamoa123');
-
-      expect(
-        await storage.read(),
-        const Jwt(accessToken: 'access', refreshToken: 'refresh'),
+      final jwt = await repository.login(
+        email: 'moa@example.com',
+        password: 'moamoa123',
       );
+
+      expect(jwt, const Jwt(accessToken: 'access', refreshToken: 'refresh'));
     });
 
-    test('로그인이 401 이면 unauthorized 코드의 ApiException 예외가 발생한다', () async {
+    test('로그인이 401 이면 UnauthorizedFailure 예외가 발생한다', () async {
       final repository = repositoryWith(
         401,
         jsonEncode({
@@ -107,15 +94,14 @@ void main() {
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'wrong123'),
         throwsA(
-          const ApiException(
-            code: ApiErrorCode.unauthorized,
+          const UnauthorizedFailure(
             message: '이메일 또는 비밀번호가 올바르지 않습니다.',
           ),
         ),
       );
     });
 
-    test('로그인에 실패하면 토큰을 저장하지 않는다', () async {
+    test('로그인에 실패하면 AppFailure 예외가 발생한다', () async {
       final repository = repositoryWith(
         401,
         '{"success": false, "data": null, "error": {"code": "UNAUTHORIZED"}}',
@@ -123,22 +109,23 @@ void main() {
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'wrong123'),
-        throwsA(isA<ApiException>()),
+        throwsA(isA<AppFailure>()),
       );
-
-      expect(await storage.read(), isNull);
     });
 
-    test('로그인 응답에 토큰이 없으면 unknown 코드의 ApiException 예외가 발생한다', () async {
-      final repository = repositoryWith(200, _ok);
+    test('로그인 응답에 토큰이 없으면 UnexpectedFailure 예외가 발생한다', () async {
+      final repository = repositoryWith(
+        200,
+        '{"success": true, "data": null, "error": null}',
+      );
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(const ApiException(code: ApiErrorCode.unknown)),
+        throwsA(isA<UnexpectedFailure>()),
       );
     });
 
-    test('로그인 응답에 토큰 필드가 빠지면 unknown 코드의 ApiException 예외가 발생한다', () async {
+    test('로그인 응답에 토큰 필드가 빠지면 UnexpectedFailure 예외가 발생한다', () async {
       final repository = repositoryWith(
         200,
         '{"success": true, "data": {}, "error": null}',
@@ -146,11 +133,11 @@ void main() {
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(const ApiException(code: ApiErrorCode.unknown)),
+        throwsA(isA<UnexpectedFailure>()),
       );
     });
 
-    test('로그인 응답의 토큰 타입이 다르면 unknown 코드의 ApiException 예외가 발생한다', () async {
+    test('로그인 응답의 토큰 타입이 다르면 UnexpectedFailure 예외가 발생한다', () async {
       final repository = repositoryWith(
         200,
         '{"success": true, "error": null, '
@@ -159,22 +146,8 @@ void main() {
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(const ApiException(code: ApiErrorCode.unknown)),
+        throwsA(isA<UnexpectedFailure>()),
       );
-    });
-
-    test('로그인 응답을 해석하지 못하면 토큰을 저장하지 않는다', () async {
-      final repository = repositoryWith(
-        200,
-        '{"success": true, "data": {}, "error": null}',
-      );
-
-      await expectLater(
-        repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(isA<ApiException>()),
-      );
-
-      expect(await storage.read(), isNull);
     });
 
     test('로그인은 인증이 필요 없는 요청으로 보낸다', () async {
@@ -188,9 +161,9 @@ void main() {
       );
     });
 
-    test('응답을 받지 못하면 network 코드의 ApiException 예외가 발생한다', () async {
+    test('응답을 받지 못하면 UnexpectedFailure 예외가 발생한다', () async {
       final dio = Dio()
-        ..httpClientAdapter = _StubAdapter(200, _ok)
+        ..httpClientAdapter = _StubAdapter(200, loginOk)
         ..interceptors.add(
           InterceptorsWrapper(
             onRequest: (options, handler) => handler.reject(
@@ -203,12 +176,11 @@ void main() {
         );
       final repository = AuthRepositoryImpl(
         authRemoteDataSource: AuthRemoteDataSourceImpl(dio: dio),
-        tokenStorage: storage,
       );
 
       await expectLater(
         repository.login(email: 'moa@example.com', password: 'moamoa123'),
-        throwsA(const ApiException(code: ApiErrorCode.network)),
+        throwsA(isA<UnexpectedFailure>()),
       );
     });
   });

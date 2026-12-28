@@ -5,8 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/errors/api_error_code.dart';
-import 'package:moamoa/core/errors/api_exception.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/core/network/auth_session.dart';
 import 'package:moamoa/core/network/dio_provider.dart';
 import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
@@ -76,7 +75,7 @@ void main() {
     });
 
     test('로그인에 실패하면 오류를 담은 실패 단계가 된다', () async {
-      const error = ApiException(code: ApiErrorCode.unauthorized);
+      const error = UnauthorizedFailure();
       repository.error = error;
 
       await login();
@@ -87,7 +86,7 @@ void main() {
     });
 
     test('로그인에 실패하면 앱 전체 로그인 상태를 바꾸지 않는다', () async {
-      repository.error = const ApiException(code: ApiErrorCode.unauthorized);
+      repository.error = const UnauthorizedFailure();
 
       await login();
 

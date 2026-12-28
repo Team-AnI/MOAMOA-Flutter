@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/core/network/api_response_interceptor.dart';
+import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/features/group/data/datasources/group_remote_data_source_impl.dart';
 import 'package:moamoa/features/group/data/repositories/group_repository_impl.dart';
 import 'package:moamoa/features/group/domain/entities/group.dart';
@@ -140,7 +142,12 @@ void main() {
         ),
       ];
     container = ProviderContainer(
-      overrides: [groupRepositoryProvider.overrideWithValue(fake)],
+      overrides: [
+        initialAuthStatusProvider.overrideWithValue(
+          AuthSessionStatus.authenticated,
+        ),
+        groupRepositoryProvider.overrideWithValue(fake),
+      ],
     );
     await container.read(groupProvider.notifier).loadGroups();
     await container.read(groupProvider.notifier).selectGroup(1);
@@ -673,6 +680,9 @@ void main() {
       container.dispose();
       container = ProviderContainer(
         overrides: [
+          initialAuthStatusProvider.overrideWithValue(
+            AuthSessionStatus.authenticated,
+          ),
           groupRepositoryProvider.overrideWithValue(
             GroupRepositoryImpl(
               remoteDataSource: GroupRemoteDataSourceImpl(dio: dio),

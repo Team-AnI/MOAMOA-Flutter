@@ -10,6 +10,8 @@ import 'package:moamoa/app/meeting/meeting_shell.dart';
 import 'package:moamoa/app/meeting/meeting_tab.dart';
 import 'package:moamoa/app/meeting/meeting_tabs.dart';
 import 'package:moamoa/app/router/app_router.dart';
+import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/features/group/domain/entities/current_group.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
@@ -69,6 +71,9 @@ void main() {
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
+        initialAuthStatusProvider.overrideWithValue(
+          AuthSessionStatus.authenticated,
+        ),
         groupRepositoryProvider.overrideWithValue(groups),
         FakeGroupMyRole(role: admin ? MemberRole.admin : MemberRole.member)
             .override,

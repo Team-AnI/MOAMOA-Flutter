@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/app/app.dart';
+import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
 import 'package:moamoa/features/group/presentation/pages/group_form_page.dart';
@@ -17,7 +19,12 @@ Future<State<GroupListPage>> _openGroups(
 ) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [groupRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        initialAuthStatusProvider.overrideWithValue(
+          AuthSessionStatus.authenticated,
+        ),
+        groupRepositoryProvider.overrideWithValue(repository),
+      ],
       child: const App(),
     ),
   );

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
@@ -1257,6 +1259,9 @@ void main() {
       await tester.pump();
       final container = ProviderContainer(
         overrides: [
+          initialAuthStatusProvider.overrideWithValue(
+            AuthSessionStatus.authenticated,
+          ),
           noticeRepositoryProvider.overrideWithValue(repository),
           (myRole ?? FakeGroupMyRole()).override,
         ],

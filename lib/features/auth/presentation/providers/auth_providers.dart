@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moamoa/core/network/dio_provider.dart';
-import 'package:moamoa/core/storage/token_storage.dart';
 
 import '../../data/datasources/auth_remote_data_source.dart';
 import '../../data/datasources/auth_remote_data_source_impl.dart';
@@ -19,7 +18,6 @@ final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>(
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepositoryImpl(
     authRemoteDataSource: ref.watch(authRemoteDataSourceProvider),
-    tokenStorage: ref.watch(tokenStorageProvider),
   ),
 );
 
