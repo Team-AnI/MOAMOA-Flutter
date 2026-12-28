@@ -17,7 +17,7 @@ final class ResetPasswordParams extends Params {
   String toString() => 'ResetPasswordParams(token: ***, newPassword: ***)';
 }
 
-/// 새 비밀번호 설정 (7-6). 성공하면 이 기기의 토큰을 지웁니다. 새 비밀번호로 다시 로그인해야 합니다.
+/// 새 비밀번호 설정 (7-6). 링크가 만료되었거나 이미 쓰였으면 validation 오류입니다.
 abstract class ResetPassword extends Usecase<void, ResetPasswordParams> {}
 
 final class ResetPasswordImpl implements ResetPassword {

@@ -16,7 +16,7 @@ final class WithdrawParams extends Params {
   String toString() => 'WithdrawParams(password: ***)';
 }
 
-/// 회원 탈퇴 (7-9). 성공하면 기기의 토큰이 지워집니다.
+/// 회원 탈퇴 (7-9). 비밀번호가 틀리면 validation 오류(400), 혼자 관리자인 모임이나 미납 정산이 있으면 unprocessableEntity 오류(422)입니다.
 abstract class Withdraw extends Usecase<void, WithdrawParams> {}
 
 final class WithdrawImpl implements Withdraw {
