@@ -1,5 +1,4 @@
-import 'package:moamoa/core/domain/app_failure.dart';
-
+import '../entities/notice_exception.dart';
 import '../repositories/notice_repository.dart';
 import 'usecase.dart';
 
@@ -31,10 +30,10 @@ final class CreateNoticeImpl implements CreateNotice {
     final title = params.title.trim();
     final content = params.content.trim();
     if (title.isEmpty) {
-      throw const AppFailure.validation(message: '공지 제목을 입력해주세요.');
+      throw const NoticeException('공지 제목을 입력해주세요.');
     }
     if (content.isEmpty) {
-      throw const AppFailure.validation(message: '공지 내용을 입력해주세요.');
+      throw const NoticeException('공지 내용을 입력해주세요.');
     }
     return _noticeRepository.createNotice(
       meetingId: params.meetingId,

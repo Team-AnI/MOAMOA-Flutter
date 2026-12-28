@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moamoa/core/domain/app_failure.dart';
+import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_read_member.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_reads.dart';
 import 'package:moamoa/features/notice/domain/usecases/create_notice.dart';
@@ -67,12 +67,12 @@ void main() {
       expect(notice.content, '10일까지 납부');
     });
 
-    test('없는 공지를 조회하면 NotFoundFailure 예외가 발생한다', () async {
+    test('없는 공지를 조회하면 NoticeException 예외가 발생한다', () async {
       expect(
         () => getNoticeDetail(
           const GetNoticeDetailParams(meetingId: 1, noticeId: 999),
         ),
-        throwsA(isA<NotFoundFailure>()),
+        throwsA(isA<NoticeException>()),
       );
     });
   });
@@ -107,12 +107,12 @@ void main() {
       expect(repository.notices.single.id, id);
     });
 
-    test('제목이 비어 있으면 ValidationFailure 예외가 발생한다', () async {
+    test('제목이 비어 있으면 NoticeException 예외가 발생한다', () async {
       await expectLater(
         createNotice(
           const CreateNoticeParams(meetingId: 1, title: '   ', content: '내용'),
         ),
-        throwsA(isA<ValidationFailure>()),
+        throwsA(isA<NoticeException>()),
       );
     });
 
@@ -121,19 +121,19 @@ void main() {
         await createNotice(
           const CreateNoticeParams(meetingId: 1, title: '   ', content: '내용'),
         );
-      } on AppFailure catch (_) {
+      } on NoticeException catch (_) {
         // 예외 발생은 위 테스트에서 확인합니다.
       }
 
       expect(repository.notices, isEmpty);
     });
 
-    test('내용이 비어 있으면 ValidationFailure 예외가 발생한다', () async {
+    test('내용이 비어 있으면 NoticeException 예외가 발생한다', () async {
       await expectLater(
         createNotice(
           const CreateNoticeParams(meetingId: 1, title: '제목', content: ''),
         ),
-        throwsA(isA<ValidationFailure>()),
+        throwsA(isA<NoticeException>()),
       );
     });
 
@@ -142,7 +142,7 @@ void main() {
         await createNotice(
           const CreateNoticeParams(meetingId: 1, title: '제목', content: ''),
         );
-      } on AppFailure catch (_) {
+      } on NoticeException catch (_) {
         // 예외 발생은 위 테스트에서 확인합니다.
       }
 
@@ -170,12 +170,12 @@ void main() {
       expect(repository.notices.single.content, '새 내용');
     });
 
-    test('제목을 공백으로 수정하면 ValidationFailure 예외가 발생한다', () async {
+    test('제목을 공백으로 수정하면 NoticeException 예외가 발생한다', () async {
       await expectLater(
         updateNotice(
           const UpdateNoticeParams(meetingId: 1, noticeId: 1, title: '  '),
         ),
-        throwsA(isA<ValidationFailure>()),
+        throwsA(isA<NoticeException>()),
       );
     });
 
@@ -184,19 +184,19 @@ void main() {
         await updateNotice(
           const UpdateNoticeParams(meetingId: 1, noticeId: 1, title: '  '),
         );
-      } on AppFailure catch (_) {
+      } on NoticeException catch (_) {
         // 예외 발생은 위 테스트에서 확인합니다.
       }
 
       expect(repository.notices.single.title, '기존 제목');
     });
 
-    test('내용을 공백으로 수정하면 ValidationFailure 예외가 발생한다', () async {
+    test('내용을 공백으로 수정하면 NoticeException 예외가 발생한다', () async {
       await expectLater(
         updateNotice(
           const UpdateNoticeParams(meetingId: 1, noticeId: 1, content: ''),
         ),
-        throwsA(isA<ValidationFailure>()),
+        throwsA(isA<NoticeException>()),
       );
     });
 
@@ -205,7 +205,7 @@ void main() {
         await updateNotice(
           const UpdateNoticeParams(meetingId: 1, noticeId: 1, content: ''),
         );
-      } on AppFailure catch (_) {
+      } on NoticeException catch (_) {
         // 예외 발생은 위 테스트에서 확인합니다.
       }
 
@@ -266,10 +266,10 @@ void main() {
       expect(reads.unreadMembers.single.userName, '이모아');
     });
 
-    test('없는 공지의 읽음 현황을 조회하면 NotFoundFailure 예외가 발생한다', () async {
+    test('없는 공지의 읽음 현황을 조회하면 NoticeException 예외가 발생한다', () async {
       await expectLater(
         getNoticeReads(const GetNoticeReadsParams(meetingId: 1, noticeId: 99)),
-        throwsA(isA<NotFoundFailure>()),
+        throwsA(isA<NoticeException>()),
       );
     });
   });
