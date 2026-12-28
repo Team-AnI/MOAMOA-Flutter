@@ -12,7 +12,6 @@ import 'package:moamoa/features/group/domain/repositories/group_repository.dart'
 import 'package:moamoa/features/notice/domain/entities/notice.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_detail_request.dart';
-import 'package:moamoa/features/notice/presentation/notice_routes.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_detail_page.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_list_page.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_write_page.dart';
