@@ -38,6 +38,14 @@ extension VoteCreateFormX on VoteCreateForm {
   bool get canSubmit =>
       missingCount == 0 && !deadlinePassed && timeRange.isValid;
 
+  /// 후보 날짜마다 후보 시각을 붙인 후보 시간 목록 (날짜 순, 같은 날은 시각 순)
+  /// 자정에 시간을 더하지 않고 시·분으로 만들어 서머타임이 바뀌는 날에도 시각이 밀리지 않습니다.
+  List<DateTime> get meetingTimes => [
+    for (final date in dates)
+      for (final slot in timeRange.slots)
+        DateTime(date.year, date.month, date.day, 0, slot.inMinutes),
+  ];
+
   /// 예: 2개 항목을 채우면 투표를 시작할 수 있어요. 다 채웠으면 null 입니다.
   String? get missingHint =>
       missingCount == 0 ? null : '$missingCount개 항목을 채우면 투표를 시작할 수 있어요';

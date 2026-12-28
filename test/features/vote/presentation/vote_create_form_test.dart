@@ -63,6 +63,23 @@ void main() {
       expect(form.deadlineError, '투표 마감을 골라 주세요');
     });
 
+    test('후보 날짜마다 후보 시각을 붙여 날짜 순, 같은 날은 시각 순으로 후보 시간을 만든다', () {
+      final form = VoteCreateForm(
+        dates: [DateTime(2026, 10, 13), DateTime(2026, 10, 14)],
+        timeRange: const VoteTimeRange(
+          start: Duration(hours: 18),
+          end: Duration(hours: 19),
+        ),
+      );
+
+      expect(form.meetingTimes, [
+        DateTime(2026, 10, 13, 18),
+        DateTime(2026, 10, 13, 18, 30),
+        DateTime(2026, 10, 14, 18),
+        DateTime(2026, 10, 14, 18, 30),
+      ]);
+    });
+
     test('후보 날짜를 고르지 않으면 날짜 문구가 없고 고르면 날짜를 점으로 이어 보여준다', () {
       final first = DateTime(2026, 10, 13);
       final second = DateTime(2026, 10, 14);
