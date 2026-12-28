@@ -9,15 +9,15 @@ void main() {
       expect(appProviderRetry(0, const AppFailure.notFound()), isNull);
     });
 
-    test('UnexpectedFailure 는 0.5초, 1초 뒤 두 번까지 다시 시도한다', () {
-      const failure = AppFailure.unexpected();
-
-      expect(appProviderRetry(0, failure), const Duration(milliseconds: 500));
-      expect(appProviderRetry(1, failure), const Duration(seconds: 1));
+    test('UnexpectedFailure 는 0.5초 뒤 한 번 다시 시도한다', () {
+      expect(
+        appProviderRetry(0, const AppFailure.unexpected()),
+        const Duration(milliseconds: 500),
+      );
     });
 
-    test('UnexpectedFailure 도 두 번 다시 시도한 뒤에는 멈춘다', () {
-      expect(appProviderRetry(2, const AppFailure.unexpected()), isNull);
+    test('UnexpectedFailure 도 한 번 다시 시도한 뒤에는 멈춘다', () {
+      expect(appProviderRetry(1, const AppFailure.unexpected()), isNull);
     });
 
     test('AppFailure 가 아닌 예외는 다시 시도하지 않는다', () {
