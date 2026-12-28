@@ -86,7 +86,7 @@ void main() {
       expect(scheduleId, 20);
     });
 
-    test('선택 항목(설명·종료 일시·장소)이 없으면 본문에서 뺀다', () async {
+    test('선택 항목(설명·종료 일시·장소·준비물·참석 응답 마감)이 없으면 본문에서 뺀다', () async {
       respond(201, '''
         {"success": true, "error": null,
          "data": {"scheduleId": 20, "title": "정모",
@@ -107,7 +107,32 @@ void main() {
       });
     });
 
-    test('기기 시간대로 고른 시작·종료 일시는 UTC 로 바꿔 보낸다', () async {
+    test('준비물과 참석 응답 마감이 있으면 본문에 담고, 마감은 UTC 로 보낸다', () async {
+      respond(201, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 20, "title": "10월 정기 러닝",
+                  "startAt": "2026-10-11T07:00:00+09:00"}}
+      ''');
+
+      await dataSource.createSchedule(
+        CreateScheduleRequest(
+          meetingId: 1,
+          title: '10월 정기 러닝',
+          startAt: DateTime.utc(2026, 10, 10, 22),
+          preparation: '러닝화, 물',
+          responseDeadlineAt: DateTime.utc(2026, 10, 10, 14, 59),
+        ),
+      );
+
+      expect(adapter.request!.data, {
+        'title': '10월 정기 러닝',
+        'startAt': '2026-10-10T22:00:00.000Z',
+        'preparation': '러닝화, 물',
+        'responseDeadlineAt': '2026-10-10T14:59:00.000Z',
+      });
+    });
+
+    test('기기 시간대로 고른 시작·종료 일시와 참석 응답 마감은 UTC 로 바꿔 보낸다', () async {
       respond(201, '''
         {"success": true, "error": null,
          "data": {"scheduleId": 20, "title": "정모",
@@ -115,6 +140,7 @@ void main() {
       ''');
       final startAt = DateTime(2026, 10, 11, 7);
       final endAt = DateTime(2026, 10, 11, 9);
+      final responseDeadlineAt = DateTime(2026, 10, 10, 23, 59);
 
       await dataSource.createSchedule(
         CreateScheduleRequest(
@@ -122,12 +148,17 @@ void main() {
           title: '정모',
           startAt: startAt,
           endAt: endAt,
+          responseDeadlineAt: responseDeadlineAt,
         ),
       );
 
       final body = adapter.request!.data as Map<String, dynamic>;
       expect(body['startAt'], startAt.toUtc().toIso8601String());
       expect(body['endAt'], endAt.toUtc().toIso8601String());
+      expect(
+        body['responseDeadlineAt'],
+        responseDeadlineAt.toUtc().toIso8601String(),
+      );
     });
 
     test('응답에 data 가 없으면 DioException 을 던진다', () async {
