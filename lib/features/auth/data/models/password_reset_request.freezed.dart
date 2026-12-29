@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,token,newPassword);
 
 @override
 String toString() {
-  return 'PasswordResetRequest(token: $token, newPassword: $newPassword)';
+  return 'PasswordResetRequest(token: ***, newPassword: ***)';
 }
 
 
@@ -239,7 +239,7 @@ int get hashCode => Object.hash(runtimeType,token,newPassword);
 
 @override
 String toString() {
-  return 'PasswordResetRequest(token: $token, newPassword: $newPassword)';
+  return 'PasswordResetRequest(token: ***, newPassword: ***)';
 }
 
 

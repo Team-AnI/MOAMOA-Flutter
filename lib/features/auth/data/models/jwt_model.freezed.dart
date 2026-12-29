@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,accessToken,refreshToken);
 
 @override
 String toString() {
-  return 'JwtModel(accessToken: $accessToken, refreshToken: $refreshToken)';
+  return 'JwtModel(accessToken: ***, refreshToken: ***)';
 }
 
 
@@ -239,7 +239,7 @@ int get hashCode => Object.hash(runtimeType,accessToken,refreshToken);
 
 @override
 String toString() {
-  return 'JwtModel(accessToken: $accessToken, refreshToken: $refreshToken)';
+  return 'JwtModel(accessToken: ***, refreshToken: ***)';
 }
 
 

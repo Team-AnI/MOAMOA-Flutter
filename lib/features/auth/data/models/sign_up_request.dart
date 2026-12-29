@@ -18,4 +18,10 @@ abstract class SignUpRequest with _$SignUpRequest {
 
   factory SignUpRequest.fromJson(Map<String, dynamic> json) =>
       _$SignUpRequestFromJson(json);
+
+  const SignUpRequest._();
+
+  @override
+  String toString() =>
+      'SignUpRequest(name: ***, email: ***, password: ***, phone: ***, agreedToTerms: ***)';
 }

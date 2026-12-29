@@ -13,4 +13,9 @@ abstract class PasswordResetRequest with _$PasswordResetRequest {
 
   factory PasswordResetRequest.fromJson(Map<String, dynamic> json) =>
       _$PasswordResetRequestFromJson(json);
+
+  const PasswordResetRequest._();
+
+  @override
+  String toString() => 'PasswordResetRequest(token: ***, newPassword: ***)';
 }

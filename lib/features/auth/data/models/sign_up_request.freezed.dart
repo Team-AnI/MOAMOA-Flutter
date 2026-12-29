@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,name,email,password,phone,agreedToTe
 
 @override
 String toString() {
-  return 'SignUpRequest(name: $name, email: $email, password: $password, phone: $phone, agreedToTerms: $agreedToTerms)';
+  return 'SignUpRequest(name: ***, email: ***, password: ***, phone: ***, agreedToTerms: ***)';
 }
 
 
@@ -245,7 +245,7 @@ int get hashCode => Object.hash(runtimeType,name,email,password,phone,agreedToTe
 
 @override
 String toString() {
-  return 'SignUpRequest(name: $name, email: $email, password: $password, phone: $phone, agreedToTerms: $agreedToTerms)';
+  return 'SignUpRequest(name: ***, email: ***, password: ***, phone: ***, agreedToTerms: ***)';
 }
 
 

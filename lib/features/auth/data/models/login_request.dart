@@ -13,4 +13,9 @@ abstract class LoginRequest with _$LoginRequest {
 
   factory LoginRequest.fromJson(Map<String, dynamic> json) =>
       _$LoginRequestFromJson(json);
+
+  const LoginRequest._();
+
+  @override
+  String toString() => 'LoginRequest(email: ***, password: ***)';
 }

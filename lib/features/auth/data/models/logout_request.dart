@@ -10,4 +10,9 @@ abstract class LogoutRequest with _$LogoutRequest {
 
   factory LogoutRequest.fromJson(Map<String, dynamic> json) =>
       _$LogoutRequestFromJson(json);
+
+  const LogoutRequest._();
+
+  @override
+  String toString() => 'LogoutRequest(refreshToken: ***)';
 }

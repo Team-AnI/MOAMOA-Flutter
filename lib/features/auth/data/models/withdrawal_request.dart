@@ -11,4 +11,9 @@ abstract class WithdrawalRequest with _$WithdrawalRequest {
 
   factory WithdrawalRequest.fromJson(Map<String, dynamic> json) =>
       _$WithdrawalRequestFromJson(json);
+
+  const WithdrawalRequest._();
+
+  @override
+  String toString() => 'WithdrawalRequest(password: ***)';
 }

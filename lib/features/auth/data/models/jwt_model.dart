@@ -14,6 +14,11 @@ abstract class JwtModel with _$JwtModel {
 
   factory JwtModel.fromJson(Map<String, dynamic> json) =>
       _$JwtModelFromJson(json);
+
+  const JwtModel._();
+
+  @override
+  String toString() => 'JwtModel(accessToken: ***, refreshToken: ***)';
 }
 
 /// 응답 모델을 토큰 저장소에 저장할 값으로 바꿉니다.

@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,refreshToken);
 
 @override
 String toString() {
-  return 'LogoutRequest(refreshToken: $refreshToken)';
+  return 'LogoutRequest(refreshToken: ***)';
 }
 
 
@@ -237,7 +237,7 @@ int get hashCode => Object.hash(runtimeType,refreshToken);
 
 @override
 String toString() {
-  return 'LogoutRequest(refreshToken: $refreshToken)';
+  return 'LogoutRequest(refreshToken: ***)';
 }
 
 

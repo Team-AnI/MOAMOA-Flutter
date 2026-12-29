@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,password);
 
 @override
 String toString() {
-  return 'WithdrawalRequest(password: $password)';
+  return 'WithdrawalRequest(password: ***)';
 }
 
 
@@ -237,7 +237,7 @@ int get hashCode => Object.hash(runtimeType,password);
 
 @override
 String toString() {
-  return 'WithdrawalRequest(password: $password)';
+  return 'WithdrawalRequest(password: ***)';
 }
 
 
