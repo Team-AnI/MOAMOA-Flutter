@@ -209,6 +209,7 @@ class _CreateForm extends StatelessWidget {
             label: '후보 시간',
             icon: 'clock_field',
             value: form.timeRange.label,
+            error: form.timeRangeError,
             onTap: () => _pickTimeRange(context),
           ),
           VoteField(

@@ -34,16 +34,28 @@ extension VoteCreateFormX on VoteCreateForm {
     voteDeadlineAt == null,
   ].where((missing) => missing).length;
 
-  /// 모든 항목을 채웠고 마감이 지나지 않았으며 후보 시간 범위가 맞으면 true 입니다.
+  /// 모든 항목을 채웠고 마감이 지나지 않았으며 후보 시간 범위가 맞고 모든 후보 시각이 있으면 true 입니다.
   bool get canSubmit =>
-      missingCount == 0 && !deadlinePassed && timeRange.isValid;
+      missingCount == 0 &&
+      !deadlinePassed &&
+      timeRange.isValid &&
+      !hasSkippedTimes;
 
   /// 후보 날짜마다 후보 시각을 붙인 후보 시간 목록 (날짜 순, 같은 날은 시각 순)
   /// 자정에 시간을 더하지 않고 시·분으로 만들어 서머타임이 바뀌는 날에도 시각이 밀리지 않습니다.
+  /// 서머타임이 시작돼 그날 없는 시각(예: 02:00 → 03:00)은 다른 후보와 겹치므로 빼고, [hasSkippedTimes] 로 알립니다.
   List<DateTime> get meetingTimes => [
+    for (final (time, exists) in _candidates)
+      if (exists) time,
+  ];
+
+  /// 서머타임 때문에 그날 없는 후보 시각이 있으면 true 입니다. 이때는 후보 시간을 바꿔야 투표를 시작할 수 있습니다.
+  bool get hasSkippedTimes => _candidates.any((candidate) => !candidate.$2);
+
+  /// (후보 시간, 그날 실제로 있는 시각인지)
+  List<(DateTime, bool)> get _candidates => [
     for (final date in dates)
-      for (final slot in timeRange.slots)
-        DateTime(date.year, date.month, date.day, 0, slot.inMinutes),
+      for (final slot in timeRange.slots) _candidateOf(date, slot),
   ];
 
   /// 예: 2개 항목을 채우면 투표를 시작할 수 있어요. 다 채웠으면 null 입니다.
@@ -56,6 +68,10 @@ extension VoteCreateFormX on VoteCreateForm {
   String? get datesError =>
       showErrors && dates.isEmpty ? '후보 날짜를 하나 이상 골라 주세요' : null;
 
+  /// 서머타임 때문에 없는 후보 시각은 고르자마자 알려 줍니다. (서버는 겹치는 후보를 400 으로 거절합니다)
+  String? get timeRangeError =>
+      hasSkippedTimes ? '서머타임으로 없는 시간이 있어요. 후보 시간을 바꿔 주세요' : null;
+
   /// 지난 마감은 고르자마자 알려 주고, 빈 마감은 시작 버튼을 누른 뒤에 알려 줍니다.
   String? get deadlineError {
     if (deadlinePassed) return '투표 마감은 지금 이후로 골라 주세요';
@@ -66,4 +82,13 @@ extension VoteCreateFormX on VoteCreateForm {
   String? get datesLabel => dates.isEmpty
       ? null
       : dates.map((date) => date.shortDateLabel).join(' · ');
+}
+
+/// [date] 의 [slot] 시각을 후보 시간으로 만듭니다.
+/// 합친 결과가 고른 날짜·시·분 그대로면 그날 있는 시각이고, 서머타임이 시작돼 밀렸으면 없는 시각입니다.
+(DateTime, bool) _candidateOf(DateTime date, Duration slot) {
+  final time = DateTime(date.year, date.month, date.day, 0, slot.inMinutes);
+  final exists =
+      time.day == date.day && time.hour * 60 + time.minute == slot.inMinutes;
+  return (time, exists);
 }

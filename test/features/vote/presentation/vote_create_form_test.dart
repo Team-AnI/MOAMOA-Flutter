@@ -3,6 +3,8 @@ import 'package:moamoa/features/vote/presentation/vote_create_form.dart';
 import 'package:moamoa/features/vote/presentation/vote_format.dart';
 import 'package:moamoa/features/vote/presentation/vote_time_range.dart';
 
+import '../fakes/time_zone_gap.dart';
+
 void main() {
   final filled = VoteCreateForm(
     title: '10월 정기 모임',
@@ -79,6 +81,48 @@ void main() {
         DateTime(2026, 10, 14, 18, 30),
       ]);
     });
+
+    test('후보 시간은 서로 겹치지 않고 모두 고른 날짜·시·분 그대로 만들어진다', () {
+      final form = VoteCreateForm(
+        dates: [DateTime(2026, 10, 13), DateTime(2026, 10, 14)],
+        timeRange: const VoteTimeRange(
+          start: Duration(hours: 18),
+          end: Duration(hours: 21),
+        ),
+      );
+
+      expect(form.meetingTimes.toSet(), hasLength(form.meetingTimes.length));
+      expect(form.meetingTimes, hasLength(12));
+      expect(form.hasSkippedTimes, isFalse);
+      expect(form.timeRangeError, isNull);
+    });
+
+    final gap = timeZoneGap();
+    test(
+      '서머타임이 시작돼 없는 시각이 후보에 있으면 그 시각을 빼서 겹치지 않게 하고, 후보 시간 오류로 시작을 막는다',
+      () {
+        final (date, hour) = gap!;
+        final form = filled.copyWith(
+          dates: [date],
+          timeRange: VoteTimeRange(
+            start: Duration(hours: hour - 1, minutes: 30),
+            end: Duration(hours: hour + 1, minutes: 30),
+          ),
+        );
+
+        expect(form.hasSkippedTimes, isTrue);
+        expect(form.meetingTimes.toSet(), hasLength(form.meetingTimes.length));
+        expect(form.meetingTimes.map((t) => (t.hour, t.minute)), [
+          (hour - 1, 30),
+          (hour + 1, 0),
+        ]);
+        expect(form.timeRangeError, '서머타임으로 없는 시간이 있어요. 후보 시간을 바꿔 주세요');
+        expect(form.canSubmit, isFalse);
+      },
+      skip: gap == null
+          ? '이 기기 시간대에는 서머타임이 없습니다 (TZ=America/New_York 로 확인)'
+          : false,
+    );
 
     test('후보 날짜를 고르지 않으면 날짜 문구가 없고 고르면 날짜를 점으로 이어 보여준다', () {
       final first = DateTime(2026, 10, 13);

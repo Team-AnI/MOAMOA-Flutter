@@ -10,6 +10,8 @@ import 'package:moamoa/features/vote/presentation/widgets/vote_date_sheet.dart';
 import 'package:moamoa/features/vote/presentation/widgets/vote_field.dart';
 import 'package:moamoa/features/vote/presentation/widgets/vote_time_sheet.dart';
 
+import '../../fakes/time_zone_gap.dart';
+
 /// 화면을 쓰는 쪽 대신 콜백으로 받은 값을 기록하고 입력값에 반영합니다.
 class _Calls {
   final titles = <String>[];
@@ -117,6 +119,28 @@ void main() {
   );
 
   group(VoteCreateView, () {
+    final gap = timeZoneGap();
+    testWidgets(
+      '서머타임이 시작돼 없는 후보 시각이 있으면 후보 시간 칸에 오류 문구를 보여준다',
+      (tester) async {
+        final (date, hour) = gap!;
+        await pumpView(
+          tester,
+          form: filled.copyWith(
+            dates: [date],
+            timeRange: VoteTimeRange(
+              start: Duration(hours: hour - 1),
+              end: Duration(hours: hour + 1),
+            ),
+          ),
+        );
+
+        expect(find.text('서머타임으로 없는 시간이 있어요. 후보 시간을 바꿔 주세요'), findsOneWidget);
+      },
+      // 이 기기 시간대에 서머타임이 없으면(KST·UTC) 건너뜁니다. TZ=America/New_York 로 확인합니다.
+      skip: gap == null,
+    );
+
     testWidgets('빈 입력값을 받으면 빈 항목 수와 기본 후보 시간을 보여준다', (tester) async {
       await pumpView(tester);
 
