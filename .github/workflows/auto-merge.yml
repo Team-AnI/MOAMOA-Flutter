@@ -1,36 +1,37 @@
-# 레포 Admin 이 develop 대상 PR 을 승인하면 `review done` 라벨을 붙이고 자동 머지를 예약합니다.
+# 레포 Admin 이 develop 대상 PR 을 승인하면 라벨을 `review requested` → `review done` 으로
+# 바꾸고 자동 머지를 예약합니다.
 # - 실제 머지는 develop 보호 규칙(승인 / CI / PR 제목 검사)을 모두 통과한 뒤에 됩니다.
-# - 승인 후 새 커밋이 올라오거나 라벨을 떼면 예약을 취소합니다. (새 커밋은 Admin 재승인 필요)
-# - fork PR 에도 쓰기 권한이 필요해 workflow_run / pull_request_target 을 사용합니다.
+# - 새 커밋이 올라와 Admin 승인이 없어지면 라벨과 예약을 취소합니다. (PR Title 완료 시 확인)
+# - 이미 승인된 PR 은 닫았다 다시 열면 기존 승인으로 예약합니다.
+# - fork PR 에도 쓰기 권한이 필요해 workflow_run 을 사용합니다.
+#   (pull_request_target 은 공개 레포에서 GitHub 기본 정책으로 차단됨)
 #   PR 코드를 checkout / 실행하지 않으므로 안전합니다. (checkout 스텝 추가 금지)
-# - 두 이벤트 모두 기본 브랜치(main)의 파일로 실행되므로 수정 시 main 에도 반영해야 합니다.
+# - 기본 브랜치(main)의 파일로 실행되므로 수정 시 main 에도 반영해야 합니다.
 name: Auto Merge
 
 on:
   workflow_run:
-    workflows: [Review Approved]
+    workflows: [Review Approved, PR Title]
     types: [completed]
-  pull_request_target:
-    types: [synchronize, unlabeled]
 
 permissions:
   contents: write
   pull-requests: write
 
-env:
-  GH_TOKEN: ${{ github.token }}
-  REPO: ${{ github.repository }}
-
 jobs:
-  enable:
-    name: Enable auto-merge
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request_review' && github.event.workflow_run.conclusion == 'success'
+  auto-merge:
+    name: Auto Merge
+    if: >-
+      (github.event.workflow_run.event == 'pull_request_review' && github.event.workflow_run.conclusion == 'success')
+      || github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       # 앞 단계 워크플로는 PR 에서 수정될 수 있으므로, 승인 여부는 API 로 직접 확인합니다.
-      - name: Label and enable auto-merge
+      - name: Enable or cancel auto-merge
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
@@ -51,36 +52,30 @@ jobs:
                 map(select(.user != null and .state != "COMMENTED"))
                 | group_by(.user.login) | map(last)
                 | .[] | select(.state == "APPROVED" and .commit_id == $sha) | .user.login')
-
+          admin=""
           for login in $approvers; do
             permission=$(gh api "repos/$REPO/collaborators/$login/permission" --jq .permission)
             if [[ "$permission" == "admin" ]]; then
-              echo "#$number: Admin $login 님이 승인했습니다."
-              gh api -X POST "repos/$REPO/issues/$number/labels" -f "labels[]=review done" --silent
-              gh pr merge "$number" -R "$REPO" --auto --squash --match-head-commit "$sha"
-              exit 0
+              admin="$login"
+              break
             fi
           done
-          echo "#$number: 현재 커밋에 Admin 승인이 없습니다."
 
-  cancel:
-    name: Cancel auto-merge
-    if: >-
-      github.event_name == 'pull_request_target'
-      && github.event.pull_request.state == 'open'
-      && github.event.pull_request.base.ref == 'develop'
-      && (github.event.action == 'synchronize' || github.event.label.name == 'review done')
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    env:
-      NUMBER: ${{ github.event.pull_request.number }}
-    steps:
-      - name: Disable auto-merge and remove label
-        run: |
-          state=$(gh pr view "$NUMBER" -R "$REPO" --json autoMergeRequest,labels)
+          if [[ -n "$admin" ]]; then
+            echo "#$number: 현재 커밋을 Admin $admin 님이 승인했습니다."
+            gh api -X POST "repos/$REPO/issues/$number/labels" -f "labels[]=review done" --silent
+            if gh pr view "$number" -R "$REPO" --json labels | jq -e 'any(.labels[]; .name == "review requested")' >/dev/null; then
+              gh api -X DELETE "repos/$REPO/issues/$number/labels/review%20requested" --silent
+            fi
+            gh pr merge "$number" -R "$REPO" --auto --squash --match-head-commit "$sha"
+            exit 0
+          fi
+
+          echo "#$number: 현재 커밋에 Admin 승인이 없습니다."
+          state=$(gh pr view "$number" -R "$REPO" --json autoMergeRequest,labels)
           if jq -e '.autoMergeRequest != null' <<< "$state" >/dev/null; then
-            gh pr merge "$NUMBER" -R "$REPO" --disable-auto
+            gh pr merge "$number" -R "$REPO" --disable-auto
           fi
           if jq -e 'any(.labels[]; .name == "review done")' <<< "$state" >/dev/null; then
-            gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/review%20done" --silent
+            gh api -X DELETE "repos/$REPO/issues/$number/labels/review%20done" --silent
           fi
