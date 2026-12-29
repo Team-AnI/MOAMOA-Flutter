@@ -213,8 +213,8 @@ return $default(_that.name,_that.email,_that.password,_that.phone,_that.agreedTo
 /// @nodoc
 @JsonSerializable()
 
-class _SignUpRequest implements SignUpRequest {
-  const _SignUpRequest({required this.name, required this.email, required this.password, @JsonKey(includeIfNull: false) this.phone, required this.agreedToTerms});
+class _SignUpRequest extends SignUpRequest {
+  const _SignUpRequest({required this.name, required this.email, required this.password, @JsonKey(includeIfNull: false) this.phone, required this.agreedToTerms}) : super._();
   factory _SignUpRequest.fromJson(Map<String, dynamic> json) => _$SignUpRequestFromJson(json);
 
 @override final  String name;

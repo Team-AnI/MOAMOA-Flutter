@@ -210,8 +210,8 @@ return $default(_that.token,_that.newPassword);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _PasswordResetRequest implements PasswordResetRequest {
-  const _PasswordResetRequest({required this.token, required this.newPassword});
+class _PasswordResetRequest extends PasswordResetRequest {
+  const _PasswordResetRequest({required this.token, required this.newPassword}) : super._();
   factory _PasswordResetRequest.fromJson(Map<String, dynamic> json) => _$PasswordResetRequestFromJson(json);
 
 @override final  String token;

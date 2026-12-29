@@ -16,10 +16,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }) : _authRemoteDataSource = authRemoteDataSource,
        _tokenStorage = tokenStorage;
 
-  // ignore: unused_field
+  // ignore: unused_field — stub: 첫 endpoint PR 구현 시 제거
   final AuthRemoteDataSource _authRemoteDataSource;
 
-  // ignore: unused_field
+  // ignore: unused_field — stub: 첫 endpoint PR 구현 시 제거
   final TokenStorage _tokenStorage;
 
   @override
@@ -66,7 +66,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> updateProfileColor({required ProfileColor color}) =>
       throw UnimplementedError();
 
-  // ignore: unused_element
+  // ignore: unused_element — stub: 첫 endpoint PR 구현 시 제거
   Future<T> _guard<T>(Future<T> Function() request) async {
     try {
       return await request();

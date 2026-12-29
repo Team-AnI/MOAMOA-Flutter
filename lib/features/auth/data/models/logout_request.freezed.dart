@@ -209,8 +209,8 @@ return $default(_that.refreshToken);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _LogoutRequest implements LogoutRequest {
-  const _LogoutRequest({required this.refreshToken});
+class _LogoutRequest extends LogoutRequest {
+  const _LogoutRequest({required this.refreshToken}) : super._();
   factory _LogoutRequest.fromJson(Map<String, dynamic> json) => _$LogoutRequestFromJson(json);
 
 @override final  String refreshToken;

@@ -209,8 +209,8 @@ return $default(_that.password);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _WithdrawalRequest implements WithdrawalRequest {
-  const _WithdrawalRequest({required this.password});
+class _WithdrawalRequest extends WithdrawalRequest {
+  const _WithdrawalRequest({required this.password}) : super._();
   factory _WithdrawalRequest.fromJson(Map<String, dynamic> json) => _$WithdrawalRequestFromJson(json);
 
 @override final  String password;

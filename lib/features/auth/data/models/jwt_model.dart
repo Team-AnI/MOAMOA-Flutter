@@ -15,7 +15,6 @@ abstract class JwtModel with _$JwtModel {
   factory JwtModel.fromJson(Map<String, dynamic> json) =>
       _$JwtModelFromJson(json);
 
-  // ignore: unused_element
   const JwtModel._();
 
   @override

@@ -21,10 +21,10 @@ import 'auth_remote_data_source.dart';
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   const AuthRemoteDataSourceImpl({required Dio dio}) : _dio = dio;
 
-  // ignore: unused_field
+  // ignore: unused_field — stub: 첫 endpoint PR 구현 시 제거
   final Dio _dio;
 
-  // ignore: unused_field
+  // ignore: unused_field — stub: 첫 endpoint PR 구현 시 제거
   static final _noAuth = Options(extra: noAuthExtra);
 
   @override

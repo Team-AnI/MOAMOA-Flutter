@@ -11,7 +11,6 @@ abstract class LogoutRequest with _$LogoutRequest {
   factory LogoutRequest.fromJson(Map<String, dynamic> json) =>
       _$LogoutRequestFromJson(json);
 
-  // ignore: unused_element
   const LogoutRequest._();
 
   @override
