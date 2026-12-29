@@ -31,42 +31,60 @@ void main() {
     addTearDown(container.dispose);
   });
 
-  test('일정 목록을 불러온다', () async {
-    final schedules = await container.read(scheduleListProvider(args).future);
+  group('ScheduleListViewModel', () {
+    test('일정 목록을 불러온다', () async {
+      final schedules = await container.read(scheduleListProvider(args).future);
 
-    expect(schedules, [run]);
-  });
+      expect(schedules, [run]);
+    });
 
-  test('refresh 하면 최신 목록으로 갱신된다', () async {
-    await container.read(scheduleListProvider(args).future);
-    final added = Schedule(
-      id: 21,
-      title: '정모',
-      startAt: DateTime(2026, 10, 18, 14),
-    );
-    repository.schedules = [run, added];
+    test('refresh 하면 최신 목록으로 갱신된다', () async {
+      await container.read(scheduleListProvider(args).future);
+      final added = Schedule(
+        id: 21,
+        title: '정모',
+        startAt: DateTime(2026, 10, 18, 14),
+      );
+      repository.schedules = [run, added];
 
-    await container.read(scheduleListProvider(args).notifier).refresh();
+      await container.read(scheduleListProvider(args).notifier).refresh();
 
-    expect(container.read(scheduleListProvider(args)).value, [run, added]);
-  });
+      expect(container.read(scheduleListProvider(args)).value, [run, added]);
+    });
 
-  test('refresh 를 연속으로 호출해도 한 번만 조회한다', () async {
-    await container.read(scheduleListProvider(args).future);
-    final notifier = container.read(scheduleListProvider(args).notifier);
-    final before = repository.listCallCount;
+    test('refresh 를 연속으로 호출해도 한 번만 조회한다', () async {
+      await container.read(scheduleListProvider(args).future);
+      final notifier = container.read(scheduleListProvider(args).notifier);
+      final before = repository.listCallCount;
 
-    await Future.wait([notifier.refresh(), notifier.refresh()]);
+      await Future.wait([notifier.refresh(), notifier.refresh()]);
 
-    expect(repository.listCallCount, before + 1);
-  });
+      expect(repository.listCallCount, before + 1);
+    });
 
-  test('불러오지 못하면 오류 상태가 된다', () async {
-    repository.error = Exception('network');
+    test('불러오지 못하면 오류 상태가 된다', () async {
+      repository.error = Exception('network');
 
-    await expectLater(
-      container.read(scheduleListProvider(args).future),
-      throwsException,
-    );
+      await expectLater(
+        container.read(scheduleListProvider(args).future),
+        throwsException,
+      );
+    });
+
+    test('조회가 실패한 뒤 목록 화면을 닫았다 다시 열면 새로 요청해 일정을 보여준다', () async {
+      repository.error = Exception('network');
+      final provider = scheduleListProvider(args);
+
+      final opened = container.listen(provider, (_, _) {});
+      await expectLater(container.read(provider.future), throwsException);
+      opened.close(); // 화면을 닫음
+      await container.pump();
+      repository.error = null;
+      final reopened = container.listen(provider, (_, _) {});
+      addTearDown(reopened.close);
+
+      expect(await container.read(provider.future), [run]);
+      expect(repository.listCallCount, 2);
+    });
   });
 }
