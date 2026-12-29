@@ -11,6 +11,7 @@ import 'package:moamoa/app/meeting/meeting_tab.dart';
 import 'package:moamoa/app/meeting/meeting_tabs.dart';
 import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/app/theme/app_theme.dart';
+import 'package:moamoa/core/network/auth_session.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/pages/group_home_page.dart';
@@ -18,7 +19,7 @@ import 'package:moamoa/features/group/presentation/pages/group_members_page.dart
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/group/presentation/widgets/group_design.dart';
 import 'package:moamoa/features/group/presentation/widgets/group_role_retry_button.dart';
-import 'package:moamoa/features/notice/domain/entities/notice_exception.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_list_result.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_detail_page.dart';
 import 'package:moamoa/features/notice/presentation/pages/notice_list_page.dart';
@@ -108,6 +109,10 @@ void main() {
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
+        // 로그인한 상태로 시작합니다. 로그인하지 않으면 앱 라우터가 로그인 화면으로 보냅니다.
+        initialAuthStatusProvider.overrideWithValue(
+          AuthSessionStatus.authenticated,
+        ),
         groupRepositoryProvider.overrideWithValue(groups),
         if (!scheduleFailure)
           scheduleRepositoryProvider.overrideWithValue(schedules),
@@ -383,7 +388,7 @@ void main() {
 
     testWidgets('공지 조회에 실패해도 하단 홈 탭으로 나갈 수 있다', (tester) async {
       await open(tester);
-      notices.error = const NoticeException('공지 조회 실패');
+      notices.error = const AppFailure.unexpected();
       await tester.tap(find.byTooltip('공지'));
       await tester.pumpAndSettle();
       expect(find.text('다시 시도'), findsOneWidget);

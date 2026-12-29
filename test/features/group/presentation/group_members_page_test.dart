@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/app/theme/app_theme.dart';
+import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/features/group/domain/entities/group_member_profile.dart';
 import 'package:moamoa/features/group/domain/entities/group_profile_color.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
@@ -72,7 +74,12 @@ void main() {
         ),
       ];
     container = ProviderContainer(
-      overrides: [groupRepositoryProvider.overrideWithValue(fake)],
+      overrides: [
+        initialAuthStatusProvider.overrideWithValue(
+          AuthSessionStatus.authenticated,
+        ),
+        groupRepositoryProvider.overrideWithValue(fake),
+      ],
       retry: (_, _) => null,
     );
   });

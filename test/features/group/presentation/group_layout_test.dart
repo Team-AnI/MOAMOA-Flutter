@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/app/app.dart';
 import 'package:moamoa/app/router/app_router.dart';
+import 'package:moamoa/core/network/auth_session.dart';
+import 'package:moamoa/features/auth/presentation/providers/auth_providers.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/group_routes.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
@@ -60,7 +62,12 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         final repository = FakeGroupRepository()..groups = [makeGroup(role)];
         final container = ProviderContainer(
-          overrides: [groupRepositoryProvider.overrideWithValue(repository)],
+          overrides: [
+            initialAuthStatusProvider.overrideWithValue(
+              AuthSessionStatus.authenticated,
+            ),
+            groupRepositoryProvider.overrideWithValue(repository),
+          ],
         );
         addTearDown(container.dispose);
         await container.read(groupProvider.notifier).selectGroup(1);
