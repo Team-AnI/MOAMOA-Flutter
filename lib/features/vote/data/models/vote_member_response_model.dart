@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/features/vote/domain/entities/vote_member_response.dart';
 
 part 'vote_member_response_model.freezed.dart';
 part 'vote_member_response_model.g.dart';
@@ -25,3 +27,13 @@ abstract class VoteMemberResponseModel with _$VoteMemberResponseModel {
 /// 명세는 userName 입니다. v0.1.0 에서 관찰한 이전 응답(nickname)과 호환하려고 함께 읽습니다.
 Object? _readUserName(Map<dynamic, dynamic> json, String key) =>
     json['userName'] ?? json['nickname'];
+
+extension VoteMemberResponseModelX on VoteMemberResponseModel {
+  VoteMemberResponse toEntity() => VoteMemberResponse(
+    memberId: memberId,
+    userName: userName,
+    profileColor: ProfileColor.fromServer(profileColor),
+    responded: responded,
+    submittedAt: submittedAt,
+  );
+}

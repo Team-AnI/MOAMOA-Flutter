@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:moamoa/features/vote/domain/entities/vote_candidate.dart';
 
 part 'vote_candidate_model.freezed.dart';
 part 'vote_candidate_model.g.dart';
@@ -14,4 +15,12 @@ abstract class VoteCandidateModel with _$VoteCandidateModel {
 
   factory VoteCandidateModel.fromJson(Map<String, dynamic> json) =>
       _$VoteCandidateModelFromJson(json);
+}
+
+extension VoteCandidateModelX on VoteCandidateModel {
+  VoteCandidate toEntity() => VoteCandidate(
+    meetingTime: meetingTime,
+    availableCount: availableCount,
+    selectedByMe: selectedByMe,
+  );
 }
