@@ -1,10 +1,10 @@
 # PR 품질 검사: 포맷 / 정적 분석 / 테스트 / Android 빌드
-# main 브랜치 보호 규칙의 필수 status check 로 연결되어 있습니다.
+# main / develop 브랜치 보호 규칙의 필수 status check 로 연결되어 있습니다.
 name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
     branches: [main]
 
