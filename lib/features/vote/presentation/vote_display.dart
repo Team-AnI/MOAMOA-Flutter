@@ -81,8 +81,21 @@ extension VoteDisplayX on Vote {
       if (candidate.selectedByMe) candidate.meetingTime,
   };
 
-  /// 응답하지 않은 인원
-  int get unrespondedCount => memberCount - respondedCount;
+  /// 관리자 응답 현황 카드의 숫자: 예: 7/8명, 응답 7, 미응답 1
+  ///
+  /// 응답 현황(5-4)을 불러왔으면 미응답 이름과 같은 그 결과로 셉니다. 투표(5-2)와 따로 불러와 그사이 응답이 늘 수 있어서입니다.
+  /// 아직 불러오지 못했으면([responses] 가 null) 투표의 숫자를 씁니다.
+  ({String label, int responded, int unresponded}) responseCountsWith(
+    VoteResponses? responses,
+  ) {
+    final responded = responses?.respondedCount ?? respondedCount;
+    final members = responses?.memberCount ?? memberCount;
+    return (
+      label: '$responded/$members명',
+      responded: responded,
+      unresponded: members - responded,
+    );
+  }
 
   /// 예: 7/8명
   String get respondedLabel => '$respondedCount/$memberCount명';

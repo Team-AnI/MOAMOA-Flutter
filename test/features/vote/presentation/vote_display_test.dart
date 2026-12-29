@@ -170,6 +170,26 @@ void main() {
     });
   });
 
+  group('VoteDisplayX 응답 현황 숫자', () {
+    test('응답 현황을 불러오지 못했으면 투표의 응답 수로 센다', () {
+      final counts = sampleVote().responseCountsWith(null);
+
+      expect(counts.label, '7/8명');
+      expect(counts.responded, 7);
+      expect(counts.unresponded, 1);
+    });
+
+    test('응답 현황을 불러왔으면 투표보다 늦게 받은 그 결과로 센다', () {
+      final counts = sampleVote().responseCountsWith(
+        const VoteResponses(memberCount: 9, respondedCount: 8, members: []),
+      );
+
+      expect(counts.label, '8/9명');
+      expect(counts.responded, 8);
+      expect(counts.unresponded, 1);
+    });
+  });
+
   group('VoteResponsesDisplayX', () {
     test('응답하지 않은 구성원 이름을 모아 보여주고, 이름이 없으면 기본 문구로 바꾼다', () {
       final responses = sampleResponses().copyWith(

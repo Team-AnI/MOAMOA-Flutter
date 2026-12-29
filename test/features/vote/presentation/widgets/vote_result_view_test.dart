@@ -147,6 +147,36 @@ void main() {
     }
 
     testWidgets(
+      '응답 현황을 다시 불러와 모두 응답했으면 투표의 응답 수가 아니라 응답 현황의 숫자로 8/8명·미응답 0을 보여준다',
+      (tester) async {
+        await pumpView(
+          tester,
+          responses: AsyncValue.data(
+            VoteResponses(
+              memberCount: 8,
+              respondedCount: 8,
+              members: [
+                for (var id = 1; id <= 8; id++)
+                  VoteMemberResponse(memberId: id, responded: true),
+              ],
+            ),
+          ),
+        );
+
+        expect(find.text('8/8명'), findsOneWidget);
+        expect(find.text('7/8명'), findsNothing);
+        final unresponded = find
+            .ancestor(of: find.text('미응답'), matching: find.byType(Column))
+            .first;
+        expect(
+          find.descendant(of: unresponded, matching: find.text('0')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('미응답 '), findsNothing);
+      },
+    );
+
+    testWidgets(
       '응답 현황 조회가 실패하면 실패 문구를 보여주고 다시 시도를 누르면 onRetryResponses 를 부른다',
       (tester) async {
         await pumpView(

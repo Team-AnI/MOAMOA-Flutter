@@ -179,6 +179,7 @@ class _ResponsesCard extends StatelessWidget {
       );
     }
 
+    final counts = vote.responseCountsWith(responses?.value);
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(16),
@@ -190,7 +191,7 @@ class _ResponsesCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: title),
-              Text(vote.respondedLabel, style: countStyle),
+              Text(counts.label, style: countStyle),
             ],
           ),
           // 응답 / 미응답 수
@@ -198,8 +199,8 @@ class _ResponsesCard extends StatelessWidget {
             spacing: 8,
             children: [
               for (final (count, label, color) in [
-                (vote.respondedCount, '응답', MoaColors.accentText),
-                (vote.unrespondedCount, '미응답', MoaColors.textTertiary),
+                (counts.responded, '응답', MoaColors.accentText),
+                (counts.unresponded, '미응답', MoaColors.textTertiary),
               ])
                 Expanded(
                   child: Container(
