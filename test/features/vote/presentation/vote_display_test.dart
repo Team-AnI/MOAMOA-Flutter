@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/features/vote/domain/entities/vote_candidate.dart';
@@ -190,6 +191,37 @@ void main() {
       expect(counts.label, '8/9명');
       expect(counts.responded, 8);
       expect(counts.unresponded, 1);
+    });
+  });
+
+  group('VoteResponsesResultX', () {
+    final loaded = sampleResponses();
+
+    test('응답 현황을 받았으면 실패가 아니고 그 값을 쓴다', () {
+      final result = AsyncValue.data(loaded);
+
+      expect(result.failed, isFalse);
+      expect(result.shown, loaded);
+    });
+
+    test('불러오는 중이거나 구성원이라 조회하지 않으면 쓸 값이 없고 실패도 아니다', () {
+      const AsyncValue<VoteResponses> loading = AsyncValue.loading();
+      const AsyncValue<VoteResponses>? none = null;
+
+      expect(loading.failed, isFalse);
+      expect(loading.shown, isNull);
+      expect(none.failed, isFalse);
+      expect(none.shown, isNull);
+    });
+
+    test('조회에 실패하면 실패이고 쓸 값이 없다', () {
+      final failed = AsyncValue<VoteResponses>.error(
+        Exception('network'),
+        StackTrace.empty,
+      );
+
+      expect(failed.failed, isTrue);
+      expect(failed.shown, isNull);
     });
   });
 

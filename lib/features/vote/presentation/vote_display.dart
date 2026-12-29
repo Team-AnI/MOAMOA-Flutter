@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/profile_name.dart';
 
@@ -159,4 +160,17 @@ extension VoteResponsesDisplayX on VoteResponses {
     ];
     return names.isEmpty ? null : '미응답 ${names.join(', ')}';
   }
+}
+
+/// 관리자 응답 현황 카드가 응답 현황 조회(5-4) 결과를 어떻게 쓸지 정합니다.
+extension VoteResponsesResultX on AsyncValue<VoteResponses>? {
+  /// 조회가 실패해 "다시 시도"를 보여줄 때 true 입니다. 다시 시도하는 중(isLoading)이면 false 입니다.
+  bool get failed => switch (this) {
+    AsyncValue(hasError: true, isLoading: false) => true,
+    _ => false,
+  };
+
+  /// 카드 숫자와 미응답 이름에 쓸 응답 현황입니다. 실패했거나 아직 받지 못했으면 null 입니다.
+  /// 실패해도 [AsyncValue.value] 는 이전 값을 돌려주므로, 실패면 이전 값을 쓰지 않고 투표(5-2)의 숫자로 돌아가게 합니다.
+  VoteResponses? get shown => failed ? null : this?.value;
 }

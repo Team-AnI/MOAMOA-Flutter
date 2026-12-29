@@ -179,7 +179,8 @@ class _ResponsesCard extends StatelessWidget {
       );
     }
 
-    final counts = vote.responseCountsWith(responses?.value);
+    final shown = responses.shown;
+    final counts = vote.responseCountsWith(shown);
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(16),
@@ -229,14 +230,14 @@ class _ResponsesCard extends StatelessWidget {
             ],
           ),
           // 미응답 이름: 실패 → 다시 시도, 불러옴 → 이름(모두 응답했으면 없음), 그 밖 → 불러오는 중
-          switch (responses) {
-            AsyncValue(hasError: true, isLoading: false) => Row(
+          switch (shown) {
+            _ when responses.failed => Row(
               children: [
                 Expanded(child: Text('미응답 이름을 불러오지 못했어요', style: nameStyle)),
                 TextButton(onPressed: onRetry, child: const Text('다시 시도')),
               ],
             ),
-            AsyncValue(:final value?) => switch (value.unrespondedNamesLabel) {
+            final loaded? => switch (loaded.unrespondedNamesLabel) {
               null => const SizedBox.shrink(),
               final names => Text(names, style: nameStyle),
             },

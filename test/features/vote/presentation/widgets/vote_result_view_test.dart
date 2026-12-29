@@ -177,6 +177,66 @@ void main() {
     );
 
     testWidgets(
+      '응답 현황을 한 번 불러온 뒤 다시 조회에 실패하면 이전 응답 현황이 아니라 투표의 숫자 7/8명·미응답 1로 돌아간다',
+      (tester) async {
+        var fail = false;
+        final responsesProvider = FutureProvider<VoteResponses>((ref) async {
+          if (fail) throw Exception('network');
+          return VoteResponses(
+            memberCount: 8,
+            respondedCount: 6,
+            members: [
+              for (var id = 1; id <= 6; id++)
+                VoteMemberResponse(memberId: id, responded: true),
+              const VoteMemberResponse(memberId: 7, responded: false),
+              const VoteMemberResponse(memberId: 8, responded: false),
+            ],
+          );
+        });
+        final container = ProviderContainer(retry: (_, _) => null);
+        addTearDown(container.dispose);
+        tester.view.physicalSize = const Size(393, 852);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              home: Consumer(
+                builder: (_, ref, _) => VoteResultView(
+                  vote: sampleVote(),
+                  isAdmin: true,
+                  responses: ref.watch(responsesProvider),
+                  confirming: false,
+                  onRetryResponses: () => ref.invalidate(responsesProvider),
+                  onConfirm: calls.confirmed.add,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('6/8명'), findsOneWidget);
+
+        fail = true;
+        container.invalidate(responsesProvider);
+        await tester.pumpAndSettle();
+
+        expect(find.text('미응답 이름을 불러오지 못했어요'), findsOneWidget);
+        expect(find.text('7/8명'), findsOneWidget);
+        expect(find.text('6/8명'), findsNothing);
+        final unresponded = find
+            .ancestor(of: find.text('미응답'), matching: find.byType(Column))
+            .first;
+        expect(
+          find.descendant(of: unresponded, matching: find.text('1')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
       '응답 현황 조회가 실패하면 실패 문구를 보여주고 다시 시도를 누르면 onRetryResponses 를 부른다',
       (tester) async {
         await pumpView(
