@@ -1,0 +1,19 @@
+# develop 대상 PR 이 승인되면 Auto Merge 워크플로를 깨웁니다.
+# fork PR 의 리뷰 이벤트는 읽기 권한 토큰만 받아 라벨 / 머지를 할 수 없으므로,
+# 실제 처리와 승인자 권한 확인은 auto-merge.yml 이 합니다.
+name: Review Approved
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+jobs:
+  approved:
+    name: Review Approved
+    if: github.event.review.state == 'approved' && github.event.pull_request.base.ref == 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "승인됨"
