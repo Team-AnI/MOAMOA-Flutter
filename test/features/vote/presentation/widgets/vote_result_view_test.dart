@@ -71,7 +71,7 @@ void main() {
 
       expect(find.text('투표 중 · 9월 20일 마감'), findsOneWidget);
       expect(find.text('10월 정기 모임'), findsOneWidget);
-      expect(find.text('가능한 시간을 모두 눌러 주세요.'), findsOneWidget);
+      expect(find.text('후보별 참여 가능 인원을 확인해 주세요.'), findsOneWidget);
       expect(find.textContaining('10/13'), findsOneWidget);
       expect(find.textContaining('10/14'), findsOneWidget);
       expect(find.text('18:00'), findsOneWidget);
