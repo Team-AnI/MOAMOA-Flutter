@@ -12,6 +12,7 @@ abstract class WithdrawalRequest with _$WithdrawalRequest {
   factory WithdrawalRequest.fromJson(Map<String, dynamic> json) =>
       _$WithdrawalRequestFromJson(json);
 
+  // ignore: unused_element
   const WithdrawalRequest._();
 
   @override

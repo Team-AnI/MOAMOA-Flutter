@@ -16,7 +16,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }) : _authRemoteDataSource = authRemoteDataSource,
        _tokenStorage = tokenStorage;
 
+  // ignore: unused_field
   final AuthRemoteDataSource _authRemoteDataSource;
+
+  // ignore: unused_field
   final TokenStorage _tokenStorage;
 
   @override
@@ -63,7 +66,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> updateProfileColor({required ProfileColor color}) =>
       throw UnimplementedError();
 
-  /// Dio 오류와 응답 해석 실패를 [AppFailure] 로 바꿉니다.
+  // ignore: unused_element
   Future<T> _guard<T>(Future<T> Function() request) async {
     try {
       return await request();

@@ -19,6 +19,7 @@ abstract class SignUpRequest with _$SignUpRequest {
   factory SignUpRequest.fromJson(Map<String, dynamic> json) =>
       _$SignUpRequestFromJson(json);
 
+  // ignore: unused_element
   const SignUpRequest._();
 
   @override

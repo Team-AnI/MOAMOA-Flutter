@@ -14,6 +14,7 @@ abstract class LoginRequest with _$LoginRequest {
   factory LoginRequest.fromJson(Map<String, dynamic> json) =>
       _$LoginRequestFromJson(json);
 
+  // ignore: unused_element
   const LoginRequest._();
 
   @override
