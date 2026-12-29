@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/api_response_x.dart';
+
 import '../models/group_member_model.dart';
 import '../models/group_update_model.dart';
 import '../models/meeting_model.dart';
@@ -82,9 +84,18 @@ class GroupRemoteDataSourceImpl implements GroupRemoteDataSource {
       );
 
   @override
-  Future<String> fetchInviteCode(int groupId) async {
-    final data = await _request('GET', '/v1/meetings/$groupId/invite-code');
-    return data['inviteCode'] as String;
+  Future<String?> fetchInviteCode(int groupId) async {
+    final response = await _dio.get<Object?>(
+      '/v1/meetings/$groupId/invite-code',
+    );
+    final data = response.data;
+    if (data is! Map<String, dynamic> || !data.containsKey('inviteCode')) {
+      throw response.badResponse();
+    }
+    final code = data['inviteCode'];
+    if (code == null) return null;
+    if (code is String) return code;
+    throw response.badResponse();
   }
 
   /// 공통 응답의 data 는 core 인터셉터가 꺼내 주므로 그대로 돌려줍니다.
