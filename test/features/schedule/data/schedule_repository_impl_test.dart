@@ -138,6 +138,33 @@ void main() {
     });
   });
 
+  group('ScheduleRepositoryImpl.createSchedule 준비물·참석 응답 마감', () {
+    test('준비물과 참석 응답 마감이 있으면 본문에 담고 마감은 UTC 문자열로 보낸다', () async {
+      respond(201, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 22, "title": "정모",
+                  "startAt": "2026-10-11T07:00:00+09:00"}}
+      ''');
+
+      await repository.createSchedule(
+        ScheduleCreateRequest(
+          meetingId: 3,
+          title: '정모',
+          startAt: startAt,
+          preparation: '러닝화, 물',
+          responseDeadlineAt: DateTime.utc(2026, 10, 10, 14, 59),
+        ),
+      );
+
+      expect(adapter.request!.data, {
+        'title': '정모',
+        'startAt': '2026-10-10T22:00:00.000Z',
+        'preparation': '러닝화, 물',
+        'responseDeadlineAt': '2026-10-10T14:59:00.000Z',
+      });
+    });
+  });
+
   group('ScheduleRepositoryImpl.getSchedules', () {
     test('기간을 yyyy-MM-dd 로 보내고, 받은 일정을 상태까지 Entity 로 바꾼다', () async {
       respond(200, '''
@@ -193,6 +220,42 @@ void main() {
     });
   });
 
+  group('ScheduleRepositoryImpl.getSchedule 준비물·참석 응답 마감', () {
+    test('상세 응답의 준비물과 참석 응답 마감을 Entity 에 담는다', () async {
+      respond(200, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 20, "title": "10월 정기 러닝",
+                  "startAt": "2026-10-11T07:00:00+09:00",
+                  "preparation": "러닝화, 물",
+                  "responseDeadlineAt": "2026-10-10T23:59:00+09:00",
+                  "status": "SCHEDULED"}}
+      ''');
+
+      final schedule = await repository.getSchedule(
+        const ScheduleDetailRequest(meetingId: 3, scheduleId: 20),
+      );
+
+      expect(schedule.preparation, '러닝화, 물');
+      expect(
+        schedule.responseDeadlineAt!.isAtSameMomentAs(
+          DateTime.utc(2026, 10, 10, 14, 59),
+        ),
+        isTrue,
+      );
+    });
+
+    test('준비물과 참석 응답 마감이 없으면 빈 문자열과 null 로 둔다', () async {
+      respond(200, _detailBody);
+
+      final schedule = await repository.getSchedule(
+        const ScheduleDetailRequest(meetingId: 3, scheduleId: 20),
+      );
+
+      expect(schedule.preparation, '');
+      expect(schedule.responseDeadlineAt, isNull);
+    });
+  });
+
   group('ScheduleRepositoryImpl.updateSchedule', () {
     test('바뀐 값만 보내고, 빈 설명·장소와 종료 일시 비우기는 null 로 보낸다', () async {
       respond(
@@ -243,6 +306,50 @@ void main() {
         'startAt': '2026-10-10T22:00:00.000Z',
         'endAt': '2026-10-10T23:00:00.000Z',
         'location': '잠실',
+      });
+    });
+  });
+
+  group('ScheduleRepositoryImpl.updateSchedule 준비물·참석 응답 마감', () {
+    test('빈 준비물과 참석 응답 마감 비우기는 null 로 보낸다', () async {
+      respond(
+        200,
+        '{"success": true, "error": null, "data": {"scheduleId": 20}}',
+      );
+
+      await repository.updateSchedule(
+        const ScheduleUpdateRequest(
+          meetingId: 3,
+          scheduleId: 20,
+          preparation: '',
+          clearResponseDeadlineAt: true,
+        ),
+      );
+
+      expect(adapter.request!.data, {
+        'preparation': null,
+        'responseDeadlineAt': null,
+      });
+    });
+
+    test('준비물과 참석 응답 마감 값이 있으면 그대로 보내고 마감은 UTC 문자열로 보낸다', () async {
+      respond(
+        200,
+        '{"success": true, "error": null, "data": {"scheduleId": 20}}',
+      );
+
+      await repository.updateSchedule(
+        ScheduleUpdateRequest(
+          meetingId: 3,
+          scheduleId: 20,
+          preparation: '우비',
+          responseDeadlineAt: DateTime.utc(2026, 10, 10, 14, 59),
+        ),
+      );
+
+      expect(adapter.request!.data, {
+        'preparation': '우비',
+        'responseDeadlineAt': '2026-10-10T14:59:00.000Z',
       });
     });
   });

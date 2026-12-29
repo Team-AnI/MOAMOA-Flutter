@@ -41,6 +41,8 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
           startAt: request.startAt,
           endAt: request.endAt,
           location: _nullIfEmpty(request.location),
+          preparation: _nullIfEmpty(request.preparation),
+          responseDeadlineAt: request.responseDeadlineAt,
         ),
       );
       return CreatedSchedule(
@@ -91,6 +93,9 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
           endAt: request.endAt,
           location: request.location,
           clearEndAt: request.clearEndAt,
+          preparation: request.preparation,
+          responseDeadlineAt: request.responseDeadlineAt,
+          clearResponseDeadlineAt: request.clearResponseDeadlineAt,
         ),
       ),
     );
