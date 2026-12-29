@@ -23,5 +23,8 @@ abstract interface class GroupRepository {
 
   /// 유효하지 않은 코드, 이미 가입한 모임은 [GroupFailure]로 구분합니다.
   Future<CurrentGroup> joinGroup({required String inviteCode});
-  Future<String> getInviteCode({required int groupId});
+
+  /// 활성 초대 코드를 반환합니다. 비활성 상태는 정상 결과인 null로 반환합니다.
+  /// 조회 실패는 [GroupFailure]로 전달하며 비활성 상태로 취급하지 않습니다.
+  Future<String?> getInviteCode({required int groupId});
 }
