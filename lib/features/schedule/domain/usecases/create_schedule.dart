@@ -4,6 +4,7 @@ import 'package:moamoa/features/schedule/domain/entities/schedule_create_request
 import 'package:moamoa/features/schedule/domain/repositories/schedule_repository.dart';
 
 /// CreateSchedule 전용 파라미터입니다.
+/// [responseDeadlineAt] 이 null 이면 시작 일시까지 참석 응답을 받습니다.
 final class CreateScheduleParams extends Params {
   const CreateScheduleParams({
     required this.meetingId,
@@ -12,6 +13,8 @@ final class CreateScheduleParams extends Params {
     required this.startAt,
     this.endAt,
     this.location = '',
+    this.preparation = '',
+    this.responseDeadlineAt,
   });
 
   final int meetingId;
@@ -20,6 +23,8 @@ final class CreateScheduleParams extends Params {
   final DateTime startAt;
   final DateTime? endAt;
   final String location;
+  final String preparation;
+  final DateTime? responseDeadlineAt;
 
   @override
   List<Object?> get props => [
@@ -29,6 +34,8 @@ final class CreateScheduleParams extends Params {
     startAt,
     endAt,
     location,
+    preparation,
+    responseDeadlineAt,
   ];
 }
 
@@ -54,6 +61,8 @@ final class CreateScheduleImpl implements CreateSchedule {
         startAt: params.startAt,
         endAt: params.endAt,
         location: params.location.trim(),
+        preparation: params.preparation.trim(),
+        responseDeadlineAt: params.responseDeadlineAt,
       ),
     );
   }
