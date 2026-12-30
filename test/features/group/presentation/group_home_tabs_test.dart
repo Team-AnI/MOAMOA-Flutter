@@ -112,7 +112,9 @@ void main() {
         groupRepositoryProvider.overrideWithValue(groups),
         scheduleRepositoryProvider.overrideWithValue(schedules),
         scheduleResponseRepositoryProvider.overrideWithValue(
-          FakeScheduleResponseRepository(),
+          FakeScheduleResponseRepository(
+            responses: FakeScheduleResponseRepository.emptyScheduleResponses,
+          ),
         ),
         noticeRepositoryProvider.overrideWithValue(notices),
         if (loadRole != null)

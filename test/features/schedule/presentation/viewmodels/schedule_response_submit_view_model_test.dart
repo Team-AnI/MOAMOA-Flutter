@@ -13,6 +13,9 @@ import '../../fakes/fake_schedule_response_repository.dart';
 
 /// 응답 보내기가 [completer] 가 끝날 때까지 끝나지 않는 저장소입니다.
 class _SlowRepository extends FakeScheduleResponseRepository {
+  _SlowRepository()
+    : super(responses: FakeScheduleResponseRepository.emptyScheduleResponses);
+
   final completer = Completer<void>();
 
   @override
@@ -24,6 +27,9 @@ class _SlowRepository extends FakeScheduleResponseRepository {
 
 /// 응답 보내기만 응답 마감이 지났다고 거절하는 저장소입니다. 현황 조회는 그대로 됩니다.
 class _RejectingRepository extends FakeScheduleResponseRepository {
+  _RejectingRepository()
+    : super(responses: FakeScheduleResponseRepository.emptyScheduleResponses);
+
   @override
   Future<void> submitMyResponse(ScheduleResponseSubmitRequest request) async {
     submitCalls.add(request);
@@ -50,7 +56,11 @@ void main() {
 
   group('ScheduleResponseSubmitViewModel', () {
     test('고른 답을 보내면 성공 상태가 되고 참석 현황을 다시 불러온다', () async {
-      start(FakeScheduleResponseRepository());
+      start(
+        FakeScheduleResponseRepository(
+          responses: FakeScheduleResponseRepository.emptyScheduleResponses,
+        ),
+      );
       await container.read(scheduleResponsesProvider(id).future);
 
       await container

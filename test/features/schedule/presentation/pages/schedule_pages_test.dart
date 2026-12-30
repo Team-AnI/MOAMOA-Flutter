@@ -52,7 +52,9 @@ void main() {
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(repository),
           scheduleResponseRepositoryProvider.overrideWithValue(
-            FakeScheduleResponseRepository(),
+            FakeScheduleResponseRepository(
+              responses: FakeScheduleResponseRepository.emptyScheduleResponses,
+            ),
           ),
           groupMyRoleProvider.overrideWith((ref, groupId) async {
             if (roleError case final error?) throw error;

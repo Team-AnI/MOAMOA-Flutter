@@ -6,9 +6,9 @@ import 'package:moamoa/features/schedule/domain/repositories/schedule_response_r
 
 /// 테스트용 Fake Repository. mocktail 대신 직접 구현합니다.
 class FakeScheduleResponseRepository implements ScheduleResponseRepository {
-  FakeScheduleResponseRepository({this.responses = emptyScheduleResponses});
+  FakeScheduleResponseRepository({required this.responses});
 
-  /// 응답한 구성원이 없는 참석 현황입니다. 참석 응답을 보지 않는 화면 테스트의 기본값입니다.
+  /// 응답한 구성원이 없는 참석 현황입니다. 참석 응답을 보지 않는 화면 테스트에서 명시적으로 넘깁니다.
   static const emptyScheduleResponses = ScheduleResponses(
     summary: ScheduleResponseSummary(
       attendingCount: 0,
