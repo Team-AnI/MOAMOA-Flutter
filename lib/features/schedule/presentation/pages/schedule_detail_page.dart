@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
@@ -65,7 +66,11 @@ class ScheduleDetailPage extends ConsumerWidget {
     );
     ref.listen(scheduleResponseSubmitProvider(id), (_, next) {
       if (next.status == ScheduleResponseSubmitStatus.failure) {
-        showMoaSnackBar(context, message: next.errorMessage!);
+        showMoaSnackBar(
+          context,
+          message:
+              next.errorMessage ?? const AppFailure.unexpected().userMessage,
+        );
       }
     });
 
