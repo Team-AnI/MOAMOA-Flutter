@@ -78,6 +78,7 @@ class AuthInterceptor extends QueuedInterceptor {
       final code = _errorCode(err);
       if (code == 40172) {
         // 리프레시 토큰이 무효 — 토큰을 지우고 로그인 화면으로 이동합니다.
+        // tokens == null 이면 이미 로그아웃된 상태이므로 _onSessionExpired 를 호출하지 않습니다.
         final tokens = await _tokenStorage.read();
         if (tokens != null) {
           var sameSession = true;
@@ -149,7 +150,10 @@ class AuthInterceptor extends QueuedInterceptor {
       _issuedTokens = tokens;
       return tokens;
     } on DioException catch (e) {
-      if (_errorCode(e) == 40172) {
+      final code = _errorCode(e);
+      // 40172: 리프레시 토큰 만료·이미 사용됨.
+      // code == null: 서버가 아직 숫자 코드를 보내지 않는 경우 HTTP 401 로 처리 (하위 호환).
+      if (code == 40172 || (code == null && e.response?.statusCode == 401)) {
         // 토큰을 지우지 못해도 다시 로그인해야 한다는 사실은 알립니다.
         var sameSession = true;
         try {
