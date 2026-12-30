@@ -218,6 +218,28 @@ void main() {
       expect(schedule.location, '여의나루역');
       expect(schedule.status, ScheduleStatus.confirmed);
     });
+
+    test('준비물이 빈 문자열이고 참석 응답 마감이 없으면 두 키를 본문에서 뺀다', () async {
+      respond(201, '''
+        {"success": true, "error": null,
+         "data": {"scheduleId": 23, "title": "정모",
+                  "startAt": "2026-10-11T07:00:00+09:00"}}
+      ''');
+
+      await repository.createSchedule(
+        ScheduleCreateRequest(
+          meetingId: 3,
+          title: '정모',
+          startAt: startAt,
+          preparation: '',
+        ),
+      );
+
+      expect(adapter.request!.data, {
+        'title': '정모',
+        'startAt': '2026-10-10T22:00:00.000Z',
+      });
+    });
   });
 
   group('ScheduleRepositoryImpl.getSchedule 준비물·참석 응답 마감', () {
