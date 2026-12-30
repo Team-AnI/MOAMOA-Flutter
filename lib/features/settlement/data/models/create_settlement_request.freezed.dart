@@ -215,8 +215,8 @@ return $default(_that.meetingId,_that.scheduleId,_that.title,_that.totalAmount,_
 /// @nodoc
 @JsonSerializable()
 
-class _CreateSettlementRequest extends CreateSettlementRequest {
-  const _CreateSettlementRequest({@JsonKey(includeToJson: false) required this.meetingId, @JsonKey(includeIfNull: false) this.scheduleId, required this.title, required this.totalAmount, required  List<int> memberIds, required this.bankName, required this.accountNumber, required this.accountHolder, @JsonKey(toJson: utcIsoString) required this.dueAt, this.postNotice = false, @JsonKey(includeIfNull: false) this.replacesSettlementId}): _memberIds = memberIds,super._();
+class _CreateSettlementRequest implements CreateSettlementRequest {
+  const _CreateSettlementRequest({@JsonKey(includeToJson: false) required this.meetingId, @JsonKey(includeIfNull: false) this.scheduleId, required this.title, required this.totalAmount, required  List<int> memberIds, required this.bankName, required this.accountNumber, required this.accountHolder, @JsonKey(toJson: utcIsoString) required this.dueAt, this.postNotice = false, @JsonKey(includeIfNull: false) this.replacesSettlementId}): _memberIds = memberIds;
   factory _CreateSettlementRequest.fromJson(Map<String, dynamic> json) => _$CreateSettlementRequestFromJson(json);
 
 @override@JsonKey(includeToJson: false) final  int meetingId;
