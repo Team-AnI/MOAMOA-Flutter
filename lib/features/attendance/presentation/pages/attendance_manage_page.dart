@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
@@ -39,7 +40,11 @@ class AttendanceManagePage extends ConsumerWidget {
     final detailId = ScheduleId(meetingId: meetingId, scheduleId: scheduleId);
     ref.listen(attendanceUpdateProvider(request), (_, next) {
       if (next.status == AttendanceUpdateStatus.failure) {
-        showMoaSnackBar(context, message: next.errorMessage!);
+        showMoaSnackBar(
+          context,
+          message:
+              next.errorMessage ?? const AppFailure.unexpected().userMessage,
+        );
       }
     });
     final schedule = ref.watch(scheduleDetailProvider(detailId));
