@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/app/theme/app_theme.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_design.dart';
 import 'package:moamoa/features/group/presentation/widgets/group_icon.dart';
 import 'package:moamoa/features/group/presentation/widgets/group_invite_failure_card.dart';
 import 'package:moamoa/features/group/presentation/widgets/group_invite_inactive_card.dart';
@@ -93,7 +95,7 @@ void main() {
   });
 
   group(GroupInviteFailureCard, () {
-    testWidgets('실패 안내와 원본 아이콘을 표시하고 누른 횟수만큼 재시도를 전달한다', (tester) async {
+    testWidgets('실패 안내와 공통 경고 아이콘을 표시하고 누른 횟수만큼 재시도를 전달한다', (tester) async {
       var calls = 0;
       await open(
         tester,
@@ -106,12 +108,20 @@ void main() {
       expect(find.text('초대 코드를 불러오지 못했어요'), findsOneWidget);
       expect(find.text('연결을 확인하고 다시 시도해 주세요'), findsOneWidget);
       final warning = find.byWidgetPredicate(
-        (w) => w is GroupIcon && w.name == 'invite_warning',
+        (w) => w is GroupIcon && w.name == 'warning_circle',
       );
       final retry = find.byWidgetPredicate(
         (w) => w is GroupIcon && w.name == 'invite_retry',
       );
       expect(tester.getSize(warning), const Size(22, 22));
+      final warningSvg = find.descendant(
+        of: warning,
+        matching: find.byType(SvgPicture),
+      );
+      expect(
+        tester.widget<SvgPicture>(warningSvg).colorFilter,
+        const ColorFilter.mode(GroupDesign.danger, BlendMode.srcIn),
+      );
       expect(tester.getSize(retry), const Size(16, 16));
       expect(calls, 0);
       await tester.tap(find.text('다시 시도'));

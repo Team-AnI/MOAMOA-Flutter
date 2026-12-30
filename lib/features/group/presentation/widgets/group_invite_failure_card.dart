@@ -33,7 +33,11 @@ class GroupInviteFailureCard extends StatelessWidget {
             color: GroupDesign.dangerTint,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const GroupIcon('invite_warning', size: 22),
+          child: const GroupIcon(
+            'warning_circle',
+            size: 22,
+            color: GroupDesign.danger,
+          ),
         ),
         const SizedBox(height: 10),
         Text(
