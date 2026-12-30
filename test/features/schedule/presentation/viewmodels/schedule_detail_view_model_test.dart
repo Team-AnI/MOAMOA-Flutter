@@ -7,6 +7,7 @@ import 'package:moamoa/features/schedule/presentation/schedule_id.dart';
 import '../../fakes/fake_schedule_repository.dart';
 
 void main() {
+  late FakeScheduleRepository repository;
   late ProviderContainer container;
 
   final run = Schedule(
@@ -16,13 +17,10 @@ void main() {
   );
 
   setUp(() {
+    repository = FakeScheduleRepository(schedules: [run]);
     container = ProviderContainer(
       retry: (_, _) => null,
-      overrides: [
-        scheduleRepositoryProvider.overrideWithValue(
-          FakeScheduleRepository(schedules: [run]),
-        ),
-      ],
+      overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
   });
@@ -49,13 +47,7 @@ void main() {
     });
 
     test('조회가 실패한 뒤 화면을 닫았다 다시 열면 새로 요청해 일정을 보여준다', () async {
-      final repository = FakeScheduleRepository(schedules: [run])
-        ..error = Exception('network');
-      container = ProviderContainer(
-        retry: (_, _) => null,
-        overrides: [scheduleRepositoryProvider.overrideWithValue(repository)],
-      );
-      addTearDown(container.dispose);
+      repository.error = Exception('network');
       final provider = scheduleDetailProvider(
         const ScheduleId(meetingId: 1, scheduleId: 20),
       );
