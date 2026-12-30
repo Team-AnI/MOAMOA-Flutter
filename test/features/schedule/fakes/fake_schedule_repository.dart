@@ -20,6 +20,9 @@ class FakeScheduleRepository implements ScheduleRepository {
   int listCallCount = 0;
   int detailCallCount = 0;
 
+  /// 지정하면 이 Future 가 끝날 때까지 getSchedules 가 완료되지 않습니다.
+  Completer<void>? listCompleter;
+
   /// 지정하면 이 Future 가 끝날 때까지 updateSchedule 이 완료되지 않습니다.
   Completer<void>? updateCompleter;
 
@@ -47,6 +50,7 @@ class FakeScheduleRepository implements ScheduleRepository {
   @override
   Future<List<Schedule>> getSchedules(ScheduleListRequest request) async {
     listCallCount++;
+    await listCompleter?.future;
     if (error != null) throw error!;
     return schedules;
   }

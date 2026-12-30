@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
@@ -69,6 +71,20 @@ void main() {
         container.read(scheduleListProvider(args).future),
         throwsException,
       );
+    });
+
+    test('다시 불러오는 중에 목록 화면을 닫으면 끝난 뒤 상태를 쓰지 않고 오류 없이 끝난다', () async {
+      final provider = scheduleListProvider(args);
+      final opened = container.listen(provider, (_, _) {});
+      await container.read(provider.future);
+      repository.listCompleter = Completer<void>();
+
+      final refreshing = container.read(provider.notifier).refresh();
+      opened.close(); // 화면을 닫음
+      await container.pump();
+      repository.listCompleter!.complete();
+
+      await expectLater(refreshing, completes);
     });
 
     test('조회가 실패한 뒤 목록 화면을 닫았다 다시 열면 새로 요청해 일정을 보여준다', () async {
