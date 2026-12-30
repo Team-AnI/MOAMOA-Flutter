@@ -98,8 +98,7 @@ class ScheduleDetailPage extends ConsumerWidget {
                 loading: () => const Center(child: CircularProgressIndicator()),
               ),
             ),
-            if (schedule.value case final loaded? when loaded.takesResponses)
-              _ResponseBar(schedule: loaded, id: id),
+            _ResponseBar(id: id),
           ],
         ),
       ),
@@ -204,16 +203,17 @@ class _ResponseArea extends ConsumerWidget {
 ///
 /// 취소된 일정이거나 응답 마감이 지났으면 버튼을 막고 이유를 보여줍니다.
 /// 참석 현황을 불러오기 전이거나 보내는 중이면 누를 수 없습니다.
+/// 일정을 불러오기 전이거나 투표 중인 일정이면 그리지 않습니다.
 class _ResponseBar extends ConsumerWidget {
-  const _ResponseBar({required this.schedule, required this.id});
+  const _ResponseBar({required this.id});
 
-  final Schedule schedule;
   final ScheduleId id;
 
   /// 화면을 열어 둔 사이 마감이 지났을 수 있어, 누를 때 한 번 더 확인하고 지났으면 시트 대신 이유를 안내합니다.
   Future<void> _openSheet(
     BuildContext context,
     WidgetRef ref, {
+    required Schedule schedule,
     required ScheduleResponses responses,
   }) async {
     if (responses.blockedReasonFor(schedule) case final reason?) {
@@ -240,6 +240,10 @@ class _ResponseBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final schedule = ref.watch(scheduleDetailProvider(id)).value;
+    if (schedule == null || !schedule.takesResponses) {
+      return const SizedBox.shrink();
+    }
     final responses = ref.watch(scheduleResponsesProvider(id)).value;
     final submitting = ref.watch(
       scheduleResponseSubmitProvider(id)
@@ -262,7 +266,12 @@ class _ResponseBar extends ConsumerWidget {
             label: responses?.respondButtonLabel ?? '참석할게요',
             onPressed: responses == null || blockedReason != null || submitting
                 ? null
-                : () => _openSheet(context, ref, responses: responses),
+                : () => _openSheet(
+                    context,
+                    ref,
+                    schedule: schedule,
+                    responses: responses,
+                  ),
           ),
         ],
       ),
