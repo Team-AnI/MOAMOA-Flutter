@@ -3,13 +3,18 @@ import 'package:moamoa/core/network/dio_provider.dart';
 import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source.dart';
 import 'package:moamoa/features/schedule/data/datasources/schedule_remote_data_source_impl.dart';
 import 'package:moamoa/features/schedule/data/repositories/schedule_repository_impl.dart';
+import 'package:moamoa/features/schedule/data/repositories/schedule_response_repository_impl.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_responses.dart';
 import 'package:moamoa/features/schedule/domain/repositories/schedule_repository.dart';
+import 'package:moamoa/features/schedule/domain/repositories/schedule_response_repository.dart';
 import 'package:moamoa/features/schedule/domain/usecases/create_schedule.dart';
 import 'package:moamoa/features/schedule/domain/usecases/delete_schedule.dart';
 import 'package:moamoa/features/schedule/domain/usecases/get_schedule.dart';
+import 'package:moamoa/features/schedule/domain/usecases/get_schedule_responses.dart';
 import 'package:moamoa/features/schedule/domain/usecases/get_schedules.dart';
+import 'package:moamoa/features/schedule/domain/usecases/submit_my_response.dart';
 import 'package:moamoa/features/schedule/domain/usecases/update_schedule.dart';
 import 'package:moamoa/features/schedule/presentation/schedule_id.dart';
 import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_calendar_state.dart';
@@ -22,6 +27,8 @@ import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_detail
 import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_edit_state.dart';
 import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_edit_view_model.dart';
 import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_list_view_model.dart';
+import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_response_submit_state.dart';
+import 'package:moamoa/features/schedule/presentation/viewmodels/schedule_response_submit_view_model.dart';
 
 final scheduleRemoteDataSourceProvider = Provider<ScheduleRemoteDataSource>(
   (ref) => ScheduleRemoteDataSourceImpl(dio: ref.watch(dioProvider)),
@@ -102,3 +109,41 @@ final scheduleCalendarProvider =
       ScheduleCalendarViewModel,
       ScheduleCalendarState
     >(ScheduleCalendarViewModel.new);
+
+final scheduleResponseRepositoryProvider = Provider<ScheduleResponseRepository>(
+  (ref) => ScheduleResponseRepositoryImpl(
+    scheduleRemoteDataSource: ref.watch(scheduleRemoteDataSourceProvider),
+  ),
+);
+
+final getScheduleResponsesProvider = Provider<GetScheduleResponses>(
+  (ref) => GetScheduleResponsesImpl(
+    scheduleResponseRepository: ref.watch(scheduleResponseRepositoryProvider),
+  ),
+);
+
+final submitMyResponseProvider = Provider<SubmitMyResponse>(
+  (ref) => SubmitMyResponseImpl(
+    scheduleResponseRepository: ref.watch(scheduleResponseRepositoryProvider),
+  ),
+);
+
+/// 일정의 참석 현황(API 2-7). 응답을 그대로 보여주므로 FutureProvider 로 둡니다.
+/// autoDispose: 상세 화면을 닫으면 버려, 다시 열면 최신 현황을 받습니다.
+final scheduleResponsesProvider = FutureProvider.autoDispose
+    .family<ScheduleResponses, ScheduleId>(
+      (ref, id) => ref.watch(getScheduleResponsesProvider)(
+        GetScheduleResponsesParams(
+          meetingId: id.meetingId,
+          scheduleId: id.scheduleId,
+        ),
+      ),
+    );
+
+/// 내 참석 응답 보내기(API 2-6). 조회와 따로 둔 동작 Provider 입니다.
+final scheduleResponseSubmitProvider = NotifierProvider.autoDispose
+    .family<
+      ScheduleResponseSubmitViewModel,
+      ScheduleResponseSubmitState,
+      ScheduleId
+    >((id) => ScheduleResponseSubmitViewModel(id: id));

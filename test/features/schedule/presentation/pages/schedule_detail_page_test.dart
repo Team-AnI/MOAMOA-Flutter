@@ -14,6 +14,7 @@ import 'package:moamoa/features/schedule/presentation/providers/schedule_provide
 import 'package:moamoa/features/schedule/presentation/widgets/schedule_date_badge.dart';
 
 import '../../fakes/fake_schedule_repository.dart';
+import '../../fakes/fake_schedule_response_repository.dart';
 
 void main() {
   final startAt = DateTime(2026, 10, 20, 19);
@@ -60,6 +61,9 @@ void main() {
         retry: (_, _) => null,
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(repository),
+          scheduleResponseRepositoryProvider.overrideWithValue(
+            FakeScheduleResponseRepository(),
+          ),
           groupMyRoleProvider.overrideWith((ref, groupId) async {
             if (roleError case final error?) throw error;
             return isAdmin ? MemberRole.admin : MemberRole.member;
@@ -73,6 +77,8 @@ void main() {
   }
 
   Future<void> tapCancelAndConfirm(WidgetTester tester) async {
+    // 참석 응답 영역·버튼 아래로 밀려 있어 보이게 스크롤합니다.
+    await tester.ensureVisible(find.byKey(const Key('schedule-cancel-button')));
     await tester.tap(find.byKey(const Key('schedule-cancel-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('일정 취소'));
@@ -164,6 +170,12 @@ void main() {
     testWidgets('일정 취소하기를 누르면 확인 팝업을 보여주고 닫기를 누르면 취소하지 않는다', (tester) async {
       await pumpDetailPage(tester);
 
+      // 참석 응답 영역·버튼 아래로 밀려 있어 보이게 스크롤합니다.
+
+      await tester.ensureVisible(
+        find.byKey(const Key('schedule-cancel-button')),
+      );
+
       await tester.tap(find.byKey(const Key('schedule-cancel-button')));
       await tester.pumpAndSettle();
       expect(find.text('이 일정을 취소할까요?'), findsOneWidget);
@@ -200,6 +212,10 @@ void main() {
       await pumpDetailPage(tester);
 
       await tapCancelAndConfirm(tester);
+      // 참석 응답 영역·버튼 아래로 밀려 있어 보이게 스크롤합니다.
+      await tester.ensureVisible(
+        find.byKey(const Key('schedule-cancel-button')),
+      );
       await tester.tap(find.byKey(const Key('schedule-cancel-button')));
       await tester.pumpAndSettle();
 

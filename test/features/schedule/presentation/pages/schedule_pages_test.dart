@@ -14,6 +14,7 @@ import 'package:moamoa/features/schedule/presentation/providers/schedule_provide
 import 'package:moamoa/features/schedule/presentation/widgets/schedule_calendar.dart';
 
 import '../../fakes/fake_schedule_repository.dart';
+import '../../fakes/fake_schedule_response_repository.dart';
 
 void main() {
   final now = DateTime.now();
@@ -50,6 +51,9 @@ void main() {
         retry: (_, _) => null,
         overrides: [
           scheduleRepositoryProvider.overrideWithValue(repository),
+          scheduleResponseRepositoryProvider.overrideWithValue(
+            FakeScheduleResponseRepository(),
+          ),
           groupMyRoleProvider.overrideWith((ref, groupId) async {
             if (roleError case final error?) throw error;
             return isAdmin ? MemberRole.admin : MemberRole.member;

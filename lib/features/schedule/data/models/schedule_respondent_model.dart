@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_respondent.dart';
 
 part 'schedule_respondent_model.freezed.dart';
 part 'schedule_respondent_model.g.dart';
@@ -19,4 +21,13 @@ abstract class ScheduleRespondentModel with _$ScheduleRespondentModel {
 
   factory ScheduleRespondentModel.fromJson(Map<String, dynamic> json) =>
       _$ScheduleRespondentModelFromJson(json);
+}
+
+extension ScheduleRespondentModelX on ScheduleRespondentModel {
+  ScheduleRespondent toEntity() => ScheduleRespondent(
+    memberId: memberId,
+    userName: userName,
+    profileColor: ProfileColor.fromServer(profileColor),
+    respondedAt: respondedAt,
+  );
 }

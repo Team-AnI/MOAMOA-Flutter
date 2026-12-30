@@ -34,6 +34,7 @@ import 'package:moamoa/features/schedule/presentation/providers/schedule_provide
 
 import '../../notice/fakes/fake_notice_repository.dart';
 import '../../schedule/fakes/fake_schedule_repository.dart';
+import '../../schedule/fakes/fake_schedule_response_repository.dart';
 import '../fake_group_repository.dart';
 import 'group_list_design_test.dart' show capture;
 
@@ -110,6 +111,9 @@ void main() {
       overrides: [
         groupRepositoryProvider.overrideWithValue(groups),
         scheduleRepositoryProvider.overrideWithValue(schedules),
+        scheduleResponseRepositoryProvider.overrideWithValue(
+          FakeScheduleResponseRepository(),
+        ),
         noticeRepositoryProvider.overrideWithValue(notices),
         if (loadRole != null)
           groupMyRoleProvider.overrideWith((ref, groupId) => loadRole(groupId)),

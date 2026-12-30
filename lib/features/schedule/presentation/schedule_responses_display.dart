@@ -1,0 +1,42 @@
+import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_responses.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
+
+import 'schedule_responder.dart';
+import 'schedule_response_status_label.dart';
+
+/// 일정 상세의 참석 응답 영역·버튼에 보여줄 값입니다.
+extension ScheduleResponsesDisplayX on ScheduleResponses {
+  /// 관리자 화면에서 겹쳐 보여줄 참석자 프로필
+  List<ScheduleResponder> get attendees => [
+    for (final member in attendingMembers)
+      ScheduleResponder(
+        userName: member.userName,
+        profileColor: member.profileColor,
+      ),
+  ];
+
+  /// 예: 참석할게요(아직 응답 전), 응답 바꾸기 · 참석(응답한 뒤)
+  String get respondButtonLabel => switch (myStatus) {
+    null => '참석할게요',
+    final status => '응답 바꾸기 · ${status.shortLabel}',
+  };
+
+  /// 응답을 바꿀 수 있는 마지막 일시. 마감을 정하지 않았으면 일정 시작 일시입니다. (API 2-6)
+  DateTime deadlineFor(Schedule schedule) =>
+      responseDeadlineAt ?? schedule.startAt;
+
+  /// 응답할 수 없으면 그 이유, 응답할 수 있으면 null 입니다. (API 2-6 의 422 조건)
+  String? blockedReasonFor(Schedule schedule, {required DateTime now}) {
+    if (schedule.status == ScheduleStatus.canceled) {
+      return '취소된 일정이라 응답할 수 없어요';
+    }
+    if (!deadlineFor(schedule).isAfter(now)) return '응답 마감이 지났어요';
+    return null;
+  }
+}
+
+/// 참석 응답을 받는 일정인지. 투표 중인 일정은 시간이 정해지지 않아 응답할 수 없습니다.
+extension ScheduleResponseAvailabilityX on Schedule {
+  bool get takesResponses => status != ScheduleStatus.voting;
+}
