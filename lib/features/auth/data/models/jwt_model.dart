@@ -5,7 +5,7 @@ part 'jwt_model.freezed.dart';
 part 'jwt_model.g.dart';
 
 /// 로그인(7-2) 응답의 토큰
-@freezed
+@Freezed(toStringOverride: false)
 abstract class JwtModel with _$JwtModel {
   const factory JwtModel({
     required String accessToken,
@@ -14,11 +14,6 @@ abstract class JwtModel with _$JwtModel {
 
   factory JwtModel.fromJson(Map<String, dynamic> json) =>
       _$JwtModelFromJson(json);
-
-  const JwtModel._();
-
-  @override
-  String toString() => 'JwtModel(accessToken: ***, refreshToken: ***)';
 }
 
 /// 응답 모델을 토큰 저장소에 저장할 값으로 바꿉니다.

@@ -206,8 +206,8 @@ return $default(_that.accessToken,_that.refreshToken);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _JwtModel extends JwtModel {
-  const _JwtModel({required this.accessToken, required this.refreshToken}): super._();
+class _JwtModel implements JwtModel {
+  const _JwtModel({required this.accessToken, required this.refreshToken});
   factory _JwtModel.fromJson(Map<String, dynamic> json) => _$JwtModelFromJson(json);
 
 @override final  String accessToken;
