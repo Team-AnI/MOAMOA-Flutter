@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,refreshToken);
 
 @override
 String toString() {
-  return 'LogoutRequest(refreshToken: ***)';
+  return 'LogoutRequest(refreshToken: $refreshToken)';
 }
 
 
@@ -235,10 +235,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,refreshToken);
 
-@override
-String toString() {
-  return 'LogoutRequest(refreshToken: ***)';
-}
 
 
 }

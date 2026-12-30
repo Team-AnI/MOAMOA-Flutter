@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,email,password);
 
 @override
 String toString() {
-  return 'LoginRequest(email: ***, password: ***)';
+  return 'LoginRequest(email: $email, password: $password)';
 }
 
 
@@ -237,10 +237,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,email,password);
 
-@override
-String toString() {
-  return 'LoginRequest(email: ***, password: ***)';
-}
 
 
 }

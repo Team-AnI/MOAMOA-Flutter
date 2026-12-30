@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,name,email,password,phone,agreedToTe
 
 @override
 String toString() {
-  return 'SignUpRequest(name: ***, email: ***, password: ***, phone: ***, agreedToTerms: ***)';
+  return 'SignUpRequest(name: $name, email: $email, password: $password, phone: $phone, agreedToTerms: $agreedToTerms)';
 }
 
 
@@ -243,10 +243,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,name,email,password,phone,agreedToTerms);
 
-@override
-String toString() {
-  return 'SignUpRequest(name: ***, email: ***, password: ***, phone: ***, agreedToTerms: ***)';
-}
 
 
 }

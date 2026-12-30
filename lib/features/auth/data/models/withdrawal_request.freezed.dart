@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,password);
 
 @override
 String toString() {
-  return 'WithdrawalRequest(password: ***)';
+  return 'WithdrawalRequest(password: $password)';
 }
 
 
@@ -235,10 +235,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,password);
 
-@override
-String toString() {
-  return 'WithdrawalRequest(password: ***)';
-}
 
 
 }

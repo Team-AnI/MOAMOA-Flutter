@@ -38,7 +38,7 @@ int get hashCode => Object.hash(runtimeType,accessToken,refreshToken);
 
 @override
 String toString() {
-  return 'JwtModel(accessToken: ***, refreshToken: ***)';
+  return 'JwtModel(accessToken: $accessToken, refreshToken: $refreshToken)';
 }
 
 
@@ -237,10 +237,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,accessToken,refreshToken);
 
-@override
-String toString() {
-  return 'JwtModel(accessToken: ***, refreshToken: ***)';
-}
 
 
 }
