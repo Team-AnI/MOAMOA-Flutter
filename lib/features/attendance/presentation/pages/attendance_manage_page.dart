@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:moamoa/core/theme/moa_theme.dart';
+import 'package:moamoa/core/utils/moa_snack_bar.dart';
+import 'package:moamoa/core/widgets/moa_app_bar.dart';
+import 'package:moamoa/features/attendance/domain/entities/attendance_list_request.dart';
+import 'package:moamoa/features/schedule/presentation/providers/schedule_providers.dart';
+import 'package:moamoa/features/schedule/presentation/schedule_id.dart';
+
+import '../attendance_member_item.dart';
+import '../attendance_schedule_label.dart';
+import '../providers/attendance_providers.dart';
+import '../viewmodels/attendance_update_status.dart';
+import '../widgets/attendance_manage_view.dart';
+
+/// 관리자가 일정의 출석을 체크하는 화면입니다. [AttendanceManageView] 를 출석 현황·저장 Provider 와 잇습니다.
+///
+/// - 일정 이름·날짜는 일정 상세(2-3)에서, 구성원별 출석은 출석 현황(6-2)에서 받습니다.
+/// - 칩을 누르면 그 구성원의 출석을 바로 저장하고(6-1) 현황을 다시 불러옵니다. 실패하면 서버 문구를 하단 안내로 보여줍니다.
+/// - 둘 중 하나라도 불러오는 중이면 로딩 표시, 실패하면 안내와 다시 시도 버튼을 보여줍니다.
+///
+/// [meetingId]·[scheduleId] 는 라우트(`…/schedules/:scheduleId/attendances`)에서 전달됩니다.
+class AttendanceManagePage extends ConsumerWidget {
+  const AttendanceManagePage({
+    super.key,
+    required this.meetingId,
+    required this.scheduleId,
+  });
+
+  final int meetingId;
+  final int scheduleId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final request = AttendanceListRequest(
+      meetingId: meetingId,
+      scheduleId: scheduleId,
+    );
+    final detailId = ScheduleId(meetingId: meetingId, scheduleId: scheduleId);
+    ref.listen(attendanceUpdateProvider(request), (_, next) {
+      if (next.status == AttendanceUpdateStatus.failure) {
+        showMoaSnackBar(context, message: next.errorMessage!);
+      }
+    });
+    final schedule = ref.watch(scheduleDetailProvider(detailId));
+    final attendances = ref.watch(attendancesProvider(request));
+
+    return switch ((schedule, attendances)) {
+      (AsyncValue(value: final loaded?), AsyncValue(value: final members?)) =>
+        AttendanceManageView(
+          scheduleTitle: loaded.title,
+          scheduleDateLabel: loaded.startAt.toLocal().attendanceDateLabel,
+          members: [for (final member in members) member.item],
+          onStatusPicked: (member, status) => ref
+              .read(attendanceUpdateProvider(request).notifier)
+              .pick(memberId: member.memberId, status: status),
+        ),
+      (AsyncValue(hasError: true), _) ||
+      (_, AsyncValue(hasError: true)) => _Message(
+        onRetry: () {
+          ref.invalidate(scheduleDetailProvider(detailId));
+          ref.invalidate(attendancesProvider(request));
+        },
+      ),
+      _ => Scaffold(
+        backgroundColor: MoaColors.page,
+        appBar: MoaAppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+    };
+  }
+}
+
+/// 일정이나 출석 현황을 불러오지 못했을 때의 안내와 다시 시도 버튼입니다.
+class _Message extends StatelessWidget {
+  const _Message({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: MoaColors.page,
+      appBar: MoaAppBar(),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '출석 현황을 불러오지 못했어요',
+              style: MoaText.body.copyWith(color: MoaColors.textTertiary),
+            ),
+            TextButton(onPressed: onRetry, child: const Text('다시 시도')),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:moamoa/core/constants/profile_color.dart';
+import 'package:moamoa/core/domain/app_failure.dart';
+import 'package:moamoa/features/attendance/domain/entities/attendance_member.dart';
+import 'package:moamoa/features/attendance/domain/entities/attendance_status.dart';
+import 'package:moamoa/features/attendance/domain/entities/attendance_update_request.dart';
+import 'package:moamoa/features/attendance/presentation/pages/attendance_manage_page.dart';
+import 'package:moamoa/features/attendance/presentation/providers/attendance_providers.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
+import 'package:moamoa/features/schedule/presentation/providers/schedule_providers.dart';
+
+import '../../../schedule/fakes/fake_schedule_repository.dart';
+import '../../fakes/applying_attendance_repository.dart';
+import '../../fakes/fake_attendance_repository.dart';
+
+/// 저장만 거절하는 저장소입니다. 현황 조회는 그대로 됩니다.
+class _RejectingRepository extends FakeAttendanceRepository {
+  @override
+  Future<void> updateAttendances(AttendanceUpdateRequest request) async {
+    throw const AppFailure.unprocessable(message: '취소된 일정입니다.');
+  }
+}
+
+void main() {
+  final startAt = DateTime(DateTime.now().year + 1, 9, 9, 19);
+  final schedule = Schedule(id: 20, title: '스터디 회식', startAt: startAt);
+  const members = [
+    AttendanceMember(
+      memberId: 3,
+      userName: '김모아',
+      profileColor: ProfileColor.lightBlue,
+      status: AttendanceStatus.present,
+    ),
+    AttendanceMember(
+      memberId: 9,
+      userName: '최모아',
+      profileColor: ProfileColor.blue,
+    ),
+  ];
+
+  Future<void> pumpPage(
+    WidgetTester tester,
+    FakeAttendanceRepository attendanceRepository,
+  ) async {
+    attendanceRepository.attendances = members;
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final router = GoRouter(
+      initialLocation: '/attendances',
+      routes: [
+        GoRoute(
+          path: '/attendances',
+          builder: (_, _) =>
+              const AttendanceManagePage(meetingId: 1, scheduleId: 20),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          scheduleRepositoryProvider.overrideWithValue(
+            FakeScheduleRepository(schedules: [schedule]),
+          ),
+          attendanceRepositoryProvider.overrideWithValue(attendanceRepository),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// 인원 칸과 구성원 줄에 같은 상태 이름이 있어, 맨 아래 구성원(최모아)의 칩을 고릅니다.
+  Finder lastChip(String label) => find.text(label).last;
+
+  group(AttendanceManagePage, () {
+    testWidgets('일정 이름·날짜와 상태별 인원, 구성원별 출석을 보여준다', (tester) async {
+      await pumpPage(tester, FakeAttendanceRepository());
+
+      expect(find.text('출석 관리'), findsOneWidget);
+      expect(find.textContaining('스터디 회식'), findsOneWidget);
+      expect(find.textContaining('9월 9일'), findsOneWidget);
+      expect(find.text('김모아'), findsOneWidget);
+      expect(find.text('최모아'), findsOneWidget);
+      expect(find.text('미체크'), findsOneWidget);
+    });
+
+    testWidgets('미체크 구성원의 지각 칩을 누르면 그 구성원만 저장하고 다시 불러온 현황을 보여준다', (
+      tester,
+    ) async {
+      final fake = ApplyingAttendanceRepository();
+      await pumpPage(tester, fake);
+
+      await tester.tap(lastChip('지각'));
+      await tester.pumpAndSettle();
+
+      expect(fake.updateCalls.single.statuses, {9: AttendanceStatus.late});
+      expect(fake.listCalls, hasLength(2));
+      expect(fake.attendances.last.status, AttendanceStatus.late);
+    });
+
+    testWidgets('저장이 거절되면 서버 문구를 하단 안내로 보여준다', (tester) async {
+      await pumpPage(tester, _RejectingRepository());
+
+      await tester.tap(lastChip('결석'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('취소된 일정입니다.'), findsOneWidget);
+    });
+
+    testWidgets('출석 현황을 불러오지 못하면 안내를 보여주고 다시 시도하면 구성원을 보여준다', (tester) async {
+      final fake = FakeAttendanceRepository()..error = Exception('network');
+      await pumpPage(tester, fake);
+      expect(find.text('출석 현황을 불러오지 못했어요'), findsOneWidget);
+
+      fake.error = null;
+      await tester.tap(find.text('다시 시도'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('김모아'), findsOneWidget);
+    });
+  });
+}
