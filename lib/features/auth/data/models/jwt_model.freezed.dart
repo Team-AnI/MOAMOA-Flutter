@@ -36,10 +36,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => Object.hash(runtimeType,accessToken,refreshToken);
 
-@override
-String toString() {
-  return 'JwtModel(accessToken: $accessToken, refreshToken: $refreshToken)';
-}
 
 
 }
@@ -211,7 +207,7 @@ return $default(_that.accessToken,_that.refreshToken);case _:
 @JsonSerializable()
 
 class _JwtModel extends JwtModel {
-  const _JwtModel({required this.accessToken, required this.refreshToken}) : super._();
+  const _JwtModel({required this.accessToken, required this.refreshToken}): super._();
   factory _JwtModel.fromJson(Map<String, dynamic> json) => _$JwtModelFromJson(json);
 
 @override final  String accessToken;
