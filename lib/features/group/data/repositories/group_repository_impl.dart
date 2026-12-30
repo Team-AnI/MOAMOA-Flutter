@@ -123,7 +123,7 @@ class GroupRepositoryImpl implements GroupRepository {
   });
 
   @override
-  Future<String> getInviteCode({required int groupId}) => _execute(() async {
+  Future<String?> getInviteCode({required int groupId}) => _execute(() async {
     return _remoteDataSource.fetchInviteCode(groupId);
   });
 }

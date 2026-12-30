@@ -13,5 +13,5 @@ abstract interface class GroupRemoteDataSource {
   Future<MeetingModel> fetchGroup(int groupId);
   Future<MeetingModel> createGroup({required String name, String? description});
   Future<MeetingModel> joinGroup(String inviteCode);
-  Future<String> fetchInviteCode(int groupId);
+  Future<String?> fetchInviteCode(int groupId);
 }
