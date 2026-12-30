@@ -10,10 +10,12 @@ import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_list_request.dart';
 
 import '../providers/schedule_providers.dart';
+import '../schedule_create_mode.dart';
 import '../schedule_format.dart';
 import '../schedule_visibility.dart';
 import '../widgets/schedule_calendar.dart';
 import '../widgets/schedule_card.dart';
+import '../widgets/schedule_create_mode_sheet.dart';
 import '../widgets/schedule_event_tile.dart';
 
 /// 일정 화면들의 라우트 기본 경로입니다. 예: `/meetings/1/schedules`
@@ -71,6 +73,30 @@ class ScheduleListPage extends ConsumerStatefulWidget {
 class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
   bool _calendar = false;
 
+  /// "+" 를 누르면 방식 시트를 열고, 고른 방식의 만들기 화면으로 갑니다.
+  /// - 바로 정하기: 일정 만들기. 만든 뒤 목록 갱신은 만들기 화면이 합니다.
+  /// - 투표로 정하기: 투표 만들기. 투표는 일정 목록을 모르므로, 만든 일정 id 를 돌려받으면 여기서 목록을 다시 불러옵니다.
+  Future<void> _add() async {
+    final mode = await showModalBottomSheet<ScheduleCreateMode>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: MoaColors.page,
+      barrierColor: MoaColors.barrier,
+      shape: const RoundedRectangleBorder(),
+      builder: (_) => const ScheduleCreateModeSheet(),
+    );
+    if (mode == null || !mounted) return;
+    final base = _basePath(widget.meetingId);
+    switch (mode) {
+      case ScheduleCreateMode.direct:
+        context.push('$base/new');
+      case ScheduleCreateMode.vote:
+        final createdId = await context.push<int>('$base/votes/new');
+        if (createdId != null && mounted) ref.invalidate(scheduleListProvider);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // 목록 탭으로 가서 캘린더 탭이 사라져도 보던 달/선택 날짜가 남도록 구독을 유지합니다.
@@ -82,7 +108,7 @@ class _ScheduleListPageState extends ConsumerState<ScheduleListPage> {
         _Header(
           showAdd: access.role?.canCreateSchedules ?? false,
           onRetryRole: access.retryRole,
-          onAdd: () => context.push('${_basePath(widget.meetingId)}/new'),
+          onAdd: _add,
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),

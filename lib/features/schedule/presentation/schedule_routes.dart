@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moamoa/features/vote/presentation/pages/vote_create_page.dart';
 
 import 'pages/schedule_create_page.dart';
 import 'pages/schedule_detail_page.dart';
@@ -23,6 +24,15 @@ List<GoRoute> scheduleShellRoutes({
         pageBuilder: (_, state) => MaterialPage<void>(
           key: state.pageKey,
           child: ScheduleCreatePage(meetingId: _id(state, 'meetingId')),
+        ),
+      ),
+      // ':scheduleId' 보다 앞에 두어 'votes' 가 일정 id 로 읽히지 않게 합니다.
+      GoRoute(
+        path: 'votes/new',
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (_, state) => MaterialPage<void>(
+          key: state.pageKey,
+          child: VoteCreatePage(meetingId: _id(state, 'meetingId')),
         ),
       ),
       GoRoute(
