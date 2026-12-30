@@ -149,7 +149,7 @@ class AuthInterceptor extends QueuedInterceptor {
       _issuedTokens = tokens;
       return tokens;
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
+      if (_errorCode(e) == 40172) {
         // 토큰을 지우지 못해도 다시 로그인해야 한다는 사실은 알립니다.
         var sameSession = true;
         try {
