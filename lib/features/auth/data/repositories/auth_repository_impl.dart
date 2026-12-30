@@ -8,6 +8,8 @@ import 'package:moamoa/core/storage/token_storage.dart';
 import '../../domain/entities/my_account.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
+import '../models/jwt_model.dart';
+import '../models/login_request.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl({
@@ -16,10 +18,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }) : _authRemoteDataSource = authRemoteDataSource,
        _tokenStorage = tokenStorage;
 
-  // ignore: unused_field — stub: 첫 endpoint PR 구현 시 제거
   final AuthRemoteDataSource _authRemoteDataSource;
-
-  // ignore: unused_field — stub: 첫 endpoint PR 구현 시 제거
   final TokenStorage _tokenStorage;
 
   @override
@@ -33,7 +32,14 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Jwt> login({required String email, required String password}) =>
-      throw UnimplementedError();
+      _guard(() async {
+        final model = await _authRemoteDataSource.login(
+          LoginRequest(email: email, password: password),
+        );
+        final tokens = model.toEntity();
+        await _tokenStorage.save(tokens);
+        return tokens;
+      });
 
   @override
   Future<void> requestPasswordResetEmail({required String email}) =>
@@ -66,7 +72,6 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> updateProfileColor({required ProfileColor color}) =>
       throw UnimplementedError();
 
-  // ignore: unused_element — stub: 첫 endpoint PR 구현 시 제거
   Future<T> _guard<T>(Future<T> Function() request) async {
     try {
       return await request();

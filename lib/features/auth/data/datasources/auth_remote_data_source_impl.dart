@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:moamoa/core/network/api_response_x.dart';
 import 'package:moamoa/core/network/auth_interceptor.dart';
 
 import '../models/jwt_model.dart';
@@ -21,17 +22,23 @@ import 'auth_remote_data_source.dart';
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   const AuthRemoteDataSourceImpl({required Dio dio}) : _dio = dio;
 
-  // ignore: unused_field — stub: 첫 endpoint PR 구현 시 제거
   final Dio _dio;
 
-  // ignore: unused_field — stub: 첫 endpoint PR 구현 시 제거
   static final _noAuth = Options(extra: noAuthExtra);
 
   @override
   Future<JwtModel> signUp(SignUpRequest request) => throw UnimplementedError();
 
   @override
-  Future<JwtModel> login(LoginRequest request) => throw UnimplementedError();
+  Future<JwtModel> login(LoginRequest request) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/v1/auth/login',
+      data: request.toJson(),
+      options: _noAuth,
+    );
+    if (response.data == null) throw response.badResponse();
+    return JwtModel.fromJson(response.data!);
+  }
 
   @override
   Future<void> requestPasswordResetMail(PasswordResetMailRequest request) =>
