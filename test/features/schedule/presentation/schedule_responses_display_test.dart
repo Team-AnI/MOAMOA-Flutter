@@ -64,6 +64,15 @@ void main() {
         '취소된 일정이라 응답할 수 없어요',
       );
     });
+
+    test('시각을 주지 않으면 지금 시각으로 보아 이미 지난 마감이면 이유를 돌려준다', () {
+      final passed = empty.copyWith(
+        responseDeadlineAt: DateTime.now().subtract(const Duration(minutes: 1)),
+      );
+
+      expect(passed.blockedReasonFor(schedule), '응답 마감이 지났어요');
+      expect(empty.blockedReasonFor(schedule), isNull);
+    });
   });
 
   group('ScheduleResponseAvailabilityX', () {

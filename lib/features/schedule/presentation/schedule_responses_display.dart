@@ -27,11 +27,14 @@ extension ScheduleResponsesDisplayX on ScheduleResponses {
       responseDeadlineAt ?? schedule.startAt;
 
   /// 응답할 수 없으면 그 이유, 응답할 수 있으면 null 입니다. (API 2-6 의 422 조건)
-  String? blockedReasonFor(Schedule schedule, {required DateTime now}) {
+  /// [now] 를 주지 않으면 지금 시각으로 봅니다. 테스트에서만 넘깁니다.
+  String? blockedReasonFor(Schedule schedule, {DateTime? now}) {
     if (schedule.status == ScheduleStatus.canceled) {
       return '취소된 일정이라 응답할 수 없어요';
     }
-    if (!deadlineFor(schedule).isAfter(now)) return '응답 마감이 지났어요';
+    if (!deadlineFor(schedule).isAfter(now ?? DateTime.now())) {
+      return '응답 마감이 지났어요';
+    }
     return null;
   }
 }

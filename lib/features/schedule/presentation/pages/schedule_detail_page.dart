@@ -11,6 +11,7 @@ import 'package:moamoa/features/group/presentation/widgets/group_role_retry_butt
 import 'package:moamoa/core/utils/moa_snack_bar.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_response_status.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_responses.dart';
 
 import '../providers/schedule_providers.dart';
 import '../schedule_format.dart';
@@ -209,12 +210,16 @@ class _ResponseBar extends ConsumerWidget {
   final Schedule schedule;
   final ScheduleId id;
 
+  /// 화면을 열어 둔 사이 마감이 지났을 수 있어, 누를 때 한 번 더 확인하고 지났으면 시트 대신 이유를 안내합니다.
   Future<void> _openSheet(
     BuildContext context,
     WidgetRef ref, {
-    required DateTime deadline,
-    required ScheduleResponseStatus? current,
+    required ScheduleResponses responses,
   }) async {
+    if (responses.blockedReasonFor(schedule) case final reason?) {
+      showMoaSnackBar(context, message: reason);
+      return;
+    }
     final picked = await showModalBottomSheet<ScheduleResponseStatus>(
       context: context,
       isScrollControlled: true,
@@ -225,8 +230,8 @@ class _ResponseBar extends ConsumerWidget {
       shape: const RoundedRectangleBorder(),
       builder: (_) => ScheduleResponseSheet(
         scheduleTitle: schedule.title,
-        responseDeadline: deadline,
-        initialOption: current,
+        responseDeadline: responses.deadlineFor(schedule),
+        initialOption: responses.myStatus,
       ),
     );
     if (picked == null || !context.mounted) return;
@@ -240,10 +245,7 @@ class _ResponseBar extends ConsumerWidget {
       scheduleResponseSubmitProvider(id)
           .select((s) => s.status == ScheduleResponseSubmitStatus.submitting),
     );
-    final blockedReason = responses?.blockedReasonFor(
-      schedule,
-      now: DateTime.now(),
-    );
+    final blockedReason = responses?.blockedReasonFor(schedule);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -260,12 +262,7 @@ class _ResponseBar extends ConsumerWidget {
             label: responses?.respondButtonLabel ?? '참석할게요',
             onPressed: responses == null || blockedReason != null || submitting
                 ? null
-                : () => _openSheet(
-                    context,
-                    ref,
-                    deadline: responses.deadlineFor(schedule),
-                    current: responses.myStatus,
-                  ),
+                : () => _openSheet(context, ref, responses: responses),
           ),
         ],
       ),
