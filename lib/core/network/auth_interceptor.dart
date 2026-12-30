@@ -8,9 +8,11 @@ import '../storage/token_storage.dart';
 /// `Options(extra: noAuthExtra)` 로 보내면 토큰을 붙이지 않고, 401 이어도 재발급하지 않습니다.
 const noAuthExtra = {AuthInterceptor.requiresAuthKey: false};
 
-/// 요청에 액세스 토큰을 붙이고, 401 이면 재발급해 다시 보냅니다. (API 공통 사항 "인증", 7-3)
+/// 요청에 액세스 토큰을 붙이고, 에러코드 40101 이면 재발급해 다시 보냅니다. (통신규약 2장, 7-3)
 ///
-/// 403 은 서버가 접근 자체를 거부한 것이라 재발급하지 않고 그대로 전달합니다.
+/// 에러코드 40172(리프레시 토큰 무효)는 토큰을 지우고 [onSessionExpired] 를 호출합니다.
+/// 403 은 권한 없음이라 재발급하지 않고 그대로 전달합니다.
+/// 서버가 아직 숫자 에러코드를 보내지 않는 경우(code == null)는 HTTP 401 로 재발급합니다.
 ///
 /// [QueuedInterceptor] 라서 여러 요청이 동시에 401 이어도 하나씩 처리합니다.
 /// 먼저 처리한 요청이 재발급하면, 뒤의 요청은 바뀐 토큰으로 다시 보내기만 합니다.
@@ -62,7 +64,6 @@ class AuthInterceptor extends QueuedInterceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
-    // 백엔드 에러코드(40101·40172)가 구현되면 HTTP 상태코드 대신 코드로 분기합니다.
     switch (err.response?.statusCode) {
       case 401:
         if (!_requiresAuth(options)) {
@@ -74,6 +75,26 @@ class AuthInterceptor extends QueuedInterceptor {
     }
     // 어떤 예외가 나도 handler 를 부릅니다. 부르지 않으면 뒤의 요청까지 모두 멈춥니다.
     try {
+      final code = _errorCode(err);
+      if (code == 40172) {
+        // 리프레시 토큰이 무효 — 토큰을 지우고 로그인 화면으로 이동합니다.
+        final tokens = await _tokenStorage.read();
+        if (tokens != null) {
+          var sameSession = true;
+          try {
+            sameSession = await _tokenStorage.clearIfUnchanged(
+              refreshToken: tokens.refreshToken,
+            );
+          } finally {
+            if (sameSession) _onSessionExpired();
+          }
+        }
+        return handler.next(err);
+      }
+      // 40101 이 아닌 다른 401 코드는 재발급하지 않고 그대로 전달합니다.
+      // code 가 null 이면 서버가 아직 숫자 코드를 보내지 않는 경우로, 기존대로 재발급합니다.
+      if (code != null && code != 40101) return handler.next(err);
+
       final tokens = await _tokenStorage.read();
       if (tokens == null) return handler.next(err);
 
@@ -100,7 +121,7 @@ class AuthInterceptor extends QueuedInterceptor {
 
   /// 7-3 으로 새 토큰을 받아 저장합니다. 실패하면 null 입니다.
   ///
-  /// 리프레시 토큰이 만료되거나 이미 쓰였으면(401) 토큰을 지우고 다시 로그인하게 합니다.
+  /// 40172(리프레시 토큰 만료·이미 사용됨)이면 토큰을 지우고 다시 로그인하게 합니다.
   /// 재발급하는 사이 로그아웃하거나 다른 계정으로 로그인했으면 결과를 저장하거나 지우지 않습니다.
   Future<Jwt?> _refresh(Jwt previous) async {
     try {
@@ -158,4 +179,14 @@ class AuthInterceptor extends QueuedInterceptor {
       options.headers['Authorization'] = _bearer(accessToken);
 
   String _bearer(String accessToken) => 'Bearer $accessToken';
+
+  /// 응답 본문 `error.code` 를 꺼냅니다. 없거나 형식이 다르면 null 입니다.
+  int? _errorCode(DioException err) {
+    final data = err.response?.data;
+    if (data is! Map) return null;
+    final error = data['error'];
+    if (error is! Map) return null;
+    final code = error['code'];
+    return code is int ? code : null;
+  }
 }
