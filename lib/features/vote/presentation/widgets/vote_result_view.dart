@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moamoa/core/theme/moa_theme.dart';
+import 'package:moamoa/core/utils/moa_dialogs.dart';
 import 'package:moamoa/core/widgets/moa_app_bar.dart';
 
 import '../../domain/entities/vote.dart';
@@ -9,24 +10,33 @@ import '../vote_display.dart';
 import 'vote_candidate_table.dart';
 import 'vote_confirm_sheet.dart';
 import 'vote_primary_button.dart';
+import 'vote_secondary_button.dart';
 
-/// 일정 투표 결과 화면입니다. 후보 시간마다 가능 인원을 표로 보여주고, 관리자는 응답 현황을 보고 일정을 확정합니다.
-/// (Figma "[P0] 일정 투표" 관리자 44:16095, 구성원 533:1120, 확정 시트 44:16198)
+/// 일정 투표 화면입니다. 후보 시간마다 가능 인원을 표로 보여주고, 투표 중이면 내 가능 시간을 골라 저장합니다.
+/// 관리자는 응답 현황을 보고 일정을 확정합니다.
+/// (Figma "[P0] 일정 투표" 관리자 44:16095, 구성원 533:1120, 가능한 시간 없음 팝업 533:1223, 확정 시트 44:16198)
 ///
-/// - 표: 열은 후보 날짜, 줄은 후보 시각입니다. 서버에 저장된 내 선택은 테두리로 표시합니다.
+/// - 표: 열은 후보 날짜, 줄은 후보 시각입니다. 내 선택은 테두리로 표시합니다.
+/// - 내 가능 시간(관리자·구성원 모두): 투표 중이고 마감 전이면 칸을 눌러 여러 개 고르고 "내 시간 저장" 으로 [onSave] 를 부릅니다.
+///   하나도 고르지 않고 저장하면 "가능한 시간이 없다고 보낼까요?" 를 묻고, 보내기를 누르면 빈 목록으로 부릅니다.
+///   마감·확정·취소된 투표는 칸이 눌리지 않고 서버에 저장된 내 선택만 보여줍니다.
 /// - 응답 현황: 관리자는 응답·미응답 수와 미응답 구성원 이름을, 구성원은 응답 인원만 봅니다.
 /// - 확정(관리자): "일정 확정하기" → 확정 시트에서 후보를 고르면 [onConfirm] 으로 그 후보 시간을 알립니다.
 ///
-/// 불러온 투표([vote])와 확정 중인지([confirming])를 받아 그리기만 합니다.
-/// 투표 조회·확정 요청·화면 닫기는 이 화면을 쓰는 쪽이 맡습니다. 확정 중에는 화면을 닫거나 다시 확정할 수 없습니다.
-class VoteResultView extends StatelessWidget {
+/// 불러온 투표([vote])와 저장·확정 중인지([saving]·[confirming])를 받아 그립니다.
+/// 어떤 칸을 골랐는지는 이 화면 안에서만 쓰는 값이라 화면 State 가 들고 있습니다.
+/// 투표 조회·저장·확정 요청·화면 닫기는 이 화면을 쓰는 쪽이 맡습니다.
+/// 저장·확정 중에는 칸을 바꾸거나 다시 저장·확정할 수 없고, 확정 중에는 화면도 닫을 수 없습니다.
+class VoteResultView extends StatefulWidget {
   const VoteResultView({
     super.key,
     required this.vote,
     required this.isAdmin,
     required this.responses,
+    required this.saving,
     required this.confirming,
     required this.onRetryResponses,
+    required this.onSave,
     required this.onConfirm,
   });
 
@@ -36,22 +46,80 @@ class VoteResultView extends StatelessWidget {
   /// 응답 현황 조회(5-4) 결과. 관리자만 조회할 수 있어 구성원 화면에서는 null 입니다.
   /// 투표 조회(5-2)와 따로 실패할 수 있어서, 실패해도 표와 응답 수는 그대로 보여줍니다.
   final AsyncValue<VoteResponses>? responses;
+
+  /// 내 가능 시간을 저장하는 중
+  final bool saving;
   final bool confirming;
 
   /// 응답 현황 조회가 실패했을 때 "다시 시도"를 누르면 부릅니다.
   final VoidCallback onRetryResponses;
 
+  /// 고른 후보 시간을 후보 순서대로 넘깁니다. 가능한 시간이 없다고 보내면 빈 목록입니다.
+  final ValueChanged<List<DateTime>> onSave;
+
   /// 확정 시트에서 고른 후보 시간을 넘깁니다. 시트를 그냥 닫으면 부르지 않습니다.
   final ValueChanged<DateTime> onConfirm;
+
+  @override
+  State<VoteResultView> createState() => _VoteResultViewState();
+}
+
+class _VoteResultViewState extends State<VoteResultView> {
+  /// 내가 고른 후보 시간입니다. 아직 칸을 누르지 않았으면 null 이고, 이때는 서버에 저장된 내 선택을 보여줍니다.
+  Set<DateTime>? _picked;
+
+  Vote get _vote => widget.vote;
+
+  /// 표에 테두리로 보여주고 저장할 내 선택입니다. 고를 수 없는 투표는 서버에 저장된 내 선택만 보여줍니다.
+  Set<DateTime> get _selected =>
+      _vote.votingOpen ? (_picked ?? _vote.mineTimes) : _vote.mineTimes;
+
+  /// 저장·확정 중이면 칸을 바꿀 수 없습니다. 바꾸면 보내는 선택과 화면 선택이 달라집니다.
+  bool get _busy => widget.saving || widget.confirming;
+
+  /// 칸을 눌렀을 때 할 일입니다. 고를 수 없으면 null 이라 칸이 눌리지 않습니다.
+  ValueChanged<DateTime>? get _onToggle =>
+      _vote.votingOpen && !_busy ? _toggle : null;
+
+  /// 다른 투표를 받으면 이전 투표에서 고른 칸을 버립니다. 남기면 새 투표에 이전 선택을 저장합니다.
+  @override
+  void didUpdateWidget(VoteResultView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.vote.scheduleId != widget.vote.scheduleId) _picked = null;
+  }
+
+  /// 고른 칸이면 빼고, 아니면 더합니다.
+  void _toggle(DateTime meetingTime) {
+    final next = {..._selected};
+    if (!next.remove(meetingTime)) next.add(meetingTime);
+    setState(() => _picked = next);
+  }
+
+  /// 고른 칸을 저장합니다. 하나도 고르지 않았으면 먼저 가능한 시간이 없다고 보낼지 묻습니다.
+  Future<void> _save() async {
+    // 팝업을 기다리는 사이 다른 투표를 받을 수 있어, 보낼 투표와 선택을 지금 정해 둡니다.
+    final vote = _vote;
+    final times = vote.timesInOrder(_selected);
+    if (times.isEmpty) {
+      final confirmed = await showMoaConfirmDialog(
+        context,
+        title: '가능한 시간이 없다고 보낼까요?',
+        confirmLabel: '보내기',
+      );
+      if (confirmed != true || !mounted) return;
+      if (widget.vote.scheduleId != vote.scheduleId) return;
+    }
+    widget.onSave(times);
+  }
 
   @override
   Widget build(BuildContext context) {
     // 시스템 뒤로가기·스와이프는 PopScope 가, 상단 바 버튼(context.pop 이라 PopScope 를 거치지 않음)은 backEnabled 가 막습니다.
     return PopScope(
-      canPop: !confirming,
+      canPop: !widget.confirming,
       child: Scaffold(
         backgroundColor: MoaColors.page,
-        appBar: MoaAppBar(backEnabled: !confirming),
+        appBar: MoaAppBar(backEnabled: !widget.confirming),
         body: SafeArea(
           child: Column(
             children: [
@@ -61,27 +129,29 @@ class VoteResultView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Heading(vote: vote, isAdmin: isAdmin),
+                      _Heading(vote: _vote, isAdmin: widget.isAdmin),
                       VoteCandidateTable(
-                        vote: vote,
-                        isAdmin: isAdmin,
-                        selected: vote.mineTimes,
+                        vote: _vote,
+                        isAdmin: widget.isAdmin,
+                        selected: _selected,
+                        onToggle: _onToggle,
                       ),
                       _ResponsesCard(
-                        vote: vote,
-                        isAdmin: isAdmin,
-                        responses: responses,
-                        onRetry: onRetryResponses,
+                        vote: _vote,
+                        isAdmin: widget.isAdmin,
+                        responses: widget.responses,
+                        onRetry: widget.onRetryResponses,
                       ),
                     ],
                   ),
                 ),
               ),
               _ActionBar(
-                vote: vote,
-                isAdmin: isAdmin,
-                confirming: confirming,
-                onConfirm: onConfirm,
+                vote: _vote,
+                isAdmin: widget.isAdmin,
+                busy: _busy,
+                onSave: _save,
+                onConfirm: widget.onConfirm,
               ),
             ],
           ),
@@ -250,19 +320,24 @@ class _ResponsesCard extends StatelessWidget {
 }
 
 /// 화면 아래 버튼 줄입니다.
-/// - "일정 확정하기": 관리자에게만, 확정할 수 있는 투표에서 보입니다. 확정 중에는 눌리지 않습니다.
+/// - "내 시간 저장": 투표 중이고 마감 전이면 관리자·구성원 모두에게 보입니다.
+///   구성원은 이 버튼 하나만, 관리자는 왼쪽에 "내 시간 저장", 오른쪽에 "일정 확정하기" 를 둡니다. (Figma 구성원 533:1120, 관리자 44:16095)
+/// - "일정 확정하기": 관리자에게만, 확정할 수 있는 투표에서 보입니다.
 /// - 마감된 투표를 보는 구성원에게는 확정을 기다린다는 안내를 보여줍니다. (Figma 마감됨 구성원)
+/// 저장·확정 중([busy])에는 버튼이 눌리지 않습니다.
 class _ActionBar extends StatelessWidget {
   const _ActionBar({
     required this.vote,
     required this.isAdmin,
-    required this.confirming,
+    required this.busy,
+    required this.onSave,
     required this.onConfirm,
   });
 
   final Vote vote;
   final bool isAdmin;
-  final bool confirming;
+  final bool busy;
+  final VoidCallback onSave;
   final ValueChanged<DateTime> onConfirm;
 
   /// 확정 시트에서 후보를 고르면 [onConfirm] 을 부릅니다. 그냥 닫거나 그새 화면이 사라졌으면 그대로 둡니다.
@@ -293,14 +368,37 @@ class _ActionBar extends StatelessWidget {
         ),
       );
     }
-    if (!(isAdmin && vote.canConfirm)) return const SizedBox.shrink();
+    final canConfirm = isAdmin && vote.canConfirm;
+    if (!vote.votingOpen && !canConfirm) return const SizedBox.shrink();
 
+    final onSavePressed = busy ? null : onSave;
+    final onConfirmPressed = busy ? null : () => _openConfirmSheet(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-      child: VotePrimaryButton(
-        label: '일정 확정하기',
-        onPressed: confirming ? null : () => _openConfirmSheet(context),
-      ),
+      child: switch ((vote.votingOpen, canConfirm)) {
+        (true, true) => Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: VoteSecondaryButton(
+                label: '내 시간 저장',
+                onPressed: onSavePressed,
+              ),
+            ),
+            Expanded(
+              child: VotePrimaryButton(
+                label: '일정 확정하기',
+                onPressed: onConfirmPressed,
+              ),
+            ),
+          ],
+        ),
+        (true, false) => VotePrimaryButton(
+          label: '내 시간 저장',
+          onPressed: onSavePressed,
+        ),
+        _ => VotePrimaryButton(label: '일정 확정하기', onPressed: onConfirmPressed),
+      },
     );
   }
 }
