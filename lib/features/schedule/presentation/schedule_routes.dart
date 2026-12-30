@@ -30,7 +30,8 @@ List<GoRoute> scheduleShellRoutes({
       GoRoute(
         path: 'votes/new',
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (_, state) => MaterialPage<void>(
+        // 투표를 만들면 만든 일정 id 를 돌려줍니다.
+        pageBuilder: (_, state) => MaterialPage<int>(
           key: state.pageKey,
           child: VoteCreatePage(meetingId: _id(state, 'meetingId')),
         ),
