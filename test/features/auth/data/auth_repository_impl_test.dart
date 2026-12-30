@@ -53,7 +53,10 @@ void main() {
           data: {
             'success': false,
             'data': null,
-            'error': {'code': 'UNAUTHORIZED', 'message': '이메일 또는 비밀번호가 올바르지 않습니다.'},
+            'error': {
+              'code': 'UNAUTHORIZED',
+              'message': '이메일 또는 비밀번호가 올바르지 않습니다.',
+            },
           },
         ),
         type: DioExceptionType.badResponse,

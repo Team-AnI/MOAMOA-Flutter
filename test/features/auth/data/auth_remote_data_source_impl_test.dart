@@ -61,7 +61,10 @@ void main() {
 
       expect(adapter.request!.method, 'POST');
       expect(adapter.request!.path, '/v1/auth/login');
-      expect(adapter.request!.data, {'email': 'moa@example.com', 'password': 'pass1234'});
+      expect(adapter.request!.data, {
+        'email': 'moa@example.com',
+        'password': 'pass1234',
+      });
       expect(result, const JwtModel(accessToken: 'acc', refreshToken: 'ref'));
     });
 
