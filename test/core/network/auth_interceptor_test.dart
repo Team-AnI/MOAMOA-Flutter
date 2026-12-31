@@ -57,7 +57,9 @@ class _FakeServer implements HttpClientAdapter {
       refreshCount++;
       await refreshGate?.future;
       if (refreshStatus != 200) {
-        return _json(refreshStatus, _errorBody(refreshErrorCode));
+        // 에러코드는 401 응답에만 담습니다. 500 등 다른 오류에는 code 없이 보냅니다.
+        final code = refreshStatus == 401 ? refreshErrorCode : null;
+        return _json(refreshStatus, _errorBody(code));
       }
       if (refreshReturnsHtml) {
         return ResponseBody.fromString(
