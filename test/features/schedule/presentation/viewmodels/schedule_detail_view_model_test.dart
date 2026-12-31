@@ -58,9 +58,11 @@ void main() {
       final loading = container.read(provider.future);
       opened.close(); // 화면을 닫음
       await container.pump();
+      // 정리된 뒤 이 future 가 값으로 끝날지 오류로 끝날지는 Riverpod 이 정하는 부분이라 결과는 보지 않습니다.
+      // 오류로 끝나도 테스트가 처리되지 않은 오류로 실패하지 않게 무시합니다.
+      loading.ignore();
       repository.detailCompleter!.complete();
-      // Riverpod 3 은 기다리던 future 를 오류 없이 끝내 줍니다. 상태는 이미 버려졌습니다.
-      expect(await loading, run);
+      await container.pump();
       expect(repository.detailCallCount, 1);
 
       repository.detailCompleter = null;
