@@ -59,6 +59,8 @@ void main() {
     });
 
     test('refresh 를 연속으로 호출해도 한 번만 조회한다', () async {
+      final opened = container.listen(scheduleListProvider(args), (_, _) {});
+      addTearDown(opened.close);
       await container.read(scheduleListProvider(args).future);
       final notifier = container.read(scheduleListProvider(args).notifier);
       final before = repository.listCallCount;
