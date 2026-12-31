@@ -80,7 +80,8 @@ extension VoteDisplayX on Vote {
   bool waitingConfirmFor({required bool isAdmin}) =>
       status == VoteStatus.voting && !votingOpen && !isAdmin;
 
-  /// [picked] 에 든 후보 시간을 후보 순서(오름차순)로 돌려줍니다. 내 응답으로 보낼 때 씁니다.
+  /// [picked] 에 든 후보 시간을 [candidates] 순서대로 돌려줍니다. 내 응답으로 보낼 때 씁니다.
+  /// [candidates] 는 서버 응답을 그대로 두며, 5-2 명세상 후보 시간 오름차순입니다([Vote] 문서 참고).
   List<DateTime> timesInOrder(Set<DateTime> picked) => [
     for (final candidate in candidates)
       if (picked.contains(candidate.meetingTime)) candidate.meetingTime,
