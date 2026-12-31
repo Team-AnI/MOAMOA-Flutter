@@ -75,15 +75,15 @@ void main() {
     });
   });
 
-  group('ScheduleResponseAvailabilityX', () {
-    test('투표 중인 일정만 참석 응답을 받지 않는다', () {
-      expect(schedule.takesResponses, isTrue);
+  group('ScheduleResponseVisibilityX', () {
+    test('투표 중인 일정만 참석 응답 영역을 보여주지 않고 취소된 일정은 보여준다', () {
+      expect(schedule.showsResponses, isTrue);
       expect(
-        schedule.copyWith(status: ScheduleStatus.voting).takesResponses,
+        schedule.copyWith(status: ScheduleStatus.voting).showsResponses,
         isFalse,
       );
       expect(
-        schedule.copyWith(status: ScheduleStatus.canceled).takesResponses,
+        schedule.copyWith(status: ScheduleStatus.canceled).showsResponses,
         isTrue,
       );
     });

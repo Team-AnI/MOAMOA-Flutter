@@ -39,7 +39,9 @@ extension ScheduleResponsesDisplayX on ScheduleResponses {
   }
 }
 
-/// 참석 응답을 받는 일정인지. 투표 중인 일정은 시간이 정해지지 않아 응답할 수 없습니다.
-extension ScheduleResponseAvailabilityX on Schedule {
-  bool get takesResponses => status != ScheduleStatus.voting;
+/// 참석 응답 영역(참석 현황·응답 버튼)을 보여줄 일정인지.
+/// 투표 중인 일정만 시간이 정해지지 않아 빼고, 취소된 일정은 현황을 보여줍니다.
+/// 응답할 수 있는지는 따로 [ScheduleResponsesDisplayX.blockedReasonFor] 로 봅니다. (취소·마감이면 버튼을 막음)
+extension ScheduleResponseVisibilityX on Schedule {
+  bool get showsResponses => status != ScheduleStatus.voting;
 }

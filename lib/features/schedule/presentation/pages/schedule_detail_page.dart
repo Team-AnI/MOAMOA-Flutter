@@ -138,7 +138,7 @@ class _Body extends StatelessWidget {
               ],
             ),
           ),
-          if (schedule.takesResponses) _ResponseArea(id: id),
+          if (schedule.showsResponses) _ResponseArea(id: id),
           const SizedBox(height: 18),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -241,7 +241,7 @@ class _ResponseBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final schedule = ref.watch(scheduleDetailProvider(id)).value;
-    if (schedule == null || !schedule.takesResponses) {
+    if (schedule == null || !schedule.showsResponses) {
       return const SizedBox.shrink();
     }
     final responses = ref.watch(scheduleResponsesProvider(id)).value;
