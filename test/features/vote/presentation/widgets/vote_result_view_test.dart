@@ -95,7 +95,12 @@ void main() {
       await pumpView(tester);
 
       final selected = tester
-          .widgetList<Semantics>(find.byType(Semantics))
+          .widgetList<Semantics>(
+            find.descendant(
+              of: find.byType(VoteCandidateTable),
+              matching: find.byType(Semantics),
+            ),
+          )
           .where((s) => s.properties.selected == true);
       expect(selected, hasLength(1));
     });
@@ -380,8 +385,14 @@ void main() {
     );
 
     /// 테두리로 표시된(선택된) 칸 수
+    /// 표 안의 칸만 셉니다. 표 밖 Semantics 가 선택 상태를 가져도 섞이지 않습니다.
     int selectedCount(WidgetTester tester) => tester
-        .widgetList<Semantics>(find.byType(Semantics))
+        .widgetList<Semantics>(
+          find.descendant(
+            of: find.byType(VoteCandidateTable),
+            matching: find.byType(Semantics),
+          ),
+        )
         .where((s) => s.properties.selected == true)
         .length;
 
