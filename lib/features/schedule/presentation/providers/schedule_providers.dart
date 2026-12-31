@@ -64,6 +64,8 @@ final deleteScheduleProvider = Provider<DeleteSchedule>(
 );
 
 /// autoDispose: 목록 화면(그 달)을 떠나면 결과를 버려, 조회가 한 번 실패해도 다시 열면 새로 요청합니다.
+/// 성공한 결과도 함께 버려서, 캘린더에서 다른 달로 갔다가 돌아오면 그 달을 다시 요청합니다.
+/// (그 사이 바뀐 일정을 보여주는 쪽을 택했습니다)
 final scheduleListProvider = AsyncNotifierProvider.autoDispose
     .family<ScheduleListViewModel, List<Schedule>, ScheduleListRequest>(
       (request) => ScheduleListViewModel(request: request),
