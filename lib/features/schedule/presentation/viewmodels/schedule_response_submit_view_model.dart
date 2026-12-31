@@ -50,8 +50,9 @@ class ScheduleResponseSubmitViewModel
     }
 
     if (!ref.mounted) return; // 보내는 중에 container 가 정리된 경우
-    ref.invalidate(scheduleResponsesProvider(id));
+    // 보낸 결과를 먼저 알리고, 참석 현황을 다시 불러온 뒤, 붙잡아 둔 상태를 놓습니다.
     state = result;
+    ref.invalidate(scheduleResponsesProvider(id));
     keepAliveLink.close();
   }
 }
