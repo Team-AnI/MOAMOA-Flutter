@@ -89,6 +89,23 @@ void main() {
       expect(find.text('투표로 정하기'), findsOneWidget);
     });
 
+    testWidgets('일정 추가를 빠르게 두 번 눌러도 방식 시트는 하나만 연다', (tester) async {
+      await pumpList(tester);
+
+      await tester.tap(find.byKey(const Key('schedule-add-button')));
+      // 첫 탭에서 시트가 바로 열려, 두 번째 탭은 버튼이 아니라 시트 뒤 barrier 에 닿습니다.
+      await tester.tap(
+        find.byKey(const Key('schedule-add-button')),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byType(ScheduleCreateModeSheet, skipOffstage: false),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('바로 정하기를 고르면 일정 만들기 화면으로 간다', (tester) async {
       await pumpList(tester);
       await openModeSheet(tester);
