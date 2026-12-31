@@ -340,6 +340,12 @@ class _ActionBar extends StatelessWidget {
   final VoidCallback onSave;
   final ValueChanged<DateTime> onConfirm;
 
+  /// 저장·확정 중이면 null 이라 버튼이 눌리지 않습니다.
+  VoidCallback? get _onSave => busy ? null : onSave;
+
+  VoidCallback? _onConfirmOf(BuildContext context) =>
+      busy ? null : () => _openConfirmSheet(context);
+
   /// 확정 시트에서 후보를 고르면 [onConfirm] 을 부릅니다. 그냥 닫거나 그새 화면이 사라졌으면 그대로 둡니다.
   Future<void> _openConfirmSheet(BuildContext context) async {
     final meetingTime = await showModalBottomSheet<DateTime>(
@@ -368,36 +374,35 @@ class _ActionBar extends StatelessWidget {
         ),
       );
     }
-    final canConfirm = isAdmin && vote.canConfirm;
-    if (!vote.votingOpen && !canConfirm) return const SizedBox.shrink();
+    if (!vote.votingOpen && !vote.canConfirmFor(isAdmin: isAdmin)) {
+      return const SizedBox.shrink();
+    }
 
-    final onSavePressed = busy ? null : onSave;
-    final onConfirmPressed = busy ? null : () => _openConfirmSheet(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-      child: switch ((vote.votingOpen, canConfirm)) {
+      child: switch ((vote.votingOpen, vote.canConfirmFor(isAdmin: isAdmin))) {
         (true, true) => Row(
           spacing: 8,
           children: [
             Expanded(
-              child: VoteSecondaryButton(
-                label: '내 시간 저장',
-                onPressed: onSavePressed,
-              ),
+              child: VoteSecondaryButton(label: '내 시간 저장', onPressed: _onSave),
             ),
             Expanded(
               child: VotePrimaryButton(
                 label: '일정 확정하기',
-                onPressed: onConfirmPressed,
+                onPressed: _onConfirmOf(context),
               ),
             ),
           ],
         ),
         (true, false) => VotePrimaryButton(
           label: '내 시간 저장',
-          onPressed: onSavePressed,
+          onPressed: _onSave,
         ),
-        _ => VotePrimaryButton(label: '일정 확정하기', onPressed: onConfirmPressed),
+        _ => VotePrimaryButton(
+          label: '일정 확정하기',
+          onPressed: _onConfirmOf(context),
+        ),
       },
     );
   }

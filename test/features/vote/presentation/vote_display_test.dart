@@ -81,6 +81,15 @@ void main() {
       expect(sampleVote(status: VoteStatus.confirmed).canConfirm, isFalse);
       expect(sampleVote(status: VoteStatus.canceled).canConfirm, isFalse);
     });
+
+    test('확정할 수 있는 투표라도 일정 확정하기는 관리자만 볼 수 있다', () {
+      expect(sampleVote().canConfirmFor(isAdmin: true), isTrue);
+      expect(sampleVote().canConfirmFor(isAdmin: false), isFalse);
+      expect(
+        sampleVote(status: VoteStatus.confirmed).canConfirmFor(isAdmin: true),
+        isFalse,
+      );
+    });
   });
 
   group('VoteDisplayX 상태별 표시', () {

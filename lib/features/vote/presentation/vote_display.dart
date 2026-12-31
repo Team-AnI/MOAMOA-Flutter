@@ -73,6 +73,9 @@ extension VoteDisplayX on Vote {
   /// 관리자가 확정할 수 있는지. 마감 전에도 확정할 수 있고, 확정·취소된 뒤에는 바꿀 수 없습니다. (API 5-5)
   bool get canConfirm => status == VoteStatus.voting && candidates.isNotEmpty;
 
+  /// 이 사용자가 일정 확정하기 버튼을 볼 수 있는지. 관리자만, 확정할 수 있는 투표에서 봅니다.
+  bool canConfirmFor({required bool isAdmin}) => isAdmin && canConfirm;
+
   /// 마감된 투표를 구성원이 보고 있어 확정을 기다린다는 안내를 보여줄지. (Figma 마감됨 구성원)
   bool waitingConfirmFor({required bool isAdmin}) =>
       status == VoteStatus.voting && !votingOpen && !isAdmin;
