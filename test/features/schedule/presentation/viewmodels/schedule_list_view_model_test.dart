@@ -41,6 +41,9 @@ void main() {
     });
 
     test('refresh 하면 최신 목록으로 갱신된다', () async {
+      // autoDispose 라 화면처럼 구독해 두어야 읽기 사이에 정리되지 않고 refresh 경로를 탑니다.
+      final opened = container.listen(scheduleListProvider(args), (_, _) {});
+      addTearDown(opened.close);
       await container.read(scheduleListProvider(args).future);
       final added = Schedule(
         id: 21,
@@ -52,6 +55,7 @@ void main() {
       await container.read(scheduleListProvider(args).notifier).refresh();
 
       expect(container.read(scheduleListProvider(args)).value, [run, added]);
+      expect(repository.listCallCount, 2); // 처음 1번 + refresh 1번
     });
 
     test('refresh 를 연속으로 호출해도 한 번만 조회한다', () async {
