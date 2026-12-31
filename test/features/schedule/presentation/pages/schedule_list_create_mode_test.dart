@@ -148,7 +148,9 @@ void main() {
       await pumpList(tester);
       await openModeSheet(tester);
 
-      await tester.tapAt(const Offset(200, 40));
+      // 시트 바로 위(barrier)를 눌러 닫습니다. 시트 크기가 바뀌어도 시트 밖을 누르도록 시트 위치에서 계산합니다.
+      final sheetTop = tester.getTopLeft(find.byType(ScheduleCreateModeSheet));
+      await tester.tapAt(Offset(sheetTop.dx + 20, sheetTop.dy - 20));
       await tester.pumpAndSettle();
 
       expect(find.byType(ScheduleCreateModeSheet), findsNothing);
