@@ -80,7 +80,7 @@ void main() {
   tearDown(() => dio.close(force: true));
 
   group('4-1 정산 생성', () {
-    test('모임 경로에 필수 본문을 POST하고 공통 응답의 생성 결과를 반환한다', () async {
+    test('모임 경로에 필수 본문을 POST하고 공통 응답의 정산 ID를 반환한다', () async {
       respond(statusCode: 201, data: responseData);
 
       final result = await dataSource.createSettlement(request);
@@ -98,15 +98,10 @@ void main() {
         'dueAt': '2026-12-31T14:59:00.000Z',
         'postNotice': false,
       });
-      expect(result.settlementId, 40);
-      expect(result.title, 'QA 정산');
-      expect(result.totalAmount, 45000);
-      expect(result.memberCount, 3);
-      expect(result.status, 'IN_PROGRESS');
-      expect(result.noticeId, isNull);
+      expect(result, 40);
     });
 
-    test('연결 일정·대체 정산·공지 등록 값을 보내고 생성된 공지 ID를 보존한다', () async {
+    test('연결 일정·대체 정산·공지 등록 옵션을 요청에 포함한다', () async {
       respond(statusCode: 201, data: {...responseData, 'noticeId': 12});
 
       final result = await dataSource.createSettlement(
@@ -122,7 +117,7 @@ void main() {
       expect(body['replacesSettlementId'], 18);
       expect(body['postNotice'], isTrue);
       expect(body.containsKey('meetingId'), isFalse);
-      expect(result.noticeId, 12);
+      expect(result, 40);
     });
 
     test('선택한 모임 ID만 요청 경로에 사용하고 본문에서는 제외한다', () async {
@@ -134,12 +129,25 @@ void main() {
       expect((adapter.request!.data as Map).containsKey('meetingId'), isFalse);
     });
 
-    test('알 수 없는 상태 문자열도 업무 판단 없이 그대로 전달한다', () async {
-      respond(statusCode: 201, data: {...responseData, 'status': 'FUTURE'});
+    test('제목·상태가 빠지고 정산 ID만 있어도 생성 성공으로 처리한다', () async {
+      respond(statusCode: 201, data: {'settlementId': 40});
 
-      final result = await dataSource.createSettlement(request);
+      final settlementId = await dataSource.createSettlement(request);
 
-      expect(result.status, 'FUTURE');
+      expect(settlementId, 40);
+      expect(adapter.calls, 1);
+    });
+
+    test('정산 ID 외의 필드 형식이 달라도 생성된 정산 ID를 반환한다', () async {
+      respond(
+        statusCode: 201,
+        data: {...responseData, 'title': 123, 'status': null, 'noticeId': '12'},
+      );
+
+      final settlementId = await dataSource.createSettlement(request);
+
+      expect(settlementId, 40);
+      expect(adapter.calls, 1);
     });
 
     for (final status in [400, 401, 403, 404, 422]) {
@@ -171,11 +179,6 @@ void main() {
       '식별자 누락': {...responseData}..remove('settlementId'),
       '문자열 식별자': {...responseData, 'settlementId': '40'},
       '소수 식별자': {...responseData, 'settlementId': 40.5},
-      '제목 타입 오류': {...responseData, 'title': 123},
-      '금액 타입 오류': {...responseData, 'totalAmount': 45000.5},
-      '구성원 수 타입 오류': {...responseData, 'memberCount': '3'},
-      '상태 누락': {...responseData}..remove('status'),
-      '공지 ID 타입 오류': {...responseData, 'noticeId': '12'},
     };
     for (final entry in brokenData.entries) {
       test('${entry.key} 응답은 성공 결과 대신 응답 해석 실패로 전달한다', () async {
