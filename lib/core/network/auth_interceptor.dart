@@ -87,6 +87,7 @@ class AuthInterceptor extends QueuedInterceptor {
               refreshToken: tokens.refreshToken,
             );
           } finally {
+            // 토큰을 지우지 못해도 다시 로그인해야 한다는 사실은 알립니다.
             if (sameSession) _onSessionExpired();
           }
         }
@@ -184,7 +185,9 @@ class AuthInterceptor extends QueuedInterceptor {
 
   String _bearer(String accessToken) => 'Bearer $accessToken';
 
-  /// 응답 본문 `error.code` 를 꺼냅니다. 없거나 형식이 다르면 null 입니다.
+  /// 응답 본문 `error.code` 를 꺼냅니다. 없거나 int 가 아니면 null 입니다.
+  ///
+  /// 서버가 코드를 문자열로 보내는 경우는 null 을 반환해 하위 호환 경로로 처리합니다.
   int? _errorCode(DioException err) {
     final data = err.response?.data;
     if (data is! Map) return null;

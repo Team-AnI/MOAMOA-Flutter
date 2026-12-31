@@ -215,7 +215,7 @@ void main() {
       expect(server.refreshCount, 0);
     });
 
-    test('401 이 아닌 오류(403·500)는 재발급하지 않는다', () async {
+    test('401 이 아닌 오류(500)는 재발급하지 않는다', () async {
       server.fixedStatus = 500;
 
       await expectLater(
