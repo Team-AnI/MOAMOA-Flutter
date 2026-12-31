@@ -54,8 +54,10 @@ class AttendanceUpdateViewModel extends Notifier<AttendanceUpdateState> {
     }
 
     if (!ref.mounted) return; // 저장 중에 container 가 정리된 경우
-    ref.invalidate(attendancesProvider(request));
+    // 저장 결과를 먼저 알리고, 출석 현황을 다시 불러온 뒤, 붙잡아 둔 상태를 놓습니다.
+    // 다시 불러오는 동안에도 현황 Provider 가 이전 목록을 들고 있어 화면은 목록을 그대로 보여줍니다.
     state = result;
+    ref.invalidate(attendancesProvider(request));
     keepAliveLink.close();
   }
 }

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/domain/app_failure.dart';
+import 'package:moamoa/features/attendance/domain/entities/attendance_list_request.dart';
 import 'package:moamoa/features/attendance/domain/entities/attendance_member.dart';
 import 'package:moamoa/features/attendance/domain/entities/attendance_status.dart';
 import 'package:moamoa/features/attendance/domain/entities/attendance_update_request.dart';
@@ -21,6 +24,30 @@ class _RejectingRepository extends FakeAttendanceRepository {
   @override
   Future<void> updateAttendances(AttendanceUpdateRequest request) async {
     throw const AppFailure.unprocessable(message: '취소된 일정입니다.');
+  }
+}
+
+/// 저장 뒤 다시 불러오기를 [refetchGate] 가 끝날 때까지 붙잡는 저장소입니다. [rejectUpdate] 면 저장을 거절합니다.
+class _SlowRefetchRepository extends FakeAttendanceRepository {
+  _SlowRefetchRepository({required this.rejectUpdate});
+
+  final bool rejectUpdate;
+  final refetchGate = Completer<void>();
+
+  @override
+  Future<List<AttendanceMember>> getAttendances(
+    AttendanceListRequest request,
+  ) async {
+    if (listCalls.isNotEmpty) await refetchGate.future;
+    return super.getAttendances(request);
+  }
+
+  @override
+  Future<void> updateAttendances(AttendanceUpdateRequest request) async {
+    if (rejectUpdate) {
+      throw const AppFailure.unprocessable(message: '취소된 일정입니다.');
+    }
+    return super.updateAttendances(request);
   }
 }
 
@@ -112,6 +139,26 @@ void main() {
 
       expect(find.text('취소된 일정입니다.'), findsOneWidget);
     });
+
+    for (final (label, reject) in [('저장되면', false), ('저장이 거절되면', true)]) {
+      testWidgets('칩을 눌러 $label 다시 불러오는 동안에도 로딩 화면 없이 구성원 목록을 그대로 보여준다', (
+        tester,
+      ) async {
+        final fake = _SlowRefetchRepository(rejectUpdate: reject);
+        await pumpPage(tester, fake);
+
+        await tester.tap(lastChip('지각'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(find.text('김모아'), findsOneWidget);
+        expect(find.text('취소된 일정입니다.'), reject ? findsOneWidget : findsNothing);
+
+        fake.refetchGate.complete();
+        await tester.pumpAndSettle();
+      });
+    }
 
     testWidgets('출석 현황을 불러오지 못하면 안내를 보여주고 다시 시도하면 구성원을 보여준다', (tester) async {
       final fake = FakeAttendanceRepository()..error = Exception('network');
