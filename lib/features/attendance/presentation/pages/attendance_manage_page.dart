@@ -31,14 +31,15 @@ class AttendanceManagePage extends ConsumerWidget {
   final int meetingId;
   final int scheduleId;
 
+  AttendanceListRequest get _request =>
+      AttendanceListRequest(meetingId: meetingId, scheduleId: scheduleId);
+
+  ScheduleId get _detailId =>
+      ScheduleId(meetingId: meetingId, scheduleId: scheduleId);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final request = AttendanceListRequest(
-      meetingId: meetingId,
-      scheduleId: scheduleId,
-    );
-    final detailId = ScheduleId(meetingId: meetingId, scheduleId: scheduleId);
-    ref.listen(attendanceUpdateProvider(request), (_, next) {
+    ref.listen(attendanceUpdateProvider(_request), (_, next) {
       if (next.status == AttendanceUpdateStatus.failure) {
         showMoaSnackBar(
           context,
@@ -47,8 +48,8 @@ class AttendanceManagePage extends ConsumerWidget {
         );
       }
     });
-    final schedule = ref.watch(scheduleDetailProvider(detailId));
-    final attendances = ref.watch(attendancesProvider(request));
+    final schedule = ref.watch(scheduleDetailProvider(_detailId));
+    final attendances = ref.watch(attendancesProvider(_request));
 
     return switch ((schedule, attendances)) {
       (AsyncValue(value: final loaded?), AsyncValue(value: final members?)) =>
@@ -57,14 +58,14 @@ class AttendanceManagePage extends ConsumerWidget {
           scheduleDateLabel: loaded.startAt.toLocal().attendanceDateLabel,
           members: [for (final member in members) member.item],
           onStatusPicked: (member, status) => ref
-              .read(attendanceUpdateProvider(request).notifier)
+              .read(attendanceUpdateProvider(_request).notifier)
               .pick(memberId: member.memberId, status: status),
         ),
       (AsyncValue(hasError: true), _) ||
       (_, AsyncValue(hasError: true)) => _Message(
         onRetry: () {
-          ref.invalidate(scheduleDetailProvider(detailId));
-          ref.invalidate(attendancesProvider(request));
+          ref.invalidate(scheduleDetailProvider(_detailId));
+          ref.invalidate(attendancesProvider(_request));
         },
       ),
       _ => Scaffold(
