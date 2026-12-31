@@ -65,15 +65,19 @@ class ScheduleDetailPage extends ConsumerWidget {
       scheduleDeleteProvider(id).select((state) => state.status),
       (_, next) => _onDeleteChanged(context, next),
     );
-    ref.listen(scheduleResponseSubmitProvider(id), (_, next) {
-      if (next.status == ScheduleResponseSubmitStatus.failure) {
+    // 삭제와 같이 상태가 바뀔 때만 보고, 실패하면 그때 문구를 읽어 안내합니다.
+    ref.listen(
+      scheduleResponseSubmitProvider(id).select((state) => state.status),
+      (_, next) {
+        if (next != ScheduleResponseSubmitStatus.failure) return;
         showMoaSnackBar(
           context,
           message:
-              next.errorMessage ?? const AppFailure.unexpected().userMessage,
+              ref.read(scheduleResponseSubmitProvider(id)).errorMessage ??
+              const AppFailure.unexpected().userMessage,
         );
-      }
-    });
+      },
+    );
 
     return Scaffold(
       backgroundColor: MoaColors.page,
