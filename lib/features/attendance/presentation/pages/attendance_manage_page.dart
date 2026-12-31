@@ -78,6 +78,7 @@ class AttendanceManagePage extends ConsumerWidget {
 }
 
 /// 일정이나 출석 현황을 불러오지 못했을 때의 안내와 다시 시도 버튼입니다.
+/// 둘 중 무엇이 실패해도 맞도록 "출석 정보" 로 안내하고, 다시 시도하면 둘 다 다시 불러옵니다.
 class _Message extends StatelessWidget {
   const _Message({required this.onRetry});
 
@@ -93,7 +94,7 @@ class _Message extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '출석 현황을 불러오지 못했어요',
+              '출석 정보를 불러오지 못했어요',
               style: MoaText.body.copyWith(color: MoaColors.textTertiary),
             ),
             TextButton(onPressed: onRetry, child: const Text('다시 시도')),

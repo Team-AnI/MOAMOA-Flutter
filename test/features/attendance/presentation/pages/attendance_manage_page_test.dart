@@ -160,10 +160,32 @@ void main() {
       });
     }
 
+    testWidgets('일정을 불러오지 못해도 출석 정보 안내를 보여준다', (tester) async {
+      final fake = FakeAttendanceRepository()..attendances = members;
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            scheduleRepositoryProvider.overrideWithValue(
+              FakeScheduleRepository(schedules: [schedule])
+                ..error = Exception('network'),
+            ),
+            attendanceRepositoryProvider.overrideWithValue(fake),
+          ],
+          child: const MaterialApp(
+            home: AttendanceManagePage(meetingId: 1, scheduleId: 20),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('출석 정보를 불러오지 못했어요'), findsOneWidget);
+    });
+
     testWidgets('출석 현황을 불러오지 못하면 안내를 보여주고 다시 시도하면 구성원을 보여준다', (tester) async {
       final fake = FakeAttendanceRepository()..error = Exception('network');
       await pumpPage(tester, fake);
-      expect(find.text('출석 현황을 불러오지 못했어요'), findsOneWidget);
+      expect(find.text('출석 정보를 불러오지 못했어요'), findsOneWidget);
 
       fake.error = null;
       await tester.tap(find.text('다시 시도'));
