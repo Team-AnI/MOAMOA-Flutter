@@ -139,7 +139,7 @@ class _Body extends StatelessWidget {
             ),
           ),
           if (schedule.showsResponses) _ResponseArea(id: id),
-          const SizedBox(height: 18),
+          // 취소 버튼 위 간격은 버튼이 스스로 둡니다. 관리자가 아니면 버튼과 간격이 함께 사라집니다.
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: _CancelButton(id: id),
@@ -568,7 +568,9 @@ class _CancelButton extends ConsumerWidget {
           .select((s) => s.status == ScheduleDeleteStatus.submitting),
     );
 
-    return Center(
+    return Container(
+      alignment: Alignment.center,
+      padding: const EdgeInsets.only(top: 18),
       child: TextButton(
         key: const Key('schedule-cancel-button'),
         style: TextButton.styleFrom(
