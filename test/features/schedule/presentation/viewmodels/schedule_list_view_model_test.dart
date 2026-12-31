@@ -85,6 +85,8 @@ void main() {
       repository.listCompleter!.complete();
 
       await expectLater(refreshing, completes);
+      // 처음 불러오기 1번 + 다시 불러오기 1번. 다시 불러오기는 요청까지 하고 결과만 버립니다.
+      expect(repository.listCallCount, 2);
     });
 
     test('조회가 실패한 뒤 목록 화면을 닫았다 다시 열면 새로 요청해 일정을 보여준다', () async {
