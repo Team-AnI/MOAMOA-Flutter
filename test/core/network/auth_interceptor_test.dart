@@ -56,8 +56,9 @@ class _FakeServer implements HttpClientAdapter {
     if (options.path == '/v1/auth/refresh') {
       refreshCount++;
       await refreshGate?.future;
-      if (refreshStatus != 200)
+      if (refreshStatus != 200) {
         return _json(refreshStatus, _errorBody(refreshErrorCode));
+      }
       if (refreshReturnsHtml) {
         return ResponseBody.fromString(
           '<html>점검 중</html>',
@@ -91,7 +92,7 @@ class _FakeServer implements HttpClientAdapter {
 
   Map<String, Object?> _errorBody(int? code) => {
     'success': false,
-    'error': {if (code != null) 'code': code, 'message': '인증이 필요합니다.'},
+    'error': {'code': ?code, 'message': '인증이 필요합니다.'},
   };
 
   ResponseBody _json(int status, Object body) => ResponseBody.fromString(
