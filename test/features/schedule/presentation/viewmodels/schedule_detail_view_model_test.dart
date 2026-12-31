@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
@@ -44,6 +46,28 @@ void main() {
         ),
         throwsStateError,
       );
+    });
+
+    test('불러오는 중에 화면을 닫아도 오류 없이 끝나고, 다시 열면 결과를 새로 요청한다', () async {
+      repository.detailCompleter = Completer<void>();
+      final provider = scheduleDetailProvider(
+        const ScheduleId(meetingId: 1, scheduleId: 20),
+      );
+
+      final opened = container.listen(provider, (_, _) {});
+      final loading = container.read(provider.future);
+      opened.close(); // 화면을 닫음
+      await container.pump();
+      repository.detailCompleter!.complete();
+      // Riverpod 3 은 기다리던 future 를 오류 없이 끝내 줍니다. 상태는 이미 버려졌습니다.
+      expect(await loading, run);
+      expect(repository.detailCallCount, 1);
+
+      repository.detailCompleter = null;
+      final reopened = container.listen(provider, (_, _) {});
+      addTearDown(reopened.close);
+      expect(await container.read(provider.future), run);
+      expect(repository.detailCallCount, 2);
     });
 
     test('조회가 실패한 뒤 화면을 닫았다 다시 열면 새로 요청해 일정을 보여준다', () async {
