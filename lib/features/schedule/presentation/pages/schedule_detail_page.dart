@@ -170,15 +170,10 @@ class _ResponseArea extends ConsumerWidget {
           .select((a) => a.role?.canManageSchedules ?? false),
     );
     final responses = ref.watch(scheduleResponsesProvider(id));
+    // 실패를 값보다 먼저 봅니다. 다시 불러오기가 실패하면 Provider 가 이전 값도 들고 있어서,
+    // 값을 먼저 보면 지난 인원만 남고 다시 시도할 방법이 없습니다. 다시 시도하는 동안은 이전 값을 보여줍니다.
     return switch (responses) {
-      AsyncValue(:final value?) => ScheduleResponseSection(
-        attendingCount: value.summary.attendingCount,
-        notAttendingCount: value.summary.notAttendingCount,
-        undecidedCount: value.summary.undecidedCount,
-        noResponseCount: value.summary.noResponseCount,
-        attendees: isAdmin ? value.attendees : null,
-      ),
-      AsyncValue(hasError: true) => Padding(
+      AsyncValue(hasError: true, isLoading: false) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
         child: Row(
           children: [
@@ -194,6 +189,13 @@ class _ResponseArea extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+      AsyncValue(:final value?) => ScheduleResponseSection(
+        attendingCount: value.summary.attendingCount,
+        notAttendingCount: value.summary.notAttendingCount,
+        undecidedCount: value.summary.undecidedCount,
+        noResponseCount: value.summary.noResponseCount,
+        attendees: isAdmin ? value.attendees : null,
       ),
       _ => const Padding(
         padding: EdgeInsets.only(top: 24),

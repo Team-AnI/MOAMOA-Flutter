@@ -243,6 +243,37 @@ void main() {
       expect(find.text('7/8명 응답'), findsOneWidget);
     });
 
+    testWidgets('응답은 저장됐는데 현황을 다시 불러오지 못하면 지난 인원 대신 안내와 다시 시도를 보여준다', (
+      tester,
+    ) async {
+      final fake = _RefetchControlledRepository(responses: responses)
+        ..refetchError = Exception('network');
+      await pumpDetailPage(tester, fake: fake);
+      expect(find.text('7/8명 응답'), findsOneWidget);
+
+      await tester.tap(find.text('참석할게요'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('아직 모르겠어요'));
+      await tester.pump();
+      await tester.tap(find.text('응답 보내기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('참석 현황을 불러오지 못했어요'), findsOneWidget);
+      expect(find.text('7/8명 응답'), findsNothing);
+      expect(respondButton(tester, '참석할게요').onPressed, isNull);
+
+      fake
+        ..refetchError = null
+        ..responses = responses.copyWith(
+          myStatus: ScheduleResponseStatus.undecided,
+        );
+      await tester.tap(find.text('다시 시도'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('7/8명 응답'), findsOneWidget);
+      expect(find.text('응답 바꾸기 · 미정'), findsOneWidget);
+    });
+
     testWidgets('응답을 보내다 거절되면 서버 문구를 하단 안내로 보여준다', (tester) async {
       await pumpDetailPage(
         tester,
