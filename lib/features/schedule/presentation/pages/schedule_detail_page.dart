@@ -248,7 +248,8 @@ class _ResponseBar extends ConsumerWidget {
     if (schedule == null || !schedule.showsResponses) {
       return const SizedBox.shrink();
     }
-    final responses = ref.watch(scheduleResponsesProvider(id)).value;
+    final loaded = ref.watch(scheduleResponsesProvider(id));
+    final responses = loaded.value;
     final submitting = ref.watch(
       scheduleResponseSubmitProvider(id)
           .select((s) => s.status == ScheduleResponseSubmitStatus.submitting),
@@ -268,7 +269,12 @@ class _ResponseBar extends ConsumerWidget {
             ),
           _ResponseButton(
             label: responses?.respondButtonLabel ?? '참석할게요',
-            onPressed: responses == null || blockedReason != null || submitting
+            // 보낸 뒤 현황을 다시 불러오는 동안에는 이전 내 응답으로 시트가 열려 같은 응답을 또 보낼 수 있어 막습니다.
+            onPressed:
+                responses == null ||
+                    !loaded.isSettled ||
+                    blockedReason != null ||
+                    submitting
                 ? null
                 : () => _openSheet(
                     context,

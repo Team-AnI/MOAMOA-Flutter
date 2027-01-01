@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_responses.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
@@ -44,4 +45,10 @@ extension ScheduleResponsesDisplayX on ScheduleResponses {
 /// 응답할 수 있는지는 따로 [ScheduleResponsesDisplayX.blockedReasonFor] 로 봅니다. (취소·마감이면 버튼을 막음)
 extension ScheduleResponseVisibilityX on Schedule {
   bool get showsResponses => status != ScheduleStatus.voting;
+}
+
+/// 참석 현황 조회 결과를 응답 버튼에 써도 되는지.
+/// 다시 불러오는 중이거나 실패했으면 들고 있는 이전 현황이 최신이 아니라서(내 응답이 바뀌었을 수 있음) false 입니다.
+extension ScheduleResponsesLoadX on AsyncValue<ScheduleResponses> {
+  bool get isSettled => hasValue && !isLoading && !hasError;
 }

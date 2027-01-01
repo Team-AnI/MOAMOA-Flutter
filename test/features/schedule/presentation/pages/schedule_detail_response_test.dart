@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,7 @@ import 'package:moamoa/features/schedule/domain/entities/schedule_response_statu
 import 'package:moamoa/features/schedule/domain/entities/schedule_response_submit_request.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_response_summary.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_responses.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_responses_request.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_status.dart';
 import 'package:moamoa/features/schedule/presentation/pages/schedule_detail_page.dart';
 import 'package:moamoa/features/schedule/presentation/providers/schedule_providers.dart';
@@ -28,6 +31,28 @@ class _RejectingRepository extends FakeScheduleResponseRepository {
   Future<void> submitMyResponse(ScheduleResponseSubmitRequest request) async {
     submitCalls.add(request);
     throw const AppFailure.unprocessable(message: '응답 마감이 지났습니다.');
+  }
+}
+
+/// 처음 조회 뒤의 다시 불러오기를 [refetchGate] 로 붙잡거나 [refetchError] 로 실패시키는 저장소입니다.
+class _RefetchControlledRepository extends FakeScheduleResponseRepository {
+  _RefetchControlledRepository({required super.responses});
+
+  Completer<void>? refetchGate;
+  Object? refetchError;
+
+  @override
+  Future<ScheduleResponses> getScheduleResponses(
+    ScheduleResponsesRequest request,
+  ) async {
+    if (listCalls.isNotEmpty) {
+      await refetchGate?.future;
+      if (refetchError case final error?) {
+        listCalls.add(request);
+        throw error;
+      }
+    }
+    return super.getScheduleResponses(request);
   }
 }
 
@@ -141,6 +166,28 @@ void main() {
         ScheduleResponseStatus.undecided,
       );
       expect(responseRepository.listCalls, hasLength(2));
+    });
+
+    testWidgets('응답을 보낸 뒤 현황을 다시 불러오는 동안에는 버튼을 막아 같은 응답을 두 번 보내지 않는다', (
+      tester,
+    ) async {
+      final fake = _RefetchControlledRepository(responses: responses)
+        ..refetchGate = Completer<void>();
+      await pumpDetailPage(tester, fake: fake);
+
+      await tester.tap(find.text('참석할게요'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('아직 모르겠어요'));
+      await tester.pump();
+      await tester.tap(find.text('응답 보내기'));
+      await tester.pumpAndSettle();
+
+      expect(fake.submitCalls, hasLength(1));
+      expect(respondButton(tester, '참석할게요').onPressed, isNull);
+
+      fake.refetchGate!.complete();
+      await tester.pumpAndSettle();
+      expect(respondButton(tester, '참석할게요').onPressed, isNotNull);
     });
 
     testWidgets('이미 응답했으면 버튼에 응답 바꾸기와 내 응답을 보여준다', (tester) async {
