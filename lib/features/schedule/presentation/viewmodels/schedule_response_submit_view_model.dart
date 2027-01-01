@@ -10,7 +10,8 @@ import 'schedule_response_submit_status.dart';
 
 /// 내 참석 응답 보내기 ViewModel 입니다. [id] 일정에 고른 답을 보내고 과정을 [ScheduleResponseSubmitState] 로 알립니다.
 ///
-/// 성공하거나 실패해도 참석 현황을 다시 불러옵니다. 실패하면(마감이 지났거나 일정이 바뀐 경우 등) 서버 문구를 남깁니다.
+/// 성공하거나 실패해도 참석 현황을 다시 불러옵니다. 실패하면(마감이 지났거나 일정이 바뀐 경우 등) 서버 문구를 남기고,
+/// 일정이 바뀌어 거절(422)됐으면 일정 상세도 다시 불러옵니다.
 class ScheduleResponseSubmitViewModel
     extends Notifier<ScheduleResponseSubmitState> {
   ScheduleResponseSubmitViewModel({required this.id});
@@ -29,6 +30,8 @@ class ScheduleResponseSubmitViewModel
     final keepAliveLink = ref.keepAlive();
 
     ScheduleResponseSubmitState result;
+    // 422 는 보는 사이 일정이 취소됐거나 마감이 바뀌어 거절된 경우입니다. (API 2-6)
+    var scheduleChanged = false;
     try {
       await ref.read(submitMyResponseProvider)(
         SubmitMyResponseParams(
@@ -41,6 +44,7 @@ class ScheduleResponseSubmitViewModel
         status: ScheduleResponseSubmitStatus.success,
       );
     } catch (error) {
+      scheduleChanged = error is UnprocessableFailure;
       result = ScheduleResponseSubmitState(
         status: ScheduleResponseSubmitStatus.failure,
         errorMessage: error is AppFailure
@@ -53,6 +57,8 @@ class ScheduleResponseSubmitViewModel
     // 보낸 결과를 먼저 알리고, 참석 현황을 다시 불러온 뒤, 붙잡아 둔 상태를 놓습니다.
     state = result;
     ref.invalidate(scheduleResponsesProvider(id));
+    // 일정이 바뀌어 거절됐으면 일정 상세도 다시 불러와 취소·마감이 버튼에 반영되게 합니다.
+    if (scheduleChanged) ref.invalidate(scheduleDetailProvider(id));
     keepAliveLink.close();
   }
 }

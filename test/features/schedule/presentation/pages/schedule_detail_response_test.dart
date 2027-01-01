@@ -82,6 +82,7 @@ void main() {
   );
 
   late FakeScheduleResponseRepository responseRepository;
+  late FakeScheduleRepository scheduleRepository;
 
   Future<void> pumpDetailPage(
     WidgetTester tester, {
@@ -91,6 +92,7 @@ void main() {
   }) async {
     responseRepository =
         fake ?? FakeScheduleResponseRepository(responses: responses);
+    scheduleRepository = FakeScheduleRepository(schedules: [schedule ?? run]);
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -109,9 +111,7 @@ void main() {
       ProviderScope(
         retry: (_, _) => null,
         overrides: [
-          scheduleRepositoryProvider.overrideWithValue(
-            FakeScheduleRepository(schedules: [schedule ?? run]),
-          ),
+          scheduleRepositoryProvider.overrideWithValue(scheduleRepository),
           scheduleResponseRepositoryProvider.overrideWithValue(
             responseRepository,
           ),
@@ -272,6 +272,31 @@ void main() {
 
       expect(find.text('7/8명 응답'), findsOneWidget);
       expect(find.text('응답 바꾸기 · 미정'), findsOneWidget);
+    });
+
+    testWidgets('보는 사이 일정이 취소돼 응답이 거절되면 일정도 다시 불러와 버튼을 막고 취소 이유를 보여준다', (
+      tester,
+    ) async {
+      await pumpDetailPage(
+        tester,
+        fake: _RejectingRepository(responses: responses),
+      );
+      expect(scheduleRepository.detailCallCount, 1);
+      // 서버에서는 그사이 일정이 취소됨
+      scheduleRepository.schedules = [
+        run.copyWith(status: ScheduleStatus.canceled),
+      ];
+
+      await tester.tap(find.text('참석할게요'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('참석할게요').last);
+      await tester.pump();
+      await tester.tap(find.text('응답 보내기'));
+      await tester.pumpAndSettle();
+
+      expect(scheduleRepository.detailCallCount, 2);
+      expect(find.text('취소된 일정이라 응답할 수 없어요'), findsOneWidget);
+      expect(respondButton(tester, '참석할게요').onPressed, isNull);
     });
 
     testWidgets('응답을 보내다 거절되면 서버 문구를 하단 안내로 보여준다', (tester) async {
