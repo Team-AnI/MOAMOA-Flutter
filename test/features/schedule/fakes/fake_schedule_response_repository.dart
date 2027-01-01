@@ -1,4 +1,5 @@
 import 'package:moamoa/features/schedule/domain/entities/schedule_response_submit_request.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_response_summary.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_responses.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_responses_request.dart';
 import 'package:moamoa/features/schedule/domain/repositories/schedule_response_repository.dart';
@@ -6,6 +7,21 @@ import 'package:moamoa/features/schedule/domain/repositories/schedule_response_r
 /// 테스트용 Fake Repository. mocktail 대신 직접 구현합니다.
 class FakeScheduleResponseRepository implements ScheduleResponseRepository {
   FakeScheduleResponseRepository({required this.responses});
+
+  /// 응답한 구성원이 없는 참석 현황입니다. 참석 응답을 보지 않는 화면 테스트에서 명시적으로 넘깁니다.
+  static const emptyScheduleResponses = ScheduleResponses(
+    summary: ScheduleResponseSummary(
+      attendingCount: 0,
+      notAttendingCount: 0,
+      undecidedCount: 0,
+      noResponseCount: 0,
+      totalCount: 0,
+    ),
+    attendingMembers: [],
+    notAttendingMembers: [],
+    undecidedMembers: [],
+    noResponseMembers: [],
+  );
 
   ScheduleResponses responses;
   final List<ScheduleResponsesRequest> listCalls = [];

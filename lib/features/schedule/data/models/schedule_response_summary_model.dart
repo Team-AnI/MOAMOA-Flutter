@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_response_summary.dart';
 
 part 'schedule_response_summary_model.freezed.dart';
 part 'schedule_response_summary_model.g.dart';
@@ -17,4 +18,14 @@ abstract class ScheduleResponseSummaryModel
 
   factory ScheduleResponseSummaryModel.fromJson(Map<String, dynamic> json) =>
       _$ScheduleResponseSummaryModelFromJson(json);
+}
+
+extension ScheduleResponseSummaryModelX on ScheduleResponseSummaryModel {
+  ScheduleResponseSummary toEntity() => ScheduleResponseSummary(
+    attendingCount: attendingCount,
+    notAttendingCount: notAttendingCount,
+    undecidedCount: undecidedCount,
+    noResponseCount: noResponseCount,
+    totalCount: totalCount,
+  );
 }
