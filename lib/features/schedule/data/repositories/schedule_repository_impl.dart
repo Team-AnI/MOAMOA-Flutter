@@ -41,6 +41,9 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
           startAt: request.startAt,
           endAt: request.endAt,
           location: _nullIfEmpty(request.location),
+          // 만들 때는 빈 값을 보내지 않으므로 null 로 바꿔 본문에서 뺍니다. (수정은 '' 를 그대로 넘겨 UpdateScheduleRequest 가 비우기(null)로 보냅니다)
+          preparation: _nullIfEmpty(request.preparation),
+          responseDeadlineAt: request.responseDeadlineAt,
         ),
       );
       return CreatedSchedule(
@@ -91,6 +94,10 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
           endAt: request.endAt,
           location: request.location,
           clearEndAt: request.clearEndAt,
+          // '' 이면 UpdateScheduleRequest.toJson 이 null 로 보내 준비물을 비웁니다. (만들 때와 달리 빈 값에 뜻이 있습니다)
+          preparation: request.preparation,
+          responseDeadlineAt: request.responseDeadlineAt,
+          clearResponseDeadlineAt: request.clearResponseDeadlineAt,
         ),
       ),
     );

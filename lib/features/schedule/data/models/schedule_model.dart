@@ -40,6 +40,8 @@ extension ScheduleModelX on ScheduleModel {
     startAt: startAt,
     endAt: endAt,
     location: location,
+    preparation: preparation,
+    responseDeadlineAt: responseDeadlineAt,
     status: _status,
   );
 
