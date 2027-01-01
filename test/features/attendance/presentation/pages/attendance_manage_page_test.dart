@@ -51,6 +51,26 @@ class _SlowRefetchRepository extends FakeAttendanceRepository {
   }
 }
 
+/// 저장은 현황에 반영하고(서버 대신), 처음 조회 뒤의 다시 불러오기는 [refetchGate] 로 붙잡거나 [refetchError] 로 실패시키는 저장소입니다.
+class _ControlledRefetchRepository extends ApplyingAttendanceRepository {
+  Completer<void>? refetchGate;
+  Object? refetchError;
+
+  @override
+  Future<List<AttendanceMember>> getAttendances(
+    AttendanceListRequest request,
+  ) async {
+    if (listCalls.isNotEmpty) {
+      await refetchGate?.future;
+      if (refetchError case final error?) {
+        listCalls.add(request);
+        throw error;
+      }
+    }
+    return super.getAttendances(request);
+  }
+}
+
 void main() {
   final startAt = DateTime(DateTime.now().year + 1, 9, 9, 19);
   final schedule = Schedule(id: 20, title: '스터디 회식', startAt: startAt);
@@ -159,6 +179,45 @@ void main() {
         await tester.pumpAndSettle();
       });
     }
+
+    testWidgets('저장은 됐는데 출석 현황을 다시 불러오지 못하면 지난 목록 대신 안내와 다시 시도를 보여준다', (
+      tester,
+    ) async {
+      final fake = _ControlledRefetchRepository()
+        ..refetchError = Exception('network');
+      await pumpPage(tester, fake);
+
+      await tester.tap(lastChip('지각'));
+      await tester.pumpAndSettle();
+
+      expect(fake.updateCalls.single.statuses, {9: AttendanceStatus.late});
+      expect(find.text('출석 정보를 불러오지 못했어요'), findsOneWidget);
+      expect(find.text('최모아'), findsNothing);
+
+      fake.refetchError = null;
+      await tester.tap(find.text('다시 시도'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('최모아'), findsOneWidget);
+      expect(find.text('출석 정보를 불러오지 못했어요'), findsNothing);
+    });
+
+    testWidgets('저장 뒤 출석 현황을 다시 불러오는 동안 칩을 또 눌러도 한 번만 저장한다', (tester) async {
+      final fake = _ControlledRefetchRepository()
+        ..refetchGate = Completer<void>();
+      await pumpPage(tester, fake);
+
+      await tester.tap(lastChip('지각'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(lastChip('지각'));
+      await tester.pump();
+
+      expect(fake.updateCalls, hasLength(1));
+
+      fake.refetchGate!.complete();
+      await tester.pumpAndSettle();
+    });
 
     testWidgets('일정을 불러오지 못해도 출석 정보 안내를 보여준다', (tester) async {
       final fake = FakeAttendanceRepository()..attendances = members;

@@ -51,23 +51,29 @@ class AttendanceManagePage extends ConsumerWidget {
     final schedule = ref.watch(scheduleDetailProvider(_detailId));
     final attendances = ref.watch(attendancesProvider(_request));
 
+    // 실패를 값보다 먼저 봅니다. 저장 뒤 다시 불러오기가 실패하면 이전 목록도 남아 있어서,
+    // 값을 먼저 보면 지난 출석 상태만 보이고 다시 시도할 방법이 없습니다. 다시 불러오는 동안은 이전 목록을 보여줍니다.
     return switch ((schedule, attendances)) {
-      (AsyncValue(value: final loaded?), AsyncValue(value: final members?)) =>
-        AttendanceManageView(
-          scheduleTitle: loaded.title,
-          scheduleDateLabel: loaded.startAt.toLocal().attendanceDateLabel,
-          members: [for (final member in members) member.item],
-          onStatusPicked: (member, status) => ref
-              .read(attendanceUpdateProvider(_request).notifier)
-              .pick(memberId: member.memberId, status: status),
-        ),
-      (AsyncValue(hasError: true), _) ||
-      (_, AsyncValue(hasError: true)) => _Message(
+      (AsyncValue(hasError: true, isLoading: false), _) ||
+      (_, AsyncValue(hasError: true, isLoading: false)) => _Message(
         onRetry: () {
           ref.invalidate(scheduleDetailProvider(_detailId));
           ref.invalidate(attendancesProvider(_request));
         },
       ),
+      (AsyncValue(value: final loaded?), AsyncValue(value: final members?)) =>
+        AttendanceManageView(
+          scheduleTitle: loaded.title,
+          scheduleDateLabel: loaded.startAt.toLocal().attendanceDateLabel,
+          members: [for (final member in members) member.item],
+          // 저장 뒤 현황을 다시 불러오는 동안에는 화면이 이전 상태라, 같은 칩을 또 눌러 다시 저장하지 않게 무시합니다.
+          onStatusPicked: (member, status) {
+            if (attendances.isLoading) return;
+            ref
+                .read(attendanceUpdateProvider(_request).notifier)
+                .pick(memberId: member.memberId, status: status);
+          },
+        ),
       _ => Scaffold(
         backgroundColor: MoaColors.page,
         appBar: MoaAppBar(),
