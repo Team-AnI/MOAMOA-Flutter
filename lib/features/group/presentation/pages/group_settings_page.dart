@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/entities/current_group.dart';
 import '../providers/group_providers.dart';
 import '../viewmodels/group_state.dart';
 import '../widgets/group_design.dart';
@@ -71,7 +72,7 @@ class GroupSettingsPage extends ConsumerWidget {
         onClose: state.isBusy
             ? null
             : () => context.go(current == null ? '/groups' : '/groups/home'),
-        child: !state.canManageCurrentGroup || current == null
+        child: current == null || !current.canViewInviteCode
             ? const Text('모임 관리자 권한이 필요합니다.', style: GroupDesign.body)
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,40 +81,45 @@ class GroupSettingsPage extends ConsumerWidget {
                     title: '모임 설정',
                     subtitle: '관리자에게만 보이는 화면이에요.',
                   ),
-                  Material(
-                    color: GroupDesign.fill,
-                    borderRadius: BorderRadius.circular(24),
-                    child: InkWell(
-                      onTap: state.isBusy
-                          ? null
-                          : () => context.push('/groups/edit'),
+                  if (current.canManageGroup) ...[
+                    Material(
+                      color: GroupDesign.fill,
                       borderRadius: BorderRadius.circular(24),
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Row(
-                          children: [
-                            GroupMark(name: current.group.name, size: 56),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    current.group.name,
-                                    style: GroupDesign.strong,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  const Text('이름, 소개', style: GroupDesign.sub),
-                                ],
+                      child: InkWell(
+                        onTap: state.isBusy
+                            ? null
+                            : () => context.push('/groups/edit'),
+                        borderRadius: BorderRadius.circular(24),
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Row(
+                            children: [
+                              GroupMark(name: current.group.name, size: 56),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      current.group.name,
+                                      style: GroupDesign.strong,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    const Text(
+                                      '이름, 소개',
+                                      style: GroupDesign.sub,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const GroupIcon('chevron', size: 16),
-                          ],
+                              const GroupIcon('chevron', size: 16),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
+                    const SizedBox(height: 14),
+                  ],
                   _SettingsAction(
                     icon: 'settings_ticket',
                     label: '초대 코드 확인',
@@ -121,13 +127,15 @@ class GroupSettingsPage extends ConsumerWidget {
                         ? null
                         : () => context.push('/groups/invite'),
                   ),
-                  const SizedBox(height: 14),
-                  _SettingsAction(
-                    icon: 'settings_trash',
-                    label: state.isBusy ? '처리 중…' : '모임 삭제',
-                    destructive: true,
-                    onTap: state.isBusy ? null : () => _delete(context, ref),
-                  ),
+                  if (current.canManageGroup) ...[
+                    const SizedBox(height: 14),
+                    _SettingsAction(
+                      icon: 'settings_trash',
+                      label: state.isBusy ? '처리 중…' : '모임 삭제',
+                      destructive: true,
+                      onTap: state.isBusy ? null : () => _delete(context, ref),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                 ],
               ),

@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/group_failure_reason.dart';
 import '../../domain/entities/group_member_profile.dart';
-import '../../domain/entities/member_role.dart';
+import 'member_role_display.dart';
 
 part 'group_members_state.freezed.dart';
 
@@ -43,9 +43,5 @@ extension GroupMemberProfileDisplayX on GroupMemberProfile {
   String get initial => userName == null || userName!.trim().isEmpty
       ? '?'
       : String.fromCharCode(userName!.trim().runes.first);
-  String get roleLabel => switch (role) {
-    MemberRole.admin => '관리자',
-    MemberRole.member => '구성원',
-    MemberRole.unknown => '알 수 없는 역할',
-  };
+  String get roleLabel => role.displayLabel;
 }

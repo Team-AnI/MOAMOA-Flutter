@@ -462,6 +462,59 @@ void main() {
     }
   });
 
+  group('모임 설정 접근', () {
+    for (final entry in {
+      MemberRole.admin: '관리자',
+      MemberRole.member: '일반 구성원',
+      MemberRole.unknown: '알 수 없는 역할',
+    }.entries) {
+      testWidgets('${entry.value} 상태에서 설정과 편집 경로에 접근하면 기존 권한을 유지한다', (
+        tester,
+      ) async {
+        final role = entry.key;
+        fake.groups = [makeGroup(role)];
+        await container.read(groupProvider.notifier).selectGroup(1);
+        final router = await showPage(tester, '/groups/home');
+        final allowed = role == MemberRole.admin;
+
+        expect(
+          find.byTooltip('모임 설정'),
+          allowed ? findsOneWidget : findsNothing,
+        );
+        if (allowed) {
+          await tester.tap(find.byTooltip('모임 설정'));
+          await tester.pumpAndSettle();
+        } else {
+          router.go('/groups/settings');
+          await tester.pumpAndSettle();
+        }
+
+        expect(find.text('이름, 소개'), allowed ? findsOneWidget : findsNothing);
+        expect(find.text('모임 삭제'), allowed ? findsOneWidget : findsNothing);
+        expect(find.text('초대 코드 확인'), allowed ? findsOneWidget : findsNothing);
+        if (allowed) {
+          await tester.tap(find.text('초대 코드 확인'));
+          await tester.pumpAndSettle();
+          expect(fake.inviteCodeCalls, 1);
+          expect(find.text('CODE'), findsOneWidget);
+        } else {
+          expect(find.text('모임 관리자 권한이 필요합니다.'), findsOneWidget);
+          expect(fake.inviteCodeCalls, 0);
+        }
+
+        router.go('/groups/edit');
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(TextFormField),
+          allowed ? findsNWidgets(2) : findsNothing,
+        );
+        expect(fake.updates, 0);
+        expect(fake.deletes, 0);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   group('GroupEditPage', () {
     testWidgets('변경 전에는 저장을 비활성화한다', (tester) async {
       await showPage(tester, '/groups/edit');
