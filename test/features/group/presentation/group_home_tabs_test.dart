@@ -239,6 +239,7 @@ void main() {
     for (final path in [
       '/meetings/7/schedules/31',
       '/meetings/7/schedules/new',
+      '/meetings/7/schedules/votes/new',
       '/meetings/7/schedules/31/edit',
     ]) {
       testWidgets('$path 직접 진입 후 화면 뒤로 버튼으로 일정 목록과 탭에 복귀한다', (tester) async {
