@@ -42,12 +42,10 @@ extension VoteDisplayX on Vote {
       status == VoteStatus.confirmed;
 
   /// 제목 아래 안내 문구입니다. (Figma 투표 중·마감됨·확정됨·취소됨)
-  /// 투표 중 문구는 아직 칸을 눌러 고를 수 없어 Figma("가능한 시간을 모두 눌러 주세요.") 대신 보는 동작으로 안내합니다.
+  /// 후보가 많아 표를 넘겨야 하면 넘기는 방법을 먼저 안내합니다. (Figma "후보가 많을 때")
   String subtitleFor({required bool isAdmin}) => switch (status) {
     VoteStatus.voting when votingOpen =>
-      isTableScrollable
-          ? '날짜는 옆으로, 시간은 위아래로 넘겨 보세요.'
-          : '후보별 참여 가능 인원을 확인해 주세요.',
+      isTableScrollable ? '날짜는 옆으로, 시간은 위아래로 넘겨 보세요.' : '가능한 시간을 모두 눌러 주세요.',
     VoteStatus.voting => isAdmin ? '투표가 끝났어요. 일정을 확정해 주세요.' : '투표가 끝났어요.',
     VoteStatus.confirmed => '투표로 정한 일정이에요.',
     VoteStatus.canceled => '관리자가 투표를 취소했어요.',
@@ -75,9 +73,19 @@ extension VoteDisplayX on Vote {
   /// 관리자가 확정할 수 있는지. 마감 전에도 확정할 수 있고, 확정·취소된 뒤에는 바꿀 수 없습니다. (API 5-5)
   bool get canConfirm => status == VoteStatus.voting && candidates.isNotEmpty;
 
+  /// 이 사용자가 일정 확정하기 버튼을 볼 수 있는지. 관리자만, 확정할 수 있는 투표에서 봅니다.
+  bool canConfirmFor({required bool isAdmin}) => isAdmin && canConfirm;
+
   /// 마감된 투표를 구성원이 보고 있어 확정을 기다린다는 안내를 보여줄지. (Figma 마감됨 구성원)
   bool waitingConfirmFor({required bool isAdmin}) =>
       status == VoteStatus.voting && !votingOpen && !isAdmin;
+
+  /// [picked] 에 든 후보 시간을 [candidates] 순서대로 돌려줍니다. 내 응답으로 보낼 때 씁니다.
+  /// [candidates] 는 서버 응답을 그대로 두며, 5-2 명세상 후보 시간 오름차순입니다([Vote] 문서 참고).
+  List<DateTime> timesInOrder(Set<DateTime> picked) => [
+    for (final candidate in candidates)
+      if (picked.contains(candidate.meetingTime)) candidate.meetingTime,
+  ];
 
   /// 서버에 저장된 내 선택(내가 고른 후보 시간)
   Set<DateTime> get mineTimes => {

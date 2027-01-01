@@ -13,6 +13,7 @@ import 'vote_colors.dart';
 /// (Figma "[P0] 일정 투표" 표, "후보가 많을 때")
 ///
 /// - 칸 숫자는 가능 인원이고 많을수록 진합니다. [selected] 에 든 후보 시간은 테두리로 표시합니다.
+/// - [onToggle] 이 있으면 칸을 눌러 그 후보 시간을 알립니다. null 이면 칸이 눌리지 않습니다.
 /// - 날짜가 [voteFlexDates] 개 이하이면 칸이 표 폭을 나눠 채우고, 더 많으면 칸을 [_wideCellWidth] 로 두고 옆으로 넘깁니다.
 /// - 시각 줄이 많아 높이가 [_maxBodyHeight] 를 넘으면 그 높이로 고정하고 위아래로 넘깁니다.
 /// - 날짜 머리줄과 시각 열은 제자리에 두고, 칸 영역을 넘기면 같은 만큼 따라갑니다.
@@ -22,6 +23,7 @@ class VoteCandidateTable extends StatefulWidget {
     required this.vote,
     required this.isAdmin,
     required this.selected,
+    required this.onToggle,
   });
 
   final Vote vote;
@@ -29,6 +31,9 @@ class VoteCandidateTable extends StatefulWidget {
 
   /// 테두리로 표시할 내 선택
   final Set<DateTime> selected;
+
+  /// 칸을 누르면 그 후보 시간을 넘깁니다. null 이면 고를 수 없는 상태라 칸이 눌리지 않습니다.
+  final ValueChanged<DateTime>? onToggle;
 
   @override
   State<VoteCandidateTable> createState() => _VoteCandidateTableState();
@@ -136,6 +141,7 @@ class _VoteCandidateTableState extends State<VoteCandidateTable> {
                               vote: widget.vote,
                               isAdmin: widget.isAdmin,
                               selected: widget.selected,
+                              onToggle: widget.onToggle,
                               cellWidth: cellWidth,
                               horizontal: _gridX,
                               vertical: _gridY,
@@ -260,6 +266,7 @@ class _Grid extends StatelessWidget {
     required this.vote,
     required this.isAdmin,
     required this.selected,
+    required this.onToggle,
     required this.cellWidth,
     required this.horizontal,
     required this.vertical,
@@ -268,6 +275,7 @@ class _Grid extends StatelessWidget {
   final Vote vote;
   final bool isAdmin;
   final Set<DateTime> selected;
+  final ValueChanged<DateTime>? onToggle;
   final double cellWidth;
   final ScrollController horizontal;
   final ScrollController vertical;
@@ -309,6 +317,7 @@ class _Grid extends StatelessWidget {
                               selected: selected.contains(
                                 candidate.meetingTime,
                               ),
+                              onToggle: onToggle,
                             ),
                           },
                         ),
@@ -355,18 +364,21 @@ class _GridScrollbar extends StatelessWidget {
 }
 
 /// 후보 칸 하나입니다. 가능 인원에 따라 색이 진해지고, 내가 고른 칸은 테두리가 있습니다.
+/// [onToggle] 이 있으면 눌러서 고르거나 뺄 수 있습니다.
 class _Cell extends StatelessWidget {
   const _Cell({
     required this.vote,
     required this.candidate,
     required this.isAdmin,
     required this.selected,
+    required this.onToggle,
   });
 
   final Vote vote;
   final VoteCandidate candidate;
   final bool isAdmin;
   final bool selected;
+  final ValueChanged<DateTime>? onToggle;
 
   static const _radius = BorderRadius.all(Radius.circular(12));
   static final _selectedBorder = Border.all(
@@ -377,20 +389,27 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      button: onToggle != null,
       selected: selected,
-      child: Opacity(
-        opacity: vote.cellOpacityOf(candidate, isAdmin: isAdmin),
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: vote.heatColorOf(candidate),
-            borderRadius: _radius,
-            border: selected ? _selectedBorder : null,
-          ),
-          child: Text(
-            '${candidate.availableCount}',
-            style: MoaText.bodyStrong.copyWith(
-              color: vote.heatTextColorOf(candidate),
+      child: GestureDetector(
+        onTap: switch (onToggle) {
+          final toggle? => () => toggle(candidate.meetingTime),
+          null => null,
+        },
+        child: Opacity(
+          opacity: vote.cellOpacityOf(candidate, isAdmin: isAdmin),
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: vote.heatColorOf(candidate),
+              borderRadius: _radius,
+              border: selected ? _selectedBorder : null,
+            ),
+            child: Text(
+              '${candidate.availableCount}',
+              style: MoaText.bodyStrong.copyWith(
+                color: vote.heatTextColorOf(candidate),
+              ),
             ),
           ),
         ),

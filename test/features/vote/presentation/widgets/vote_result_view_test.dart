@@ -17,6 +17,7 @@ import '../../fakes/vote_fixtures.dart';
 /// 화면을 쓰는 쪽 대신 콜백으로 받은 값을 기록합니다.
 class _Calls {
   final confirmed = <DateTime>[];
+  final saved = <List<DateTime>>[];
   var retries = 0;
 }
 
@@ -31,6 +32,7 @@ void main() {
     Vote? vote,
     bool isAdmin = true,
     AsyncValue<VoteResponses>? responses,
+    bool saving = false,
     bool confirming = false,
   }) async {
     // 시안과 같은 393 x 852 화면에 띄웁니다.
@@ -53,8 +55,10 @@ void main() {
             responses: isAdmin
                 ? responses ?? AsyncValue.data(sampleResponses())
                 : null,
+            saving: saving,
             confirming: confirming,
             onRetryResponses: () => calls.retries++,
+            onSave: calls.saved.add,
             onConfirm: calls.confirmed.add,
           ),
         ),
@@ -71,7 +75,7 @@ void main() {
 
       expect(find.text('투표 중 · 9월 20일 마감'), findsOneWidget);
       expect(find.text('10월 정기 모임'), findsOneWidget);
-      expect(find.text('후보별 참여 가능 인원을 확인해 주세요.'), findsOneWidget);
+      expect(find.text('가능한 시간을 모두 눌러 주세요.'), findsOneWidget);
       expect(find.textContaining('10/13'), findsOneWidget);
       expect(find.textContaining('10/14'), findsOneWidget);
       expect(find.text('18:00'), findsOneWidget);
@@ -91,7 +95,12 @@ void main() {
       await pumpView(tester);
 
       final selected = tester
-          .widgetList<Semantics>(find.byType(Semantics))
+          .widgetList<Semantics>(
+            find.descendant(
+              of: find.byType(VoteCandidateTable),
+              matching: find.byType(Semantics),
+            ),
+          )
           .where((s) => s.properties.selected == true);
       expect(selected, hasLength(1));
     });
@@ -208,8 +217,10 @@ void main() {
                   vote: sampleVote(),
                   isAdmin: true,
                   responses: ref.watch(responsesProvider),
+                  saving: false,
                   confirming: false,
                   onRetryResponses: () => ref.invalidate(responsesProvider),
+                  onSave: calls.saved.add,
                   onConfirm: calls.confirmed.add,
                 ),
               ),
@@ -316,15 +327,17 @@ void main() {
       expect(calls.confirmed, isEmpty);
     });
 
-    testWidgets('확정 중이면 확정 버튼과 뒤로 버튼이 눌리지 않고 시스템 뒤로가기로도 닫히지 않는다', (
+    testWidgets('확정 중이면 저장·확정 버튼과 뒤로 버튼이 눌리지 않고 시스템 뒤로가기로도 닫히지 않는다', (
       tester,
     ) async {
       await pumpView(tester, confirming: true);
 
-      final button = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, '일정 확정하기'),
-      );
-      expect(button.onPressed, isNull);
+      for (final label in ['내 시간 저장', '일정 확정하기']) {
+        final button = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, label),
+        );
+        expect(button.onPressed, isNull);
+      }
       final back = tester.widget<IconButton>(
         find.descendant(
           of: find.byType(MoaAppBar),
@@ -361,6 +374,170 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.getTopLeft(firstHeader).dx, lessThan(before));
+    });
+  });
+
+  group('VoteResultView 내 가능 시간', () {
+    /// 표에서 가능 인원 [count] 가 적힌 칸입니다. 예시 투표에서 칸마다 숫자가 다릅니다.
+    Finder cell(String count) => find.descendant(
+      of: find.byType(VoteCandidateTable),
+      matching: find.text(count),
+    );
+
+    /// 테두리로 표시된(선택된) 칸 수
+    /// 표 안의 칸만 셉니다. 표 밖 Semantics 가 선택 상태를 가져도 섞이지 않습니다.
+    int selectedCount(WidgetTester tester) => tester
+        .widgetList<Semantics>(
+          find.descendant(
+            of: find.byType(VoteCandidateTable),
+            matching: find.byType(Semantics),
+          ),
+        )
+        .where((s) => s.properties.selected == true)
+        .length;
+
+    testWidgets('투표 중에 칸을 누르면 선택이 더해지고 다시 누르면 빠진다', (tester) async {
+      await pumpView(tester);
+      expect(selectedCount(tester), 1);
+
+      await tester.tap(cell('7'));
+      await tester.pump();
+      expect(selectedCount(tester), 2);
+
+      await tester.tap(cell('7'));
+      await tester.pump();
+      expect(selectedCount(tester), 1);
+    });
+
+    testWidgets('칸을 고르고 내 시간 저장을 누르면 고른 순서와 관계없이 후보 순서대로 onSave 를 부른다', (
+      tester,
+    ) async {
+      await pumpView(tester, isAdmin: false);
+
+      await tester.tap(cell('7')); // 10/14 19:00
+      await tester.tap(cell('2')); // 10/13 18:00
+      await tester.pump();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+
+      expect(calls.saved, [
+        [
+          DateTime(voteYear, 10, 13, 18),
+          DateTime(voteYear, 10, 13, 19),
+          DateTime(voteYear, 10, 14, 19),
+        ],
+      ]);
+    });
+
+    testWidgets(
+      '하나도 고르지 않고 저장하면 가능한 시간 없음 팝업을 띄우고 보내기를 누르면 빈 목록으로 onSave 를 부른다',
+      (tester) async {
+        await pumpView(tester, isAdmin: false);
+        await tester.tap(cell('5')); // 저장된 내 선택을 뺌
+        await tester.pump();
+
+        await tester.tap(find.text('내 시간 저장'));
+        await tester.pumpAndSettle();
+        expect(find.text('가능한 시간이 없다고 보낼까요?'), findsOneWidget);
+        await tester.tap(find.text('보내기'));
+        await tester.pumpAndSettle();
+
+        expect(calls.saved, [<DateTime>[]]);
+      },
+    );
+
+    testWidgets('가능한 시간 없음 팝업에서 취소하면 onSave 를 부르지 않고 선택도 그대로 둔다', (
+      tester,
+    ) async {
+      await pumpView(tester, isAdmin: false);
+      await tester.tap(cell('5'));
+      await tester.pump();
+
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('가능한 시간이 없다고 보낼까요?'), findsNothing);
+      expect(calls.saved, isEmpty);
+      expect(selectedCount(tester), 0);
+    });
+
+    testWidgets('가능한 시간 없음 팝업을 띄운 사이 같은 투표가 마감되면 보내기를 눌러도 onSave 를 부르지 않는다', (
+      tester,
+    ) async {
+      final vote = ValueNotifier(sampleVote());
+      addTearDown(vote.dispose);
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ValueListenableBuilder<Vote>(
+            valueListenable: vote,
+            builder: (_, value, _) => VoteResultView(
+              vote: value,
+              isAdmin: false,
+              responses: null,
+              saving: false,
+              confirming: false,
+              onRetryResponses: () {},
+              onSave: calls.saved.add,
+              onConfirm: calls.confirmed.add,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(cell('5')); // 저장된 내 선택을 뺌
+      await tester.pump();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+      expect(find.text('가능한 시간이 없다고 보낼까요?'), findsOneWidget);
+
+      vote.value = sampleVote(votingOpen: false);
+      await tester.pump();
+      await tester.tap(find.text('보내기'));
+      await tester.pumpAndSettle();
+
+      expect(calls.saved, isEmpty);
+    });
+
+    testWidgets('투표 중이면 구성원에게는 내 시간 저장만, 관리자에게는 내 시간 저장과 일정 확정하기를 함께 보여준다', (
+      tester,
+    ) async {
+      await pumpView(tester, isAdmin: false);
+      expect(find.text('내 시간 저장'), findsOneWidget);
+      expect(find.text('일정 확정하기'), findsNothing);
+
+      await pumpView(tester);
+      expect(find.text('내 시간 저장'), findsOneWidget);
+      expect(find.text('일정 확정하기'), findsOneWidget);
+    });
+
+    testWidgets('마감된 투표는 칸을 눌러도 선택이 바뀌지 않고 내 시간 저장 버튼이 없다', (tester) async {
+      await pumpView(tester, vote: sampleVote(votingOpen: false));
+
+      await tester.tap(cell('7'));
+      await tester.pump();
+
+      expect(selectedCount(tester), 1);
+      expect(find.text('내 시간 저장'), findsNothing);
+    });
+
+    testWidgets('저장 중이면 칸을 눌러도 선택이 바뀌지 않고 저장·확정 버튼이 눌리지 않는다', (tester) async {
+      await pumpView(tester, saving: true);
+
+      await tester.tap(cell('7'));
+      await tester.pump();
+
+      expect(selectedCount(tester), 1);
+      for (final label in ['내 시간 저장', '일정 확정하기']) {
+        final button = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, label),
+        );
+        expect(button.onPressed, isNull);
+      }
     });
   });
 }

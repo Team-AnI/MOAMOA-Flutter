@@ -81,6 +81,15 @@ void main() {
       expect(sampleVote(status: VoteStatus.confirmed).canConfirm, isFalse);
       expect(sampleVote(status: VoteStatus.canceled).canConfirm, isFalse);
     });
+
+    test('확정할 수 있는 투표라도 일정 확정하기는 관리자만 볼 수 있다', () {
+      expect(sampleVote().canConfirmFor(isAdmin: true), isTrue);
+      expect(sampleVote().canConfirmFor(isAdmin: false), isFalse);
+      expect(
+        sampleVote(status: VoteStatus.confirmed).canConfirmFor(isAdmin: true),
+        isFalse,
+      );
+    });
   });
 
   group('VoteDisplayX 상태별 표시', () {
@@ -113,6 +122,21 @@ void main() {
       }
     });
 
+    test('고른 후보 시간을 고른 순서와 관계없이 후보 순서대로 돌려주고 후보가 아닌 시간은 뺀다', () {
+      final vote = sampleVote();
+      final picked = {
+        DateTime(voteYear, 10, 14, 19),
+        DateTime(voteYear, 1, 1, 9), // 후보가 아님
+        DateTime(voteYear, 10, 13, 18),
+      };
+
+      expect(vote.timesInOrder(picked), [
+        DateTime(voteYear, 10, 13, 18),
+        DateTime(voteYear, 10, 14, 19),
+      ]);
+      expect(vote.timesInOrder({}), isEmpty);
+    });
+
     test('마감된 투표에서 구성원만 확정을 기다린다는 안내를 본다', () {
       expect(closed.waitingConfirmFor(isAdmin: false), isTrue);
       expect(closed.waitingConfirmFor(isAdmin: true), isFalse);
@@ -120,8 +144,8 @@ void main() {
       expect(confirmed.waitingConfirmFor(isAdmin: false), isFalse);
     });
 
-    test('제목 아래 안내 문구는 상태마다 다르고, 투표 중에는 후보별 인원을 보라고 안내한다', () {
-      expect(open.subtitleFor(isAdmin: false), '후보별 참여 가능 인원을 확인해 주세요.');
+    test('제목 아래 안내 문구는 상태마다 다르고, 투표 중에는 가능한 시간을 누르라고 안내한다', () {
+      expect(open.subtitleFor(isAdmin: false), '가능한 시간을 모두 눌러 주세요.');
       expect(closed.subtitleFor(isAdmin: false), '투표가 끝났어요.');
       expect(closed.subtitleFor(isAdmin: true), '투표가 끝났어요. 일정을 확정해 주세요.');
       expect(confirmed.subtitleFor(isAdmin: false), '투표로 정한 일정이에요.');
@@ -167,10 +191,7 @@ void main() {
         fourDates.subtitleFor(isAdmin: false),
         '날짜는 옆으로, 시간은 위아래로 넘겨 보세요.',
       );
-      expect(
-        threeByThree.subtitleFor(isAdmin: false),
-        '후보별 참여 가능 인원을 확인해 주세요.',
-      );
+      expect(threeByThree.subtitleFor(isAdmin: false), '가능한 시간을 모두 눌러 주세요.');
     });
   });
 
