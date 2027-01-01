@@ -246,7 +246,8 @@ class _ResponseBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final schedule = ref.watch(scheduleDetailProvider(id)).value;
+    final detail = ref.watch(scheduleDetailProvider(id));
+    final schedule = detail.value;
     if (schedule == null || !schedule.showsResponses) {
       return const SizedBox.shrink();
     }
@@ -271,10 +272,12 @@ class _ResponseBar extends ConsumerWidget {
             ),
           _ResponseButton(
             label: responses?.respondButtonLabel ?? '참석할게요',
-            // 보낸 뒤 현황을 다시 불러오는 동안에는 이전 내 응답으로 시트가 열려 같은 응답을 또 보낼 수 있어 막습니다.
+            // 보낸 뒤 현황·일정을 다시 불러오는 동안에는 이전 내 응답이나 이전 일정 상태로 시트가 열려
+            // 같은 응답을 또 보낼 수 있어 막습니다. (422 뒤에는 일정 상세도 다시 불러옵니다)
             onPressed:
                 responses == null ||
                     !loaded.isSettled ||
+                    !detail.isSettled ||
                     blockedReason != null ||
                     submitting
                 ? null

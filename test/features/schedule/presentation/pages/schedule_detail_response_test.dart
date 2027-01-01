@@ -10,6 +10,7 @@ import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
 import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule.dart';
+import 'package:moamoa/features/schedule/domain/entities/schedule_detail_request.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_respondent.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_response_status.dart';
 import 'package:moamoa/features/schedule/domain/entities/schedule_response_submit_request.dart';
@@ -56,6 +57,19 @@ class _RefetchControlledRepository extends FakeScheduleResponseRepository {
   }
 }
 
+/// 처음 조회 뒤의 일정 상세 다시 불러오기를 [detailGate] 로 붙잡는 저장소입니다.
+class _SlowDetailScheduleRepository extends FakeScheduleRepository {
+  _SlowDetailScheduleRepository({required super.schedules});
+
+  Completer<void>? detailGate;
+
+  @override
+  Future<Schedule> getSchedule(ScheduleDetailRequest request) async {
+    if (detailCallCount > 0) await detailGate?.future;
+    return super.getSchedule(request);
+  }
+}
+
 void main() {
   final startAt = DateTime(DateTime.now().year + 1, 10, 20, 19);
   final run = Schedule(id: 20, title: '10월 정기 러닝', startAt: startAt);
@@ -89,10 +103,12 @@ void main() {
     Schedule? schedule,
     bool isAdmin = false,
     FakeScheduleResponseRepository? fake,
+    FakeScheduleRepository? scheduleFake,
   }) async {
     responseRepository =
         fake ?? FakeScheduleResponseRepository(responses: responses);
-    scheduleRepository = FakeScheduleRepository(schedules: [schedule ?? run]);
+    scheduleRepository =
+        scheduleFake ?? FakeScheduleRepository(schedules: [schedule ?? run]);
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -295,6 +311,34 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(scheduleRepository.detailCallCount, 2);
+      expect(find.text('취소된 일정이라 응답할 수 없어요'), findsOneWidget);
+      expect(respondButton(tester, '참석할게요').onPressed, isNull);
+    });
+
+    testWidgets('응답이 거절된 뒤 일정 상세를 다시 불러오는 동안에는 참석 현황이 먼저 와도 버튼을 막는다', (
+      tester,
+    ) async {
+      final scheduleFake = _SlowDetailScheduleRepository(schedules: [run])
+        ..detailGate = Completer<void>();
+      await pumpDetailPage(
+        tester,
+        fake: _RejectingRepository(responses: responses),
+        scheduleFake: scheduleFake,
+      );
+      scheduleFake.schedules = [run.copyWith(status: ScheduleStatus.canceled)];
+
+      await tester.tap(find.text('참석할게요'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('참석할게요').last);
+      await tester.pump();
+      await tester.tap(find.text('응답 보내기'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5)); // 하단 안내가 사라질 때까지
+
+      expect(respondButton(tester, '참석할게요').onPressed, isNull);
+
+      scheduleFake.detailGate!.complete();
+      await tester.pumpAndSettle();
       expect(find.text('취소된 일정이라 응답할 수 없어요'), findsOneWidget);
       expect(respondButton(tester, '참석할게요').onPressed, isNull);
     });

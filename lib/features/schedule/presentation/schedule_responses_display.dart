@@ -47,8 +47,8 @@ extension ScheduleResponseVisibilityX on Schedule {
   bool get showsResponses => status != ScheduleStatus.voting;
 }
 
-/// 참석 현황 조회 결과를 응답 버튼에 써도 되는지.
-/// 다시 불러오는 중이거나 실패했으면 들고 있는 이전 현황이 최신이 아니라서(내 응답이 바뀌었을 수 있음) false 입니다.
-extension ScheduleResponsesLoadX on AsyncValue<ScheduleResponses> {
+/// 조회 결과를 응답 버튼에 써도 되는지. 참석 현황과 일정 상세에 씁니다.
+/// 다시 불러오는 중이거나 실패했으면 들고 있는 이전 값이 최신이 아니라서(내 응답이나 일정 상태가 바뀌었을 수 있음) false 입니다.
+extension ScheduleLoadSettledX<T> on AsyncValue<T> {
   bool get isSettled => hasValue && !isLoading && !hasError;
 }
