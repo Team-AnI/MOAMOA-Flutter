@@ -463,6 +463,46 @@ void main() {
       expect(selectedCount(tester), 0);
     });
 
+    testWidgets('가능한 시간 없음 팝업을 띄운 사이 같은 투표가 마감되면 보내기를 눌러도 onSave 를 부르지 않는다', (
+      tester,
+    ) async {
+      final vote = ValueNotifier(sampleVote());
+      addTearDown(vote.dispose);
+      tester.view.physicalSize = const Size(393, 852);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ValueListenableBuilder<Vote>(
+            valueListenable: vote,
+            builder: (_, value, _) => VoteResultView(
+              vote: value,
+              isAdmin: false,
+              responses: null,
+              saving: false,
+              confirming: false,
+              onRetryResponses: () {},
+              onSave: calls.saved.add,
+              onConfirm: calls.confirmed.add,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(cell('5')); // 저장된 내 선택을 뺌
+      await tester.pump();
+      await tester.tap(find.text('내 시간 저장'));
+      await tester.pumpAndSettle();
+      expect(find.text('가능한 시간이 없다고 보낼까요?'), findsOneWidget);
+
+      vote.value = sampleVote(votingOpen: false);
+      await tester.pump();
+      await tester.tap(find.text('보내기'));
+      await tester.pumpAndSettle();
+
+      expect(calls.saved, isEmpty);
+    });
+
     testWidgets('투표 중이면 구성원에게는 내 시간 저장만, 관리자에게는 내 시간 저장과 일정 확정하기를 함께 보여준다', (
       tester,
     ) async {

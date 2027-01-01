@@ -106,11 +106,17 @@ class _VoteResultViewState extends State<VoteResultView> {
         title: '가능한 시간이 없다고 보낼까요?',
         confirmLabel: '보내기',
       );
-      if (confirmed != true || !mounted) return;
-      if (widget.vote.scheduleId != vote.scheduleId) return;
+      if (confirmed != true || !mounted || !_canStillSave(vote)) return;
     }
     widget.onSave(times);
   }
+
+  /// 팝업을 기다린 뒤에도 [vote] 에 저장할 수 있는지 다시 봅니다.
+  /// 그사이 다른 투표를 받았거나, 같은 투표가 마감·확정됐거나, 저장·확정이 시작됐으면 보내지 않습니다.
+  bool _canStillSave(Vote vote) =>
+      widget.vote.scheduleId == vote.scheduleId &&
+      widget.vote.votingOpen &&
+      !_busy;
 
   @override
   Widget build(BuildContext context) {
