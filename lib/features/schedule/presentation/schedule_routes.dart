@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:moamoa/features/attendance/presentation/pages/attendance_manage_page.dart';
 
 import 'pages/schedule_create_page.dart';
 import 'pages/schedule_detail_page.dart';
@@ -36,6 +37,17 @@ List<GoRoute> scheduleShellRoutes({
           ),
         ),
         routes: [
+          GoRoute(
+            path: 'attendances',
+            parentNavigatorKey: rootNavigatorKey,
+            pageBuilder: (_, state) => MaterialPage<void>(
+              key: state.pageKey,
+              child: AttendanceManagePage(
+                meetingId: _id(state, 'meetingId'),
+                scheduleId: _id(state, 'scheduleId'),
+              ),
+            ),
+          ),
           GoRoute(
             path: 'edit',
             parentNavigatorKey: rootNavigatorKey,
