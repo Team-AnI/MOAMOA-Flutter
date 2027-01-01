@@ -79,7 +79,7 @@ class _RetryButton extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const GroupIcon('invite_retry', size: 16),
+        const GroupIcon('photo_reset', size: 16),
         const SizedBox(width: 6),
         Flexible(
           child: Text(

@@ -95,7 +95,7 @@ void main() {
   });
 
   group(GroupInviteFailureCard, () {
-    testWidgets('실패 안내와 공통 경고 아이콘을 표시하고 누른 횟수만큼 재시도를 전달한다', (tester) async {
+    testWidgets('실패 안내와 공용 아이콘을 표시하고 누른 횟수만큼 재시도를 전달한다', (tester) async {
       var calls = 0;
       await open(
         tester,
@@ -111,7 +111,7 @@ void main() {
         (w) => w is GroupIcon && w.name == 'warning_circle',
       );
       final retry = find.byWidgetPredicate(
-        (w) => w is GroupIcon && w.name == 'invite_retry',
+        (w) => w is GroupIcon && w.name == 'photo_reset',
       );
       expect(tester.getSize(warning), const Size(22, 22));
       final warningSvg = find.descendant(
