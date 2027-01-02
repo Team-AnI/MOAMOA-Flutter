@@ -98,6 +98,21 @@ class AuthInterceptor extends QueuedInterceptor {
       _attach(options, current.accessToken);
       handler.resolve(await _plainDio.fetch<dynamic>(options));
     } on DioException catch (retryError) {
+      final retryCode = _errorCode(retryError);
+      // 재시도 후에도 40101(또는 에러코드 미구현 HTTP 401)이면 토큰이 무효 — 삭제 후 로그인 화면으로 이동합니다.
+      if (retryCode == 40101 || (retryCode == null && retryError.response?.statusCode == 401)) {
+        final savedTokens = await _tokenStorage.read();
+        if (savedTokens != null) {
+          var sameSession = true;
+          try {
+            sameSession = await _tokenStorage.clearIfUnchanged(
+              refreshToken: savedTokens.refreshToken,
+            );
+          } finally {
+            if (sameSession) _onSessionExpired();
+          }
+        }
+      }
       handler.next(retryError);
     } catch (_) {
       // 토큰 저장소 오류 등은 원래 오류(401)로 넘깁니다. Error 계열도 받아 handler 를 반드시 부릅니다.

@@ -44,6 +44,9 @@ class _FakeServer implements HttpClientAdapter {
   /// 재발급 실패(refreshStatus != 200) 응답의 에러코드. null 이면 code 키 없이 보냅니다.
   int? refreshErrorCode = 40172;
 
+  /// 재시도 실패(retryStatus != 200) 응답의 에러코드. null 이면 code 키 없이 보냅니다.
+  int? retryErrorCode;
+
   final requests = <RequestOptions>[];
 
   @override
@@ -80,8 +83,13 @@ class _FakeServer implements HttpClientAdapter {
     if (fixedStatus != null) return _json(fixedStatus, _errorBody(null));
     final auth = options.headers['Authorization'];
     if (auth == 'Bearer new-access') {
+      if (retryStatus != 200) {
+        // 에러코드는 401 응답에만 담습니다. 다른 오류에는 code 없이 보냅니다.
+        final code = retryStatus == 401 ? retryErrorCode : null;
+        return _json(retryStatus, _errorBody(code));
+      }
       // 빈 객체가 아닌 data 라서, 두 번 꺼내면 공통 응답이 아니라고 거절되어 드러납니다.
-      return _json(retryStatus, {
+      return _json(200, {
         'success': true,
         'data': {'retried': true},
       });
@@ -428,6 +436,32 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('재발급 뒤 다시 보낸 요청이 401 이면 토큰을 지운다', () async {
+      server
+        ..validAccessToken = 'expired-on-server'
+        ..retryStatus = 401;
+
+      await expectLater(
+        dio.get<dynamic>('/v1/me'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(await storage.read(), isNull);
+    });
+
+    test('재발급 뒤 다시 보낸 요청이 401 이면 다시 로그인해야 한다고 알린다', () async {
+      server
+        ..validAccessToken = 'expired-on-server'
+        ..retryStatus = 401;
+
+      await expectLater(
+        dio.get<dynamic>('/v1/me'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(expiredCount, 1);
     });
 
     group('로그인 변경', () {
