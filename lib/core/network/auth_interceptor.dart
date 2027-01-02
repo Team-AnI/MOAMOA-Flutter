@@ -5,15 +5,17 @@ import '../storage/token_storage.dart';
 
 /// 인증이 필요 없는 요청(로그인·회원가입·토큰 재발급·비밀번호 찾기)에 붙이는 표시
 ///
-/// `Options(extra: noAuthExtra)` 로 보내면 토큰을 붙이지 않고, 401·403 이어도 재발급하지 않습니다.
+/// `Options(extra: noAuthExtra)` 로 보내면 토큰을 붙이지 않고, 401 이어도 재발급하지 않습니다.
 const noAuthExtra = {AuthInterceptor.requiresAuthKey: false};
 
-/// 요청에 액세스 토큰을 붙이고, 토큰이 유효하지 않으면 재발급해 다시 보냅니다. (API 공통 사항 "인증", 7-3)
+/// 요청에 액세스 토큰을 붙이고, 에러코드 40101 이면 재발급해 다시 보냅니다. (통신규약 2장, 7-3)
 ///
-/// 유효하지 않은 토큰은 403(멘토 리뷰 기준)과 401(현재 API 명세)을 모두 받아 처리합니다.
-/// 권한이 없는 403 이면 재발급 뒤 다시 보내도 403 이 그대로 넘어갑니다.
+/// 재발급 응답의 에러코드 40172(리프레시 토큰 만료·이미 사용됨)이면 토큰을 지우고 [onSessionExpired] 를 호출합니다.
+/// 재시도 응답이 다시 40101 이면 토큰을 지우고 [onSessionExpired] 를 호출합니다. (통신규약 2장 1번)
+/// 403 은 권한 없음이라 재발급하지 않고 그대로 전달합니다.
+/// 서버가 아직 숫자 에러코드를 보내지 않는 경우(code == null)는 HTTP 401 로 재발급합니다.
 ///
-/// [QueuedInterceptor] 라서 여러 요청이 동시에 401·403 이어도 하나씩 처리합니다.
+/// [QueuedInterceptor] 라서 여러 요청이 동시에 401 이어도 하나씩 처리합니다.
 /// 먼저 처리한 요청이 재발급하면, 뒤의 요청은 바뀐 토큰으로 다시 보내기만 합니다.
 /// 요청을 보낸 뒤 로그아웃하거나 다른 계정으로 로그인해 토큰이 바뀌었으면 다시 보내지 않습니다.
 class AuthInterceptor extends QueuedInterceptor {
@@ -63,11 +65,22 @@ class AuthInterceptor extends QueuedInterceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final options = err.requestOptions;
-    if (!_isInvalidToken(err) || !_requiresAuth(options)) {
-      return handler.next(err);
+    switch (err.response?.statusCode) {
+      case 401:
+        if (!_requiresAuth(options)) {
+          handler.next(err);
+          return;
+        }
+      default:
+        return handler.next(err);
     }
     // 어떤 예외가 나도 handler 를 부릅니다. 부르지 않으면 뒤의 요청까지 모두 멈춥니다.
     try {
+      final code = _errorCode(err);
+      // 40101 이 아닌 다른 401 코드는 재발급하지 않고 그대로 전달합니다.
+      // code 가 null 이면 서버가 아직 숫자 코드를 보내지 않는 경우로, 기존대로 재발급합니다.
+      if (code != null && code != 40101) return handler.next(err);
+
       final tokens = await _tokenStorage.read();
       if (tokens == null) return handler.next(err);
 
@@ -85,16 +98,31 @@ class AuthInterceptor extends QueuedInterceptor {
       _attach(options, current.accessToken);
       handler.resolve(await _plainDio.fetch<dynamic>(options));
     } on DioException catch (retryError) {
+      final retryCode = _errorCode(retryError);
+      // 재시도 후에도 40101(또는 에러코드 미구현 HTTP 401)이면 토큰이 무효 — 삭제 후 로그인 화면으로 이동합니다.
+      if (retryCode == 40101 || (retryCode == null && retryError.response?.statusCode == 401)) {
+        final savedTokens = await _tokenStorage.read();
+        if (savedTokens != null) {
+          var sameSession = true;
+          try {
+            sameSession = await _tokenStorage.clearIfUnchanged(
+              refreshToken: savedTokens.refreshToken,
+            );
+          } finally {
+            if (sameSession) _onSessionExpired();
+          }
+        }
+      }
       handler.next(retryError);
     } catch (_) {
-      // 토큰 저장소 오류 등은 원래 오류(401·403)로 넘깁니다. Error 계열도 받아 handler 를 반드시 부릅니다.
+      // 토큰 저장소 오류 등은 원래 오류(401)로 넘깁니다. Error 계열도 받아 handler 를 반드시 부릅니다.
       handler.next(err);
     }
   }
 
   /// 7-3 으로 새 토큰을 받아 저장합니다. 실패하면 null 입니다.
   ///
-  /// 리프레시 토큰이 만료되거나 이미 쓰였으면(401) 토큰을 지우고 다시 로그인하게 합니다.
+  /// 40172(리프레시 토큰 만료·이미 사용됨)이면 토큰을 지우고 다시 로그인하게 합니다.
   /// 재발급하는 사이 로그아웃하거나 다른 계정으로 로그인했으면 결과를 저장하거나 지우지 않습니다.
   Future<Jwt?> _refresh(Jwt previous) async {
     try {
@@ -122,7 +150,10 @@ class AuthInterceptor extends QueuedInterceptor {
       _issuedTokens = tokens;
       return tokens;
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
+      final code = _errorCode(e);
+      // 40172: 리프레시 토큰 만료·이미 사용됨.
+      // code == null: 서버가 아직 숫자 코드를 보내지 않는 경우 HTTP 401 로 처리 (하위 호환).
+      if (code == 40172 || (code == null && e.response?.statusCode == 401)) {
         // 토큰을 지우지 못해도 다시 로그인해야 한다는 사실은 알립니다.
         var sameSession = true;
         try {
@@ -145,12 +176,6 @@ class AuthInterceptor extends QueuedInterceptor {
         stored == _issuedTokens;
   }
 
-  /// 토큰이 유효하지 않다는 응답인지 (403 · 401)
-  bool _isInvalidToken(DioException err) => switch (err.response?.statusCode) {
-    401 || 403 => true,
-    _ => false,
-  };
-
   bool _requiresAuth(RequestOptions options) =>
       options.extra[requiresAuthKey] != false;
 
@@ -158,4 +183,16 @@ class AuthInterceptor extends QueuedInterceptor {
       options.headers['Authorization'] = _bearer(accessToken);
 
   String _bearer(String accessToken) => 'Bearer $accessToken';
+
+  /// 응답 본문 `error.code` 를 꺼냅니다. 없거나 int 가 아니면 null 입니다.
+  ///
+  /// 서버가 코드를 문자열로 보내는 경우는 null 을 반환해 하위 호환 경로로 처리합니다.
+  int? _errorCode(DioException err) {
+    final data = err.response?.data;
+    if (data is! Map) return null;
+    final error = data['error'];
+    if (error is! Map) return null;
+    final code = error['code'];
+    return code is int ? code : null;
+  }
 }

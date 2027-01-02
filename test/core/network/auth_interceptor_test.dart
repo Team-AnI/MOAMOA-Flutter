@@ -18,7 +18,7 @@ import 'package:moamoa/core/storage/token_storage_impl.dart';
 class _FakeServer implements HttpClientAdapter {
   String validAccessToken = 'access';
 
-  /// 유효하지 않은 토큰에 돌려줄 상태 코드 (명세 401, 멘토 리뷰 기준 403)
+  /// 유효하지 않은 토큰에 돌려줄 상태 코드 (기본 401)
   int invalidTokenStatus = 401;
   int refreshStatus = 200;
   int refreshCount = 0;
@@ -38,6 +38,15 @@ class _FakeServer implements HttpClientAdapter {
   /// 값이 있으면 토큰과 관계없이 이 상태 코드로 응답합니다. (재발급 경로 제외)
   int? fixedStatus;
 
+  /// 인증 실패(invalidTokenStatus) 응답의 에러코드. null 이면 code 키 없이 보냅니다.
+  int? invalidTokenErrorCode = 40101;
+
+  /// 재발급 실패(refreshStatus != 200) 응답의 에러코드. null 이면 code 키 없이 보냅니다.
+  int? refreshErrorCode = 40172;
+
+  /// 재시도 실패(retryStatus != 200) 응답의 에러코드. null 이면 code 키 없이 보냅니다.
+  int? retryErrorCode;
+
   final requests = <RequestOptions>[];
 
   @override
@@ -50,7 +59,11 @@ class _FakeServer implements HttpClientAdapter {
     if (options.path == '/v1/auth/refresh') {
       refreshCount++;
       await refreshGate?.future;
-      if (refreshStatus != 200) return _json(refreshStatus, _error);
+      if (refreshStatus != 200) {
+        // 에러코드는 401 응답에만 담습니다. 500 등 다른 오류에는 code 없이 보냅니다.
+        final code = refreshStatus == 401 ? refreshErrorCode : null;
+        return _json(refreshStatus, _errorBody(code));
+      }
       if (refreshReturnsHtml) {
         return ResponseBody.fromString(
           '<html>점검 중</html>',
@@ -67,11 +80,16 @@ class _FakeServer implements HttpClientAdapter {
     }
     if (requests.length == 1) await firstRequestGate?.future;
     final fixedStatus = this.fixedStatus;
-    if (fixedStatus != null) return _json(fixedStatus, _error);
+    if (fixedStatus != null) return _json(fixedStatus, _errorBody(null));
     final auth = options.headers['Authorization'];
     if (auth == 'Bearer new-access') {
+      if (retryStatus != 200) {
+        // 에러코드는 401 응답에만 담습니다. 다른 오류에는 code 없이 보냅니다.
+        final code = retryStatus == 401 ? retryErrorCode : null;
+        return _json(retryStatus, _errorBody(code));
+      }
       // 빈 객체가 아닌 data 라서, 두 번 꺼내면 공통 응답이 아니라고 거절되어 드러납니다.
-      return _json(retryStatus, {
+      return _json(200, {
         'success': true,
         'data': {'retried': true},
       });
@@ -79,12 +97,12 @@ class _FakeServer implements HttpClientAdapter {
     if (auth == 'Bearer $validAccessToken') {
       return _json(200, {'success': true, 'data': <String, dynamic>{}});
     }
-    return _json(invalidTokenStatus, _error);
+    return _json(invalidTokenStatus, _errorBody(invalidTokenErrorCode));
   }
 
-  static const _error = {
+  Map<String, Object?> _errorBody(int? code) => {
     'success': false,
-    'error': {'code': 'UNAUTHORIZED', 'message': '인증이 필요합니다.'},
+    'error': {'code': ?code, 'message': '인증이 필요합니다.'},
   };
 
   ResponseBody _json(int status, Object body) => ResponseBody.fromString(
@@ -205,7 +223,7 @@ void main() {
       expect(server.refreshCount, 0);
     });
 
-    test('401·403 이 아닌 오류(500)는 재발급하지 않는다', () async {
+    test('401 이 아닌 오류(500)는 재발급하지 않는다', () async {
       server.fixedStatus = 500;
 
       await expectLater(
@@ -216,32 +234,26 @@ void main() {
       expect(server.refreshCount, 0);
     });
 
-    test('유효하지 않은 토큰이 403 이면 토큰을 재발급해 원래 요청을 다시 보내 성공한다', () async {
+    test('403 은 재발급 없이 그대로 전달한다', () async {
       server
         ..validAccessToken = 'expired-on-server'
         ..invalidTokenStatus = 403;
 
-      final response = await dio.get<dynamic>('/v1/me');
-
-      expect(response.statusCode, 200);
-      expect(server.refreshCount, 1);
-    });
-
-    test('유효하지 않은 토큰이 403 이고 재발급도 401 이면 다시 로그인해야 한다고 알린다', () async {
-      server
-        ..validAccessToken = 'expired-on-server'
-        ..invalidTokenStatus = 403
-        ..refreshStatus = 401;
-
       await expectLater(
         dio.get<dynamic>('/v1/me'),
-        throwsA(isA<DioException>()),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.response?.statusCode,
+            'statusCode',
+            403,
+          ),
+        ),
       );
 
-      expect(expiredCount, 1);
+      expect(server.refreshCount, 0);
     });
 
-    test('권한이 없어 403 이면 재발급 뒤 다시 보내도 403 오류를 그대로 넘긴다', () async {
+    test('권한이 없어 403 이면 재발급 없이 그대로 넘긴다', () async {
       server.fixedStatus = 403;
 
       await expectLater(
@@ -255,6 +267,7 @@ void main() {
         ),
       );
 
+      expect(server.refreshCount, 0);
       expect(expiredCount, 0);
     });
 
@@ -344,6 +357,17 @@ void main() {
       expect(expiredCount, 1);
     });
 
+    test('에러코드 없는 401(서버 미구현)이면 재발급 후 재시도한다', () async {
+      server
+        ..validAccessToken = 'expired-on-server'
+        ..invalidTokenErrorCode = null;
+
+      final response = await dio.get<dynamic>('/v1/me');
+
+      expect(response.statusCode, 200);
+      expect(server.refreshCount, 1);
+    });
+
     test('재발급이 401 이 아닌 이유로 실패하면 토큰을 지우지 않는다', () async {
       server
         ..validAccessToken = 'expired-on-server'
@@ -412,6 +436,32 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('재발급 뒤 다시 보낸 요청이 401 이면 토큰을 지운다', () async {
+      server
+        ..validAccessToken = 'expired-on-server'
+        ..retryStatus = 401;
+
+      await expectLater(
+        dio.get<dynamic>('/v1/me'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(await storage.read(), isNull);
+    });
+
+    test('재발급 뒤 다시 보낸 요청이 401 이면 다시 로그인해야 한다고 알린다', () async {
+      server
+        ..validAccessToken = 'expired-on-server'
+        ..retryStatus = 401;
+
+      await expectLater(
+        dio.get<dynamic>('/v1/me'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(expiredCount, 1);
     });
 
     group('로그인 변경', () {
