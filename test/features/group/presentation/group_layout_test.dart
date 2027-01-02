@@ -77,7 +77,9 @@ void main() {
         expect(find.text('홈'), findsOneWidget);
         expect(
           find.byTooltip('모임 설정'),
-          role == MemberRole.admin ? findsOneWidget : findsNothing,
+          role == MemberRole.owner || role == MemberRole.admin
+              ? findsOneWidget
+              : findsNothing,
         );
       });
     }

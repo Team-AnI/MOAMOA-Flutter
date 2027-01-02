@@ -112,7 +112,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('총 4명'), findsOneWidget);
         expect(find.text('김모아'), findsOneWidget);
-        expect(find.text('관리자'), findsOneWidget);
+        expect(
+          find.text(groupOwnerRoleEnabled ? '부관리자' : '관리자'),
+          findsOneWidget,
+        );
         expect(find.text('이름 미설정'), findsOneWidget);
         final avatars = tester
             .widgetList<CircleAvatar>(find.byType(CircleAvatar))
@@ -329,6 +332,7 @@ void main() {
       });
     }
     for (final entry in {
+      MemberRole.owner: '메인 관리자',
       MemberRole.admin: '관리자',
       MemberRole.member: '일반 구성원',
       MemberRole.unknown: '알 수 없는 역할',

@@ -60,19 +60,25 @@ void main() {
       );
       expect(adapter.requests.single.headers['Authorization'], 'Bearer test');
     });
-    test('새 역할을 알 수 없는 역할로 변환하고 다른 구성원과 함께 반환한다', () async {
-      respond([member(3, role: 'OWNER'), member(5, role: 'ADMIN'), member(7)]);
+    test('OWNER와 미확인 역할을 구분하고 다른 구성원과 함께 반환한다', () async {
+      respond([
+        member(3, role: 'OWNER'),
+        member(5, role: 'ADMIN'),
+        member(7),
+        member(9, role: 'MODERATOR'),
+      ]);
       final source = GroupRemoteDataSourceImpl(dio: dio);
       final models = await source.fetchMembers(
         const GroupMembersRequest(meetingId: 1),
       );
       expect(models.first.role, 'OWNER');
       final result = await repository.getMembersByGroupId(groupId: 1);
-      expect(result.map((entry) => entry.memberId), [3, 5, 7]);
+      expect(result.map((entry) => entry.memberId), [3, 5, 7, 9]);
       expect(result.map((entry) => entry.role), [
-        MemberRole.unknown,
+        MemberRole.owner,
         MemberRole.admin,
         MemberRole.member,
+        MemberRole.unknown,
       ]);
     });
     test('memberId를 유지하고 서버의 목록 순서를 바꾸지 않는다', () async {

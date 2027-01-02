@@ -64,9 +64,10 @@ void main() {
   });
 
   test('서버의 새 역할은 알 수 없는 역할로 변환하고 모든 관리자 권한을 제한한다', () {
+    expect(MemberRole.fromServer('OWNER'), MemberRole.owner);
     expect(MemberRole.fromServer('ADMIN'), MemberRole.admin);
     expect(MemberRole.fromServer('MEMBER'), MemberRole.member);
-    for (final value in ['OWNER', 'MODERATOR', '']) {
+    for (final value in ['MODERATOR', '']) {
       final role = MemberRole.fromServer(value);
       expect(role, MemberRole.unknown);
       expect(role.canManageGroup, isFalse);
@@ -78,11 +79,15 @@ void main() {
     }
   });
 
-  test('역할이 관리자이면 공지·일정 관리 권한을 허용하고 구성원이면 거부한다', () {
-    expect(MemberRole.admin.canWriteNotices, isTrue);
-    expect(MemberRole.admin.canCreateSchedules, isTrue);
-    expect(MemberRole.admin.canManageSchedules, isTrue);
-    expect(MemberRole.admin.canConfirmSchedules, isTrue);
+  test('OWNER와 ADMIN에게 초대코드·공지·일정 관리 권한을 허용하고 구성원이면 거부한다', () {
+    for (final role in [MemberRole.owner, MemberRole.admin]) {
+      expect(role.canViewInviteCode, isTrue);
+      expect(role.canWriteNotices, isTrue);
+      expect(role.canCreateSchedules, isTrue);
+      expect(role.canManageSchedules, isTrue);
+      expect(role.canConfirmSchedules, isTrue);
+    }
+    expect(MemberRole.member.canViewInviteCode, isFalse);
     expect(MemberRole.member.canWriteNotices, isFalse);
     expect(MemberRole.member.canCreateSchedules, isFalse);
     expect(MemberRole.member.canManageSchedules, isFalse);

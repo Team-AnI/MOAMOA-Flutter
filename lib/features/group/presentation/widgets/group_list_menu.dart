@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/current_group.dart';
 import '../providers/group_list_preferences_provider.dart';
 import '../viewmodels/group_list_display_state.dart';
+import '../viewmodels/member_role_display.dart';
 import 'group_design.dart';
 import 'group_icon.dart';
 import 'group_mark.dart';
@@ -102,9 +103,7 @@ class GroupListMenu extends ConsumerWidget {
                       title: '모임 나가기',
                       icon: 'list_leave',
                       destructive: true,
-                      subtitle: current.canViewInviteCode
-                          ? '관리자는 모임을 나갈 수 없어요'
-                          : '탈퇴 기능 연결 후 사용할 수 있어요',
+                      subtitle: current.membership.role.leaveMenuSubtitle,
                     ),
                   ],
                 ),

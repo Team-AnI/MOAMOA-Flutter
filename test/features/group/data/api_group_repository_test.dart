@@ -59,18 +59,21 @@ void main() {
     });
     tearDown(() => dio.close());
 
-    test('새 역할의 모임도 누락 없이 조회하고 관리자 권한을 제한한다', () async {
+    test('목록에서 OWNER와 미확인 역할의 모임을 유지하고 권한을 구분한다', () async {
       adapter.response = {
         'success': true,
         'data': {
           'meetings': [
             {'meetingId': 1, 'name': '정상', 'myRole': 'ADMIN'},
-            {'meetingId': 2, 'name': '확장 역할', 'myRole': 'OWNER'},
+            {'meetingId': 2, 'name': '메인 관리자 모임', 'myRole': 'OWNER'},
+            {'meetingId': 3, 'name': '확장 역할', 'myRole': 'MODERATOR'},
           ],
         },
       };
       final groups = await repository.getMyGroups();
-      expect(groups.map((e) => e.group.id), [1, 2]);
+      expect(groups.map((e) => e.group.id), [1, 2, 3]);
+      expect(groups[1].membership.role, MemberRole.owner);
+      expect(groups[1].canManageGroup, isTrue);
       expect(groups.last.membership.role, MemberRole.unknown);
       expect(groups.last.canManageGroup, isFalse);
     });
@@ -221,14 +224,28 @@ void main() {
           'meetingId': 1,
           'name': '러닝',
           'description': '주말',
-          'myRole': 'ADMIN',
+          'myRole': 'OWNER',
         },
       };
-      expect((await repository.getGroup(1)).group.description, '주말');
+      final current = await repository.getGroup(1);
+      expect(current.group.description, '주말');
+      expect(current.membership.role, MemberRole.owner);
       expect(
         adapter.requests.single.uri.toString(),
         'https://example.test/v1/meetings/1',
       );
+    });
+
+    test('모임을 생성하고 OWNER 응답이 오면 메인 관리자로 변환한다', () async {
+      adapter.response = {
+        'success': true,
+        'data': {'meetingId': 1, 'name': '러닝', 'myRole': 'OWNER'},
+      };
+      final current = await repository.createGroup(
+        const CreateGroupParams(name: '러닝'),
+      );
+      expect(current.membership.role, MemberRole.owner);
+      expect(current.canManageGroup, isTrue);
     });
 
     test('초대 코드는 data.inviteCode를 읽는다', () async {
@@ -277,7 +294,7 @@ void main() {
     test('알 수 없는 역할은 관리자 권한으로 해석하지 않는다', () async {
       adapter.response = {
         'success': true,
-        'data': {'meetingId': 1, 'name': '러닝', 'myRole': 'OWNER'},
+        'data': {'meetingId': 1, 'name': '러닝', 'myRole': 'MODERATOR'},
       };
       final current = await repository.getGroup(1);
       expect(current.membership.role, MemberRole.unknown);

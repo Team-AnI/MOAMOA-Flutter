@@ -275,9 +275,10 @@ void main() {
       });
     }
 
-    for (final (roleLabel, role) in [
-      ('관리자', MemberRole.admin),
-      ('일반 구성원', MemberRole.member),
+    for (final (roleLabel, role, canManage) in [
+      ('메인 관리자', MemberRole.owner, true),
+      ('관리자', MemberRole.admin, true),
+      ('일반 구성원', MemberRole.member, false),
     ]) {
       for (final (width, groupId) in [(393.0, 7), (320.0, 19)]) {
         for (final tab in ['일정', '공지']) {
@@ -301,7 +302,7 @@ void main() {
                 expect(find.text('연결된 일정'), findsOneWidget);
                 expect(
                   find.byKey(const Key('schedule-add-button')),
-                  role == MemberRole.admin ? findsOneWidget : findsNothing,
+                  canManage ? findsOneWidget : findsNothing,
                 );
               } else {
                 expect(find.byType(NoticeListPage), findsOneWidget);
@@ -309,7 +310,7 @@ void main() {
                 expect(find.text('연결된 공지'), findsOneWidget);
                 expect(
                   find.byTooltip('공지 작성'),
-                  role == MemberRole.admin ? findsOneWidget : findsNothing,
+                  canManage ? findsOneWidget : findsNothing,
                 );
               }
               if (role == MemberRole.admin) {

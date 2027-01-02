@@ -116,7 +116,7 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         final fake = _FailingManagementRepository()
           ..groups = [
-            makeGroup(MemberRole.admin).copyWith(
+            makeGroup(MemberRole.owner).copyWith(
               group: const Group(
                 id: 1,
                 name: '스터디 모아',
@@ -177,7 +177,7 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         final fake = _FailingManagementRepository()
           ..groups = [
-            makeGroup(MemberRole.admin).copyWith(
+            makeGroup(MemberRole.owner).copyWith(
               group: const Group(id: 1, name: '스터디 모아', memberCount: 8),
             ),
           ];

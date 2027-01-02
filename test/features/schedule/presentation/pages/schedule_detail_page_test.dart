@@ -39,7 +39,7 @@ void main() {
   /// 화면을 닫는 동작(context.pop)을 확인할 수 있게 GoRouter 위에 상세 화면을 올려 둡니다.
   Future<void> pumpDetailPage(
     WidgetTester tester, {
-    bool isAdmin = true,
+    MemberRole role = MemberRole.admin,
   }) async {
     final router = GoRouter(
       routes: [
@@ -62,7 +62,7 @@ void main() {
           scheduleRepositoryProvider.overrideWithValue(repository),
           groupMyRoleProvider.overrideWith((ref, groupId) async {
             if (roleError case final error?) throw error;
-            return isAdmin ? MemberRole.admin : MemberRole.member;
+            return role;
           }),
         ],
         child: MaterialApp.router(routerConfig: router),
@@ -128,15 +128,18 @@ void main() {
       expect(badge.contains(label.bottomRight - const Offset(1, 1)), isTrue);
     });
 
-    testWidgets('관리자에게만 수정 버튼과 일정 취소하기를 보여준다', (tester) async {
-      await pumpDetailPage(tester);
-      expect(find.byKey(const Key('schedule-edit-button')), findsOneWidget);
-      expect(find.byKey(const Key('schedule-cancel-button')), findsOneWidget);
-
-      await pumpDetailPage(tester, isAdmin: false);
-      expect(find.byKey(const Key('schedule-edit-button')), findsNothing);
-      expect(find.byKey(const Key('schedule-cancel-button')), findsNothing);
-    });
+    for (final (role, allowed) in [
+      (MemberRole.owner, true),
+      (MemberRole.admin, true),
+      (MemberRole.member, false),
+    ]) {
+      testWidgets('${role.name} 역할의 일정 수정·취소 버튼을 권한에 따라 표시한다', (tester) async {
+        await pumpDetailPage(tester, role: role);
+        final visibility = allowed ? findsOneWidget : findsNothing;
+        expect(find.byKey(const Key('schedule-edit-button')), visibility);
+        expect(find.byKey(const Key('schedule-cancel-button')), visibility);
+      });
+    }
 
     testWidgets('역할 조회에 실패하면 수정 버튼과 일정 취소하기 대신 다시 시도 버튼을 보여준다', (tester) async {
       roleError = const GroupFailure(GroupFailureReason.unavailable);

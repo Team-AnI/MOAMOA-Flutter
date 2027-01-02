@@ -79,6 +79,7 @@ flutter run --dart-define=API_BASE_URL=https://moamoa.aandiclub.com/api
 - 모임은 공통 `dioProvider`를 사용합니다. `bootstrap()`이 공통 주소를 설정하고, 공통 인증 인터셉터가 저장된 토큰을 첨부합니다. 모임 전용 주소·인증 헤더 Provider는 사용하지 않습니다.
 - `groupCurrentUserNameProvider`: 실제 계정 표시 이름을 주입합니다. 미연결 시 계정 정보 미연결로 표시합니다.
 - `API_BASE_URL`은 실행 환경에서 지정합니다. 샌드박스 웹 주소나 Swagger UI 주소를 넣지 않습니다.
+- `GROUP_OWNER_ROLE_ENABLED`의 기본값은 `false`입니다. 백엔드의 OWNER 역할 전환과 기존 모임의 역할 보정이 확인된 환경에서만 `--dart-define=GROUP_OWNER_ROLE_ENABLED=true`로 실행·빌드합니다. 전환 전에는 기존 ADMIN의 수정·삭제를 허용하고, 전환 후에는 OWNER만 수정·삭제할 수 있습니다. 초대코드 조회·공지·일정 관리는 두 역할 모두 가능합니다.
 
 실행 명령만으로 로그인되지는 않습니다. 테스트 계정 로그인과 토큰 저장은 공통 인증 기능의 책임입니다. 재발급·세션 만료 처리를 모임에 중복 구현하지 않습니다.
 
@@ -90,7 +91,7 @@ flutter run --dart-define=API_BASE_URL=https://moamoa.aandiclub.com/api
 | --- | --- | --- |
 | `meetingId` | `int`, `Group.id`·`GroupMember.groupId` | 응답 필수 |
 | `name` | `String`, `Group.name` | 응답 필수 |
-| `myRole` | `MemberRole.admin/member` | 알 수 없는 목록 역할은 제외, 상세·생성·가입의 잘못된 역할은 오류 |
+| `myRole` | `MemberRole.owner/admin/member` | 응답 필수. 인식할 수 없는 문자열은 `MemberRole.unknown`으로 표시하고 관리 권한은 부여하지 않음 |
 | `description` | `String?`, `Group.description` | 목록에서 생략되면 `null`, 선택된 모임 갱신 시 기존 상세 소개 보존 |
 | `memberCount` | `int?`, `Group.memberCount` | 생략 가능, 음수·잘못된 타입 거부 |
 | `userId` | `int?`, `GroupMember.userId` | 현재 처리하는 응답에 없어 `null` 유지 |
