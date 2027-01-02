@@ -82,42 +82,7 @@ class GroupSettingsPage extends ConsumerWidget {
                     subtitle: '관리자에게만 보이는 화면이에요.',
                   ),
                   if (current.canManageGroup) ...[
-                    Material(
-                      color: GroupDesign.fill,
-                      borderRadius: BorderRadius.circular(24),
-                      child: InkWell(
-                        onTap: state.isBusy
-                            ? null
-                            : () => context.push('/groups/edit'),
-                        borderRadius: BorderRadius.circular(24),
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Row(
-                            children: [
-                              GroupMark(name: current.group.name, size: 56),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      current.group.name,
-                                      style: GroupDesign.strong,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    const Text(
-                                      '이름, 소개',
-                                      style: GroupDesign.sub,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const GroupIcon('chevron', size: 16),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                    const _GroupInfoTile(),
                     const SizedBox(height: 14),
                   ],
                   _SettingsAction(
@@ -139,6 +104,45 @@ class GroupSettingsPage extends ConsumerWidget {
                   const SizedBox(height: 24),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+class _GroupInfoTile extends ConsumerWidget {
+  const _GroupInfoTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(groupProvider);
+    final current = state.currentGroup;
+    if (current == null) return const SizedBox.shrink();
+    return Material(
+      color: GroupDesign.fill,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        onTap: state.isBusy ? null : () => context.push('/groups/edit'),
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              GroupMark(name: current.group.name, size: 56),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(current.group.name, style: GroupDesign.strong),
+                    const SizedBox(height: 2),
+                    const Text('이름, 소개', style: GroupDesign.sub),
+                  ],
+                ),
+              ),
+              const GroupIcon('chevron', size: 16),
+            ],
+          ),
+        ),
       ),
     );
   }
