@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/current_group.dart';
-import '../../domain/entities/member_role.dart';
 import 'group_display.dart';
 import 'group_list_preferences.dart';
 import 'group_state.dart';
+import 'member_role_display.dart';
 
 part 'group_list_display_state.freezed.dart';
 
@@ -57,11 +57,7 @@ extension GroupListDisplayStateX on GroupListDisplayState {
   bool get isManageEmpty => manageGroups.isEmpty;
   bool get isArchiveEmpty => archivedGroups.isEmpty;
   String menuSubtitle(CurrentGroup current) => [
-    switch (current.membership.role) {
-      MemberRole.admin => '관리자',
-      MemberRole.member => '구성원',
-      MemberRole.unknown => '알 수 없는 역할',
-    },
+    current.membership.role.displayLabel,
     ?current.group.memberCountLabel,
   ].join(' · ');
 

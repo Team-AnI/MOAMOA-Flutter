@@ -34,7 +34,7 @@ class MeetingHeader extends ConsumerWidget {
           Expanded(child: _MeetingIdentity(group: group)),
           const SizedBox(width: 8),
           const _HeaderButton(icon: 'home_bell', label: '알림 · 준비 중'),
-          if (group?.canManageGroup ?? false) ...[
+          if (group?.canViewInviteCode ?? false) ...[
             const SizedBox(width: 8),
             _HeaderButton(
               icon: 'home_gear',

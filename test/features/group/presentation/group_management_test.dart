@@ -18,6 +18,7 @@ import 'package:moamoa/features/group/domain/usecases/params/delete_group_params
 import 'package:moamoa/features/group/domain/usecases/params/update_group_params.dart';
 import 'package:moamoa/features/group/domain/usecases/update_group_impl.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/viewmodels/group_state.dart';
 
 import '../data/api_group_repository_test.dart' show StubAdapter;
 import '../fake_group_repository.dart';
@@ -458,6 +459,98 @@ void main() {
         expect(state.groups, hasLength(1));
         expect(state.isSubmitting, false);
         expect(state.errorMessage, contains('요청을 완료하지 못했습니다'));
+      });
+    }
+  });
+
+  group('모임 설정 접근', () {
+    testWidgets('설정 정보 카드를 누르면 편집 화면으로 이동한다', (tester) async {
+      final router = await showPage(tester, '/groups/settings');
+      await tester.tap(find.text('이름, 소개'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/groups/edit');
+      expect(find.text('모임 정보 수정'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(2));
+      expect(fake.updates, 0);
+      expect(fake.deletes, 0);
+    });
+
+    testWidgets('삭제 처리 중에는 정보 카드로 이동하지 않고 실패 후에는 다시 편집할 수 있다', (tester) async {
+      final router = await showPage(tester, '/groups/settings');
+      fake.pendingDelete = Completer<void>();
+      await tester.tap(find.text('모임 삭제'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, '모임 삭제'));
+      await tester.pumpAndSettle();
+      expect(container.read(groupProvider).isBusy, true);
+      await tester.tap(find.text('이름, 소개'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/groups/settings');
+      expect(fake.deletes, 1);
+      expect(fake.updates, 0);
+      fake.pendingDelete!.completeError(
+        const GroupFailure(GroupFailureReason.unavailable),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('닫기'));
+      await tester.pumpAndSettle();
+      expect(container.read(groupProvider).isBusy, false);
+      await tester.tap(find.text('이름, 소개'));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, '/groups/edit');
+      expect(fake.deletes, 1);
+      expect(fake.updates, 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final entry in {
+      MemberRole.admin: '관리자',
+      MemberRole.member: '일반 구성원',
+      MemberRole.unknown: '알 수 없는 역할',
+    }.entries) {
+      testWidgets('${entry.value} 상태에서 설정과 편집 경로에 접근하면 기존 권한을 유지한다', (
+        tester,
+      ) async {
+        final role = entry.key;
+        fake.groups = [makeGroup(role)];
+        await container.read(groupProvider.notifier).selectGroup(1);
+        final router = await showPage(tester, '/groups/home');
+        final allowed = role == MemberRole.admin;
+
+        expect(
+          find.byTooltip('모임 설정'),
+          allowed ? findsOneWidget : findsNothing,
+        );
+        if (allowed) {
+          await tester.tap(find.byTooltip('모임 설정'));
+          await tester.pumpAndSettle();
+        } else {
+          router.go('/groups/settings');
+          await tester.pumpAndSettle();
+        }
+
+        expect(find.text('이름, 소개'), allowed ? findsOneWidget : findsNothing);
+        expect(find.text('모임 삭제'), allowed ? findsOneWidget : findsNothing);
+        expect(find.text('초대 코드 확인'), allowed ? findsOneWidget : findsNothing);
+        if (allowed) {
+          await tester.tap(find.text('초대 코드 확인'));
+          await tester.pumpAndSettle();
+          expect(fake.inviteCodeCalls, 1);
+          expect(find.text('CODE'), findsOneWidget);
+        } else {
+          expect(find.text('모임 관리자 권한이 필요합니다.'), findsOneWidget);
+          expect(fake.inviteCodeCalls, 0);
+        }
+
+        router.go('/groups/edit');
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(TextFormField),
+          allowed ? findsNWidgets(2) : findsNothing,
+        );
+        expect(fake.updates, 0);
+        expect(fake.deletes, 0);
+        expect(tester.takeException(), isNull);
       });
     }
   });
