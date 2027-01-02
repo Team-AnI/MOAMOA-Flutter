@@ -117,7 +117,10 @@ void main() {
       );
       expect(restored.archivedCount, 0);
       expect(ids(restored.adminGroups), [1, 3]);
-      expect(restored.menuSubtitle(groups.first), '관리자');
+      expect(
+        restored.menuSubtitle(groups.first),
+        groupOwnerRoleEnabled ? '부관리자' : '관리자',
+      );
     });
   });
 }

@@ -22,6 +22,11 @@ import 'package:moamoa/features/group/presentation/providers/group_providers.dar
 import '../data/api_group_repository_test.dart' show StubAdapter;
 import '../fake_group_repository.dart';
 
+const _groupManager = groupOwnerRoleEnabled
+    ? MemberRole.owner
+    : MemberRole.admin;
+const _groupManagerOnServer = groupOwnerRoleEnabled ? 'OWNER' : 'ADMIN';
+
 class _ManagementRepository extends FakeGroupRepository {
   int updates = 0, deletes = 0;
   String? sentName, sentDescription;
@@ -104,7 +109,11 @@ class _ResponseTimeoutAdapter extends StubAdapter {
           'meetings': deletedOnServer
               ? []
               : [
-                  {'meetingId': 1, 'name': '모임', 'myRole': 'ADMIN'},
+                  {
+                    'meetingId': 1,
+                    'name': '모임',
+                    'myRole': _groupManagerOnServer,
+                  },
                 ],
         },
       };
@@ -115,7 +124,7 @@ class _ResponseTimeoutAdapter extends StubAdapter {
           'meetingId': 1,
           'name': '모임',
           'description': '소개',
-          'myRole': 'ADMIN',
+          'myRole': _groupManagerOnServer,
         },
       };
     }
@@ -130,7 +139,7 @@ void main() {
   setUp(() async {
     fake = _ManagementRepository()
       ..groups = [
-        makeGroup(MemberRole.admin).copyWith(
+        makeGroup(_groupManager).copyWith(
           group: const Group(
             id: 1,
             name: '모임',
@@ -310,7 +319,7 @@ void main() {
         expect(
           () => usecase(
             UpdateGroupParams(
-              currentGroup: makeGroup(MemberRole.admin),
+              currentGroup: makeGroup(_groupManager),
               name: entry.value,
             ),
           ),
@@ -364,7 +373,7 @@ void main() {
       expect(fake.sentDescription, isNull);
       expect(state.currentGroup!.group.memberCount, 8);
       expect(state.currentGroup!.membership.userId, 11);
-      expect(state.currentGroup!.membership.role, MemberRole.admin);
+      expect(state.currentGroup!.membership.role, _groupManager);
       expect(state.groups.single, state.currentGroup);
     });
     test('수정해도 다른 모임의 데이터와 목록 순서는 유지한다', () async {
@@ -458,6 +467,104 @@ void main() {
         expect(state.groups, hasLength(1));
         expect(state.isSubmitting, false);
         expect(state.errorMessage, contains('요청을 완료하지 못했습니다'));
+      });
+    }
+  });
+
+  group('모임 설정 접근', () {
+    for (final (role, canOpenSettings, canEditOrDelete) in [
+      (MemberRole.owner, true, true),
+      (MemberRole.admin, true, !groupOwnerRoleEnabled),
+      (MemberRole.member, false, false),
+      (MemberRole.unknown, false, false),
+    ]) {
+      testWidgets('${role.name} 역할에서 초대코드 조회와 수정·삭제 접근을 개별 권한에 따라 처리한다', (
+        tester,
+      ) async {
+        fake.groups = [makeGroup(role)];
+        await container.read(groupProvider.notifier).selectGroup(1);
+        final router = await showPage(tester, '/groups/home');
+
+        expect(
+          find.byTooltip('모임 설정'),
+          canOpenSettings ? findsOneWidget : findsNothing,
+        );
+        if (canOpenSettings) {
+          await tester.tap(find.byTooltip('모임 설정'));
+          await tester.pumpAndSettle();
+        } else {
+          router.go('/groups/settings');
+          await tester.pumpAndSettle();
+        }
+
+        expect(
+          find.text('이름, 소개'),
+          canEditOrDelete ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text('모임 삭제'),
+          canEditOrDelete ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text('초대 코드 확인'),
+          canOpenSettings ? findsOneWidget : findsNothing,
+        );
+        if (canOpenSettings) {
+          await tester.tap(find.text('초대 코드 확인'));
+          await tester.pumpAndSettle();
+          expect(fake.inviteCodeCalls, 1);
+          expect(find.text('CODE'), findsOneWidget);
+        } else {
+          expect(find.text('모임 관리자 권한이 필요합니다.'), findsOneWidget);
+          expect(fake.inviteCodeCalls, 0);
+        }
+
+        router.go('/groups/edit');
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(TextFormField),
+          canEditOrDelete ? findsNWidgets(2) : findsNothing,
+        );
+        expect(fake.updates, 0);
+        expect(fake.deletes, 0);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('모임 수정·삭제 요청 권한 · OWNER 전환 ${groupOwnerRoleEnabled ? '후' : '전'}', () {
+    for (final (role, allowed) in [
+      (MemberRole.owner, true),
+      (MemberRole.admin, !groupOwnerRoleEnabled),
+    ]) {
+      test('${role.name} 역할은 전환 정책에 따라 수정·삭제 요청을 허용하거나 차단한다', () async {
+        final current = makeGroup(role);
+        fake.groups = [current];
+        final update = UpdateGroupImpl(groupRepository: fake);
+        final delete = DeleteGroupImpl(groupRepository: fake);
+        final updateParams = UpdateGroupParams(
+          currentGroup: current,
+          name: '새 모임',
+        );
+        final deleteParams = DeleteGroupParams(currentGroup: current);
+
+        if (allowed) {
+          expect((await update(updateParams)).name, '새 모임');
+          await delete(deleteParams);
+          expect(fake.updates, 1);
+          expect(fake.deletes, 1);
+          expect(fake.groups, isEmpty);
+        } else {
+          final forbidden = isA<GroupFailure>().having(
+            (failure) => failure.reason,
+            'reason',
+            GroupFailureReason.forbidden,
+          );
+          expect(() => update(updateParams), throwsA(forbidden));
+          expect(() => delete(deleteParams), throwsA(forbidden));
+          expect(fake.updates, 0);
+          expect(fake.deletes, 0);
+        }
       });
     }
   });

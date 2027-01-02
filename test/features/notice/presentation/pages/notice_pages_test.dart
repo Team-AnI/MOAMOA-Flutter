@@ -8,6 +8,7 @@ import 'package:moamoa/app/router/app_router.dart';
 import 'package:moamoa/core/constants/profile_color.dart';
 import 'package:moamoa/core/domain/app_failure.dart';
 import 'package:moamoa/core/widgets/moa_profile_avatar.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
 import 'package:moamoa/features/notice/domain/entities/notice.dart';
 import 'package:moamoa/features/notice/domain/entities/notice_author.dart';
@@ -1297,26 +1298,28 @@ void main() {
       expect(find.text('10월 회비 안내'), findsOneWidget);
     });
 
-    testWidgets('관리자는 작성·수정 화면에 들어갈 수 있다', (tester) async {
-      final repository = FakeNoticeRepository(notices: notices);
-      final myRole = FakeGroupMyRole.admin();
+    for (final role in [MemberRole.owner, MemberRole.admin]) {
+      testWidgets('${role.name} 역할은 공지 작성·수정 화면에 들어간다', (tester) async {
+        final repository = FakeNoticeRepository(notices: notices);
+        final myRole = FakeGroupMyRole(role: role);
 
-      await openByUrl(
-        tester,
-        repository,
-        '/meetings/1/notices/new',
-        myRole: myRole,
-      );
-      expect(find.text('공지 작성'), findsOneWidget);
+        await openByUrl(
+          tester,
+          repository,
+          '/meetings/1/notices/new',
+          myRole: myRole,
+        );
+        expect(find.text('공지 작성'), findsOneWidget);
 
-      await openByUrl(
-        tester,
-        repository,
-        '/meetings/1/notices/1/edit',
-        myRole: myRole,
-      );
-      expect(find.text('공지 수정'), findsOneWidget);
-    });
+        await openByUrl(
+          tester,
+          repository,
+          '/meetings/1/notices/1/edit',
+          myRole: myRole,
+        );
+        expect(find.text('공지 수정'), findsOneWidget);
+      });
+    }
 
     testWidgets('관리자 여부를 확인하지 못하면 작성 화면에 들여보내지 않는다', (tester) async {
       await openByUrl(

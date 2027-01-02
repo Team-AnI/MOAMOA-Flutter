@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/current_group.dart';
 import '../viewmodels/group_display.dart';
+import '../viewmodels/member_role_display.dart';
 import 'group_design.dart';
 import 'group_icon.dart';
 import 'group_list_menu.dart';
@@ -61,7 +62,7 @@ class GroupListSection extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             current.group.memberCountLabel ??
-                                (current.canViewInviteCode ? '관리자' : '구성원'),
+                                current.membership.role.displayLabel,
                             style: GroupDesign.sub,
                           ),
                         ],

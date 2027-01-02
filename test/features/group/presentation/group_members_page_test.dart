@@ -112,7 +112,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('총 4명'), findsOneWidget);
         expect(find.text('김모아'), findsOneWidget);
-        expect(find.text('관리자'), findsOneWidget);
+        expect(
+          find.text(groupOwnerRoleEnabled ? '부관리자' : '관리자'),
+          findsOneWidget,
+        );
         expect(find.text('이름 미설정'), findsOneWidget);
         final avatars = tester
             .widgetList<CircleAvatar>(find.byType(CircleAvatar))
@@ -328,39 +331,36 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
-    for (final role in MemberRole.values) {
-      testWidgets(
-        '${switch (role) {
-          MemberRole.admin => '관리자',
-          MemberRole.member => '일반 구성원',
-          MemberRole.unknown => '알 수 없는 역할',
-        }} 역할로 홈의 전체 보기에서 목록으로 들어갔다 돌아온다',
-        (tester) async {
-          fake.groups = [
-            makeGroup(
-              role,
-            ).copyWith(group: makeGroup(role).group.copyWith(memberCount: 4)),
-          ];
-          await container.read(groupProvider.notifier).loadGroups();
-          await container.read(groupProvider.notifier).selectGroup(1);
-          final (router, key) = await showPage(tester, path: '/groups/home');
-          await tester.pumpAndSettle();
-          if (role == MemberRole.admin) {
-            await capture(tester, key, 'members-home-393');
-          }
-          await tester.tap(find.text('전체 보기'));
-          await tester.pumpAndSettle();
-          expect(find.byType(GroupMembersPage), findsOneWidget);
-          expect(fake.calls, [1]);
-          expect(find.text('김모아'), findsOneWidget);
-          await tester.tap(find.byTooltip('뒤로'));
-          await tester.pumpAndSettle();
-          expect(
-            router.routeInformationProvider.value.uri.path,
-            '/groups/home',
-          );
-        },
-      );
+    for (final entry in {
+      MemberRole.owner: '메인 관리자',
+      MemberRole.admin: '관리자',
+      MemberRole.member: '일반 구성원',
+      MemberRole.unknown: '알 수 없는 역할',
+    }.entries) {
+      testWidgets('${entry.value} 상태에서 홈의 전체 보기로 구성원 목록에 들어갔다 돌아온다', (
+        tester,
+      ) async {
+        final role = entry.key;
+        fake.groups = [
+          makeGroup(role)
+              .copyWith(group: makeGroup(role).group.copyWith(memberCount: 4)),
+        ];
+        await container.read(groupProvider.notifier).loadGroups();
+        await container.read(groupProvider.notifier).selectGroup(1);
+        final (router, key) = await showPage(tester, path: '/groups/home');
+        await tester.pumpAndSettle();
+        if (role == MemberRole.admin) {
+          await capture(tester, key, 'members-home-393');
+        }
+        await tester.tap(find.text('전체 보기'));
+        await tester.pumpAndSettle();
+        expect(find.byType(GroupMembersPage), findsOneWidget);
+        expect(fake.calls, [1]);
+        expect(find.text('김모아'), findsOneWidget);
+        await tester.tap(find.byTooltip('뒤로'));
+        await tester.pumpAndSettle();
+        expect(router.routeInformationProvider.value.uri.path, '/groups/home');
+      });
     }
   });
 }

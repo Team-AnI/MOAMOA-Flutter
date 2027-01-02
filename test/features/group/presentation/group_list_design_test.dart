@@ -194,7 +194,14 @@ void main() {
         await capture(tester, boundary, 'list-${size.width.toInt()}');
         await tester.tap(find.byTooltip('스터디 모아 메뉴'));
         await tester.pumpAndSettle();
-        expect(find.text('관리자는 모임을 나갈 수 없어요'), findsOneWidget);
+        expect(
+          find.text(
+            groupOwnerRoleEnabled
+                ? '나가기 기능 연결 후 사용할 수 있어요'
+                : '관리자는 모임을 나갈 수 없어요',
+          ),
+          findsOneWidget,
+        );
         await capture(tester, boundary, 'menu-${size.width.toInt()}');
         expect(tester.takeException(), isNull);
         await tester.tap(find.text('맨 위에 고정'));

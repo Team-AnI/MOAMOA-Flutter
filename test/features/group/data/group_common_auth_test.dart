@@ -10,7 +10,7 @@ import 'package:moamoa/core/network/auth_session.dart';
 import 'package:moamoa/core/network/dio_provider.dart';
 import 'package:moamoa/core/storage/jwt.dart';
 import 'package:moamoa/core/storage/token_storage.dart';
-import 'package:moamoa/features/group/domain/entities/current_group.dart';
+import 'package:moamoa/features/group/domain/entities/member_role.dart';
 import 'package:moamoa/features/group/domain/repositories/group_repository.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
 
@@ -172,7 +172,7 @@ void main() {
       expect(request.headers['Authorization'], 'Bearer access');
       expect(request.data, {'name': '러닝', 'description': '매주 달려요'});
       expect(created.group.id, 21);
-      expect(created.canManageGroup, isTrue);
+      expect(created.membership.role, MemberRole.admin);
       expect(server.refreshCount, 0);
     });
 
