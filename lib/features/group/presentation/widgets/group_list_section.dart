@@ -59,11 +59,7 @@ class GroupListSection extends StatelessWidget {
                         children: [
                           Text(current.group.name, style: GroupDesign.strong),
                           const SizedBox(height: 4),
-                          Text(
-                            current.group.memberCountLabel ??
-                                (current.canViewInviteCode ? '관리자' : '구성원'),
-                            style: GroupDesign.sub,
-                          ),
+                          Text(current.listSubtitle, style: GroupDesign.sub),
                         ],
                       ),
                     ),

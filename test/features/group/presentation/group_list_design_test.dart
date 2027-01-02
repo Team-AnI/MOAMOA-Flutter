@@ -14,6 +14,7 @@ import 'package:moamoa/features/group/presentation/pages/group_list_manage_page.
 import 'package:moamoa/features/group/presentation/pages/group_list_page.dart';
 import 'package:moamoa/features/group/presentation/providers/group_list_preferences_provider.dart';
 import 'package:moamoa/features/group/presentation/providers/group_providers.dart';
+import 'package:moamoa/features/group/presentation/widgets/group_list_menu.dart';
 import 'package:moamoa/features/group/presentation/widgets/group_list_section.dart';
 
 import '../fake_group_repository.dart';
@@ -69,6 +70,62 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  group('목록 카드 역할 표시', () {
+    for (final role in {
+      MemberRole.admin: '관리자',
+      MemberRole.member: '구성원',
+      MemberRole.unknown: '알 수 없는 역할',
+    }.entries) {
+      for (final count in <({num? value, String description, String? label})>[
+        (value: null, description: '없는', label: null),
+        (value: -1, description: '음수인', label: null),
+        (value: 1.5, description: '소수인', label: null),
+        (value: 0, description: '0명인', label: '구성원 0명'),
+        (value: 8, description: '8명인', label: '구성원 8명'),
+      ]) {
+        testWidgets(
+          '${role.value}의 인원 수가 ${count.description} 경우 카드와 메뉴 문구를 표시한다',
+          (tester) async {
+            final current = makeDesignGroup(1, '표시 검증 모임', role.key);
+            final value = container(
+              entries: [
+                current.copyWith(
+                  group: current.group.copyWith(memberCount: count.value),
+                ),
+              ],
+            );
+            await open(tester, value);
+            expect(
+              find.descendant(
+                of: find.byType(GroupListSection),
+                matching: find.text(count.label ?? role.value),
+              ),
+              findsOneWidget,
+            );
+            await tester.tap(find.byTooltip('표시 검증 모임 메뉴'));
+            await tester.pumpAndSettle();
+            expect(
+              find.descendant(
+                of: find.byType(GroupListMenu),
+                matching: find.text(
+                  count.label == null
+                      ? role.value
+                      : '${role.value} · ${count.label}',
+                ),
+              ),
+              findsOneWidget,
+            );
+            expect(
+              value.read(groupProvider).groups.single.membership.role,
+              role.key,
+            );
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+  });
 
   group('내 모임 목록 표시 설정', () {
     testWidgets('더보기에서 고정하면 같은 역할의 목록 맨 위로 이동한다', (tester) async {
