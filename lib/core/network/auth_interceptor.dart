@@ -10,7 +10,8 @@ const noAuthExtra = {AuthInterceptor.requiresAuthKey: false};
 
 /// 요청에 액세스 토큰을 붙이고, 에러코드 40101 이면 재발급해 다시 보냅니다. (통신규약 2장, 7-3)
 ///
-/// 에러코드 40172(리프레시 토큰 무효)는 토큰을 지우고 [onSessionExpired] 를 호출합니다.
+/// 재발급 응답의 에러코드 40172(리프레시 토큰 만료·이미 사용됨)이면 토큰을 지우고 [onSessionExpired] 를 호출합니다.
+/// 재시도 응답이 다시 40101 이면 토큰을 지우고 [onSessionExpired] 를 호출합니다. (통신규약 2장 1번)
 /// 403 은 권한 없음이라 재발급하지 않고 그대로 전달합니다.
 /// 서버가 아직 숫자 에러코드를 보내지 않는 경우(code == null)는 HTTP 401 로 재발급합니다.
 ///
@@ -76,23 +77,6 @@ class AuthInterceptor extends QueuedInterceptor {
     // 어떤 예외가 나도 handler 를 부릅니다. 부르지 않으면 뒤의 요청까지 모두 멈춥니다.
     try {
       final code = _errorCode(err);
-      if (code == 40172) {
-        // 리프레시 토큰이 무효 — 토큰을 지우고 로그인 화면으로 이동합니다.
-        // tokens == null 이면 이미 로그아웃된 상태이므로 _onSessionExpired 를 호출하지 않습니다.
-        final tokens = await _tokenStorage.read();
-        if (tokens != null) {
-          var sameSession = true;
-          try {
-            sameSession = await _tokenStorage.clearIfUnchanged(
-              refreshToken: tokens.refreshToken,
-            );
-          } finally {
-            // 토큰을 지우지 못해도 다시 로그인해야 한다는 사실은 알립니다.
-            if (sameSession) _onSessionExpired();
-          }
-        }
-        return handler.next(err);
-      }
       // 40101 이 아닌 다른 401 코드는 재발급하지 않고 그대로 전달합니다.
       // code 가 null 이면 서버가 아직 숫자 코드를 보내지 않는 경우로, 기존대로 재발급합니다.
       if (code != null && code != 40101) return handler.next(err);

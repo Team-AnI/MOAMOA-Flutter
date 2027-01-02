@@ -349,33 +349,6 @@ void main() {
       expect(expiredCount, 1);
     });
 
-    test('에러코드 40172 이면 재발급 없이 토큰을 지운다', () async {
-      server
-        ..validAccessToken = 'expired-on-server'
-        ..invalidTokenErrorCode = 40172;
-
-      await expectLater(
-        dio.get<dynamic>('/v1/me'),
-        throwsA(isA<DioException>()),
-      );
-
-      expect(server.refreshCount, 0);
-      expect(await storage.read(), isNull);
-    });
-
-    test('에러코드 40172 이면 다시 로그인해야 한다고 알린다', () async {
-      server
-        ..validAccessToken = 'expired-on-server'
-        ..invalidTokenErrorCode = 40172;
-
-      await expectLater(
-        dio.get<dynamic>('/v1/me'),
-        throwsA(isA<DioException>()),
-      );
-
-      expect(expiredCount, 1);
-    });
-
     test('에러코드 없는 401(서버 미구현)이면 재발급 후 재시도한다', () async {
       server
         ..validAccessToken = 'expired-on-server'
